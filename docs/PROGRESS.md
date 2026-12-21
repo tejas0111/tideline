@@ -1,30 +1,30 @@
 # Progress
 
-## Current iteration: 1
+## Current iteration: 2 (sharpen)
 
 **Done**
-- Phase 0: challenge brief captured at `docs/challenge-brief.md`.
-- Phase 1: prior winners, competitors, SDK capability map, 10 ideas scored; Tideline chosen at 28/30 (`docs/research/`).
-- Phase 2: spec, architecture (Mermaid), self-critique, visual direction (`docs/design/`, `docs/DESIGN.md`).
-- Installed the `explainer-video` skill (user request) at `~/.config/opencode/skills/explainer-video`; engine repo lives at `/opt/explainer-video` (moved off the nearly-full `/data` disk).
+- Phases 0-2: brief, research (winners, competitors, SDK map, 10 ideas scored), spec, architecture, self-critique, DESIGN.md.
+- Subagent pressure test: competitor field scan (Hushkey is the benchmark), SDK angle probe (Holdfast/Helm alternatives), hostile red-team review (verdict: SHARPEN). Reports in `docs/research/round2-field.md`, `docs/research/angle-options.md`, `docs/design/red-team.md`.
+- Built the monorepo: pure gesture engine (16 tests), SmartSpectra bridge + WS server (4 tests), React reader/landing/docs (5 unit tests, 3 Playwright e2e).
+- Line-locked scrolling, 450 ms blink arming, look-away pause, quality gating, paste-your-own-text, settings, keyboard fallback.
+- Repo: README, LICENSE, CONTRIBUTING, SECURITY, CHANGELOG, CI, Dockerfile + compose, issue/PR templates, 3 ADRs, screenshots.
+- Demo video rendered: 75.7 s, 1920x1080, captioned, neural voiceover, real screen capture (`docs/demo/tideline-demo.mp4`).
+- Public repo pushed: https://github.com/tejas0111/tideline
+- Live URL published: https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech
 
 **Next**
-- Scaffold pnpm monorepo: protocol, signal-engine (test-first), bridge, web.
-- Build reader UI + demo replay + calibration + keyboard fallback.
-- Docs, README, repo hygiene, CI, Docker.
-- Deploy live URL; produce demo video; write submission; simulate judging.
+- Rebuild/deploy the site with the final video.
+- Submission draft final pass + scorecard (Phase 6).
+- Optional 60 s social cut.
+- Sync the repo to `/data/workspace/tideline` (persistent) and keep it updated.
 
 **Decisions**
-- Product: **Tideline**, hands-free reader. Breath = continuous scroll, blink = select, smile = back, look-away = pause.
-- Enter **Best Accessibility or Wellbeing Use** + overall.
-- Real SmartSpectra SDK path in `apps/bridge`; clearly labeled replay mode for this camera-less environment.
-- Privacy: telemetry off, no signal storage.
-
-**Environment constraints**
-- No camera, no Presage API key, no display in this sandbox → live signal path cannot be demonstrated here; replay shares the same frame contract.
-- Disk is very tight (`/data` ~400 MB free). `node_modules` will live on the root disk via pnpm virtual store.
-- GitHub token available as `tejas0111`; Railway CLI/token present; instabox can publish a public port.
+- Keep Tideline; do not pivot to a game. Accessibility pool is smaller, the curator publicly wants blink-to-click, and the multi-signal grammar is unique in the verified field.
+- Reliability over breadth: every gesture has hysteresis, arming, and quality gating.
+- Honesty over polish: replay is labeled everywhere because this sandbox has no camera or API key.
 
 **Open risks**
-- Sub-10s value demo without camera → landing page autoplay preview + demo signals.
-- Video voiceover: no TTS guaranteed; will use the explainer-video skill's TTS if it works, else captions + ambient bed.
+- No live camera signal can be shown from this environment (judges may discount technology score).
+- Breath control is inherently low-bandwidth; line-lock mitigates but does not remove fatigue.
+- No user study with motor-impaired readers.
+- Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
