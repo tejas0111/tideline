@@ -1214,7 +1214,7 @@ kbd {
 .reader-article {
   max-width: 720px;
   margin: 0 auto;
-  padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 40px) 120px;
+  padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 40px) 52vh;
 }
 
 .article-head {

@@ -1,0 +1,49 @@
+{
+  "video": "/var/tmp/tideline/video/raw/page@b5d62fe4998c4750a0350a8f82bbf158.webm",
+  "markers": [
+    {
+      "name": "consent",
+      "t": 4.804
+    },
+    {
+      "name": "calibration",
+      "t": 8.4
+    },
+    {
+      "name": "reader",
+      "t": 14.385
+    },
+    {
+      "name": "scrolled",
+      "t": 17.507
+    },
+    {
+      "name": "ring-armed",
+      "t": 34.293
+    },
+    {
+      "name": "opened",
+      "t": 37.206
+    },
+    {
+      "name": "second-page",
+      "t": 41.389
+    },
+    {
+      "name": "back",
+      "t": 43.294
+    },
+    {
+      "name": "paused",
+      "t": 45.498
+    },
+    {
+      "name": "resumed",
+      "t": 47.403
+    },
+    {
+      "name": "end",
+      "t": 51.005
+    }
+  ]
+}
