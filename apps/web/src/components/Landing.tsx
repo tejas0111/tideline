@@ -121,7 +121,7 @@ export function Landing() {
         <section className="video-section" id="demo-video">
           <div className="video-copy">
             <p className="eyebrow">The demo</p>
-            <h2 className="display">Ninety seconds, no hands.</h2>
+            <h2 className="display">Seventy-five seconds, no hands.</h2>
             <p>
               A short walk through a real session: consent, calibration, breath scrolling, a blink that opens a link,
               a smile that comes back. Demo signals are labeled on screen.

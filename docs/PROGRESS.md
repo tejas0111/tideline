@@ -28,3 +28,11 @@
 - Breath control is inherently low-bandwidth; line-lock mitigates but does not remove fatigue.
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
+
+## Iteration 3 - verify
+
+- Fresh clone from https://github.com/tejas0111/tideline into `/data/workspace/tideline`: `pnpm install`, `pnpm -r test` (25/25), `pnpm -r typecheck`, `pnpm --filter @tideline/web build` all pass from the README alone.
+- Live site QA at 4173: video element wired to the real MP4 + poster, docs and privacy routes render, consent flow opens, **zero console errors**.
+- Scorecard written at `docs/scorecard.md`: technology 7.5 (no live capture possible here), UX 9, originality 8.5, code 9, docs 9.5, reproducibility 9.5.
+- Deployed build rebuilt with the final video; URL unchanged.
+
