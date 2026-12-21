@@ -1,0 +1,488 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { SignalFrame } from '@tideline/protocol';
+import { TideEngine, pickFocusTarget, type Calibration, type TideEvent } from '@tideline/signal-engine';
+import { ARTICLES, articleById, type Article } from '../content/articles';
+import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
+import {
+  clamp,
+  focusBand,
+  loadSettings,
+  readingProgress,
+  saveSettings,
+  velocityToPixels,
+  type ReaderSettings,
+} from '../lib/reading';
+import { Hud, type HudState } from './Hud';
+import { SettingsSheet } from './SettingsSheet';
+import { AddTextSheet } from './AddTextSheet';
+import { Wordmark } from './Wordmark';
+
+const MAX_PX_PER_SECOND = 280;
+const MAX_LINES_PER_SECOND = 4;
+
+interface LineLock {
+  step: number;
+  target: number;
+  current: number;
+  phase: number;
+}
+
+const NavContext = createContext<(articleId: string) => void>(() => {});
+
+/** Stable link component: never re-created, so the article DOM never remounts. */
+function TideLink({ children, articleId, href }: { children: ReactNode; articleId?: string; href?: string }) {
+  const navigate = useContext(NavContext);
+  if (articleId) {
+    return (
+      <a
+        className="tide-target"
+        data-tide-target
+        href="#/read"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate(articleId);
+        }}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <a className="tide-target" data-tide-target href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+
+interface Props {
+  mode: SourceMode;
+  calibration: Calibration;
+  onEnd: () => void;
+  onSwitchToDemo: () => void;
+}
+
+const initialHud: HudState = {
+  level: 0.5,
+  phase: 'hold',
+  history: [],
+  paused: false,
+  present: true,
+  quality: { level: 'unknown', hint: null },
+  pulse: null,
+  breathRate: null,
+  elapsedMs: 0,
+  progress: 0,
+  source: 'demo',
+};
+
+export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
+  const [stack, setStack] = useState<string[]>(['quiet-channel']);
+  const [customArticles, setCustomArticles] = useState<Article[]>([]);
+  const [addOpen, setAddOpen] = useState(false);
+  const articleId = stack[stack.length - 1]!;
+  const article = [...ARTICLES, ...customArticles].find((a) => a.id === articleId) ?? ARTICLES[0]!;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<TideEngine | null>(null);
+  const latestRef = useRef<SignalFrame | null>(null);
+  const startRef = useRef(performance.now());
+  const historyRef = useRef<number[]>([]);
+  const focusedRef = useRef<string | null>(null);
+  const focusedAt = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
+  const [toast, setToast] = useState<string | null>(null);
+  const [hud, setHud] = useState<HudState>(initialHud);
+  const keyVelocity = useRef(0);
+  const lastHud = useRef(0);
+  const lastFocus = useRef(0);
+  const line = useRef<LineLock>({ step: 30, target: 0, current: 0, phase: 0 });
+
+  const stream = useSignalStream(mode, (f) => {
+    latestRef.current = f;
+  });
+  const streamLive = useRef(false);
+  streamLive.current = stream.live;
+
+  // (Re)build the engine when calibration or input settings change.
+  useEffect(() => {
+    const engine = new TideEngine({ sensitivity: settings.sensitivity, invert: settings.invert });
+    engine.setCalibration(calibration);
+    engineRef.current = engine;
+    historyRef.current = [];
+    startRef.current = performance.now();
+  }, [calibration, settings.sensitivity, settings.invert]);
+
+  useEffect(() => saveSettings(settings), [settings]);
+
+  const showToast = useCallback((message: string) => setToast(message), []);
+
+  const navigateArticle = useCallback((id: string) => {
+    setStack((s) => [...s, id]);
+    focusedRef.current = null;
+    requestAnimationFrame(() => {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    });
+  }, []);
+
+  const goBack = useCallback(() => {
+    setStack((s) => {
+      if (s.length <= 1) {
+        showToast('This is the first page');
+        return s;
+      }
+      return s.slice(0, -1);
+    });
+    focusedRef.current = null;
+    requestAnimationFrame(() => {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    });
+  }, [showToast]);
+
+  const activateFocused = useCallback(() => {
+    const id = focusedRef.current;
+    if (!id) {
+      showToast('No target yet - keep reading');
+      return;
+    }
+    if (performance.now() - focusedAt.current < 450) {
+      showToast('Ring is settling - blink again in a moment');
+      return;
+    }
+    const el = document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(id)}"]`);
+    if (el) {
+      el.click();
+      showToast('Opened');
+    }
+  }, [showToast]);
+
+  const togglePause = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    engine.setPaused(!engine.paused);
+  }, []);
+
+  const addText = useCallback(
+    (text: string) => {
+      const paragraphs = text
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      if (paragraphs.length === 0) return;
+      const words = text.trim().split(/\s+/).length;
+      const id = `custom-${Date.now()}`;
+      const article: Article = {
+        id,
+        kicker: 'Your text',
+        title: 'Your text',
+        dek: `${paragraphs[0]!.slice(0, 90)}${paragraphs[0]!.length > 90 ? '…' : ''}`,
+        minutes: Math.max(1, Math.round(words / 200)),
+        Body: () => (
+          <>
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </>
+        ),
+      };
+      setCustomArticles((c) => [...c, article]);
+      setAddOpen(false);
+      navigateArticle(id);
+    },
+    [navigateArticle],
+  );
+
+  const handleEvent = useCallback(
+    (ev: TideEvent) => {
+      switch (ev.type) {
+        case 'blink':
+          if (ev.kind === 'single') activateFocused();
+          else if (ev.kind === 'double') goBack();
+          else togglePause();
+          break;
+        case 'smile':
+          goBack();
+          break;
+        case 'pause':
+          if (ev.reason === 'lookAway') showToast("Take your time - I'll wait.");
+          break;
+        case 'resume':
+          showToast('Reading again');
+          break;
+        case 'break':
+          showToast('Twenty minutes in. Look away and let your eyes rest.');
+          break;
+      }
+    },
+    [activateFocused, goBack, showToast, togglePause],
+  );
+
+  // Latest callbacks for the animation loop, without restarting it.
+  const api = useRef({ handleEvent, activateFocused, goBack, togglePause });
+  useEffect(() => {
+    api.current = { handleEvent, activateFocused, goBack, togglePause };
+  });
+
+  // Line-lock: measure the article's real line height whenever it changes.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    const p = el.querySelector('.article-body p');
+    const lh = p ? parseFloat(getComputedStyle(p).lineHeight) : 30;
+    line.current = { step: Number.isFinite(lh) && lh > 4 ? lh : 30, target: 0, current: 0, phase: 0 };
+  }, [articleId]);
+
+  // The loop: one engine step per animation frame, scroll applied to the DOM.
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(120, now - last);
+      last = now;
+      const engine = engineRef.current;
+      const frame = latestRef.current;
+      const el = scrollRef.current;
+      if (engine && frame) {
+        const out = engine.push({ ...frame, t: now - startRef.current });
+        const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
+        if (el) {
+          const L = line.current;
+          const max = el.scrollHeight - el.clientHeight;
+          // A manual scroll (wheel, trackpad, scrollbar) takes over.
+          if (Math.abs(el.scrollTop - L.current) > 2) {
+            L.current = el.scrollTop;
+            L.target = el.scrollTop;
+            L.phase = 0;
+          }
+          if (!out.paused && Math.abs(velocity) > 0.001) {
+            L.phase += velocity * (dt / 1000) * MAX_LINES_PER_SECOND;
+            while (L.phase >= 1) {
+              L.target += L.step;
+              L.phase -= 1;
+            }
+            while (L.phase <= -1) {
+              L.target -= L.step;
+              L.phase += 1;
+            }
+            L.target = clamp(L.target, 0, max);
+          }
+          L.current += (L.target - L.current) * (1 - Math.exp(-dt / 110));
+          if (Math.abs(L.target - L.current) < 0.5) L.current = L.target;
+          el.scrollTop = L.current;
+        }
+        historyRef.current.push(out.breathLevel);
+        if (historyRef.current.length > 90) historyRef.current.shift();
+        for (const ev of out.events) api.current.handleEvent(ev);
+
+        if (now - lastFocus.current > 120 && el) {
+          lastFocus.current = now;
+          const band = focusBand(el.getBoundingClientRect());
+          const els = Array.from(el.querySelectorAll<HTMLElement>('[data-tide-target]'));
+          els.forEach((node, index) => {
+            node.dataset.tideId = `${articleId}-${index}`;
+          });
+          const targets = els.map((node) => {
+            const r = node.getBoundingClientRect();
+            return { id: node.dataset.tideId ?? '', top: r.top, height: r.height };
+          });
+          const next = pickFocusTarget(targets, band, focusedRef.current, 70);
+          if (next !== focusedRef.current) {
+            els.forEach((node) => node.classList.toggle('is-focused', node.dataset.tideId === next));
+            focusedRef.current = next;
+            focusedAt.current = now;
+          }
+        }
+
+        if (now - lastHud.current > 120) {
+          lastHud.current = now;
+          setHud({
+            level: out.breathLevel,
+            phase: out.breathPhase,
+            history: [...historyRef.current],
+            paused: out.paused,
+            present: out.facePresent,
+            quality: out.quality,
+            pulse: frame.cardio.pulse,
+            breathRate: frame.breath.rate,
+            elapsedMs: now - startRef.current,
+            progress: el ? readingProgress(el.scrollTop, el.scrollHeight, el.clientHeight) : 0,
+            source: mode === 'live' && streamLive.current ? 'live' : 'demo',
+          });
+          setPaused(out.paused);
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [mode]);
+
+  // Keyboard fallback: the same actions, without a camera.
+  useEffect(() => {
+    const isTyping = (target: EventTarget | null) =>
+      target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    const onDown = (e: KeyboardEvent) => {
+      if (isTyping(e.target)) return;
+      switch (e.code) {
+        case 'ArrowDown':
+          keyVelocity.current = 0.8;
+          e.preventDefault();
+          break;
+        case 'ArrowUp':
+          keyVelocity.current = -0.6;
+          e.preventDefault();
+          break;
+        case 'Space':
+          api.current.activateFocused();
+          e.preventDefault();
+          break;
+        case 'KeyB':
+          api.current.goBack();
+          break;
+        case 'KeyS':
+          api.current.goBack();
+          break;
+        case 'KeyP':
+          api.current.togglePause();
+          break;
+        case 'Escape':
+          onEnd();
+          break;
+      }
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (e.code === 'ArrowDown' || e.code === 'ArrowUp') keyVelocity.current = 0;
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, [onEnd]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  useEffect(() => {
+    setToast('Breathe out to move. Blink (or Space) to open.');
+  }, []);
+
+  const qualityHint = hud.present && hud.quality.level !== 'good' ? hud.quality.hint : null;
+
+  return (
+    <div className={`reader${settings.reduceMotion ? ' reduce-motion' : ''}`} style={{ ['--reader-scale' as string]: settings.textScale }}>
+      <header className="reader-top">
+        <a className="reader-home" href="#/" aria-label="Tideline home">
+          <Wordmark small />
+        </a>
+        <span className="mono-label reader-kicker">{article.kicker}</span>
+        <div className="reader-top-actions">
+          <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>
+            {paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" className="icon-button" onClick={() => setAddOpen(true)}>
+            Add text
+          </button>
+          <button type="button" className="icon-button" onClick={() => setSettingsOpen(true)}>
+            Settings
+          </button>
+          <button type="button" className="icon-button quiet" onClick={onEnd}>
+            End
+          </button>
+        </div>
+      </header>
+
+      {mode === 'live' && stream.message && !stream.live ? (
+        <div className="signal-banner" role="status">
+          <span>{stream.message}</span>
+          <button type="button" className="btn tiny" onClick={onSwitchToDemo}>
+            Use demo signals
+          </button>
+        </div>
+      ) : null}
+
+      <div className="reader-scroll" ref={scrollRef} tabIndex={0} aria-label={`Reading: ${article.title}`}>
+        <NavContext.Provider value={navigateArticle}>
+        <article className="reader-article">
+          <header className="article-head">
+            <p className="eyebrow">{article.kicker}</p>
+            <h1>{article.title}</h1>
+            <p className="article-dek">{article.dek}</p>
+            <p className="mono-label">{article.minutes} min · breathe to scroll · blink to open</p>
+          </header>
+          <div className="article-body">
+            <article.Body Link={TideLink} />
+          </div>
+          <footer className="article-end">
+            <span className="mono-label">End of article</span>
+            <a
+              className="tide-target"
+              data-tide-target
+              href="#/read"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateArticle('quiet-channel');
+              }}
+            >
+              Back to the first page
+            </a>
+          </footer>
+        </article>
+        </NavContext.Provider>
+      </div>
+
+      {qualityHint ? (
+        <div className="quality-banner" role="status">
+          <span className={`dot quality-${hud.quality.level === 'poor' ? 'bad' : 'warn'}`} aria-hidden="true" />
+          {qualityHint}
+        </div>
+      ) : null}
+
+      {paused && !settingsOpen ? (
+        <div className="pause-veil" role="status" aria-live="polite">
+          <p className="eyebrow">{hud.present ? 'Paused' : 'Waiting for you'}</p>
+          <h2 className="display">{hud.present ? 'Take a breath.' : "I'll wait."}</h2>
+          <p>
+            {hud.present
+              ? 'Reading resumes when you choose. Press P or the button below.'
+              : 'Come back into the frame and I will pick up where you left off.'}
+          </p>
+          {hud.present ? (
+            <button type="button" className="btn primary" onClick={togglePause}>
+              Resume reading
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {toast ? (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      ) : null}
+
+      <Hud
+        hud={hud}
+        onPause={togglePause}
+        onEnd={onEnd}
+        onSettings={() => setSettingsOpen(true)}
+      />
+
+      {settingsOpen ? (
+        <SettingsSheet
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      ) : null}
+
+      {addOpen ? <AddTextSheet onSubmit={addText} onClose={() => setAddOpen(false)} /> : null}
+    </div>
+  );
+}

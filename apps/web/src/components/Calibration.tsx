@@ -1,0 +1,166 @@
+import { useEffect, useRef, useState } from 'react';
+import type { SignalFrame } from '@tideline/protocol';
+import type { Calibration as CalibrationModel } from '@tideline/signal-engine';
+import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
+
+const STEPS = [
+  { id: 'settle', ms: 2200, title: 'Settle in', copy: 'Look toward the camera. Blink normally.' },
+  { id: 'inhale', ms: 3600, title: 'Breathe all the way in', copy: 'Fill your chest, then hold it at the top.' },
+  { id: 'exhale', ms: 4600, title: 'Now let it all the way out', copy: 'Slow and complete, like fogging a window.' },
+  { id: 'blink', ms: 6000, title: 'Blink twice', copy: 'Slow, deliberate blinks - not a squint.' },
+  { id: 'smile', ms: 2800, title: 'One smile', copy: 'A real one. It is the undo gesture.' },
+] as const;
+
+interface Props {
+  mode: SourceMode;
+  onDone: (calibration: CalibrationModel) => void;
+  onSkip: () => void;
+  onBack: () => void;
+}
+
+export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [done, setDone] = useState(false);
+  const [level, setLevel] = useState(0.5);
+  const latest = useRef<SignalFrame | null>(null);
+  const stepStart = useRef(performance.now());
+  const range = useRef({ min: Infinity, max: -Infinity });
+  const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null, smileFrames: 0 });
+  const [summary, setSummary] = useState<CalibrationModel | null>(null);
+
+  useSignalStream(mode, (f) => {
+    latest.current = f;
+    const raw = f.breath.chest;
+    if (raw != null) {
+      range.current.min = Math.min(range.current.min, raw);
+      range.current.max = Math.max(range.current.max, raw);
+      const step = STEPS[stepIndex]?.id;
+      if (step === 'inhale') collect.current.max = Math.max(collect.current.max, raw);
+      else if (step === 'exhale') collect.current.min = Math.min(collect.current.min, raw);
+    }
+    if (f.face.blink && collect.current.blinkStart === null) collect.current.blinkStart = f.t;
+    if (!f.face.blink && collect.current.blinkStart !== null) {
+      collect.current.blinks.push(f.t - collect.current.blinkStart);
+      collect.current.blinkStart = null;
+    }
+    if (STEPS[stepIndex]?.id === 'smile' && /smil|happy|joy/.test((f.face.expression ?? '').toLowerCase())) {
+      collect.current.smileFrames++;
+    }
+  });
+
+  useEffect(() => {
+    if (done) return;
+    const id = window.setInterval(() => {
+      const step = STEPS[stepIndex]!;
+      const dt = performance.now() - stepStart.current;
+      setElapsed(dt);
+      const raw = latest.current?.breath.chest;
+      if (raw != null) {
+        const span = range.current.max - range.current.min;
+        setLevel(span > 1e-6 ? (raw - range.current.min) / span : 0.5);
+      }
+      const enough =
+        step.id === 'blink'
+          ? collect.current.blinks.length >= 2
+          : step.id === 'smile'
+            ? collect.current.smileFrames >= 4
+            : false;
+      if (dt >= step.ms || enough) {
+        if (stepIndex < STEPS.length - 1) {
+          setStepIndex((i) => i + 1);
+          stepStart.current = performance.now();
+          setElapsed(0);
+        } else {
+          const c = collect.current;
+          const hasRange = Number.isFinite(c.min) && Number.isFinite(c.max) && c.max - c.min > 50;
+          const blinkMs = c.blinks.length ? c.blinks.reduce((a, b) => a + b, 0) / c.blinks.length : 250;
+          const model: CalibrationModel = {
+            breathFloor: Number.isFinite(c.min) ? c.min : 0,
+            breathCeil: Number.isFinite(c.max) ? c.max : 1,
+            neutral: Number.isFinite(c.min) && Number.isFinite(c.max) ? (c.min + c.max) / 2 : 0.5,
+            blinkMs,
+            completedAt: hasRange ? Date.now() : null,
+          };
+          setSummary(model);
+          setDone(true);
+        }
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [stepIndex, done]);
+
+  const step = STEPS[stepIndex]!;
+  const progress = (stepIndex + Math.min(1, elapsed / step.ms)) / STEPS.length;
+
+  return (
+    <div className="flow-shell">
+      <header className="flow-nav">
+        <button type="button" className="link-button" onClick={onBack} aria-label="Back">
+          ← Back
+        </button>
+        <span className="mono-label">Calibration · {mode === 'live' ? 'camera' : 'demo signals'}</span>
+      </header>
+      <main className="calibration">
+        {!done ? (
+          <>
+            <p className="eyebrow">Find your tide</p>
+            <h1 className="display">{step.title}</h1>
+            <p className="lede">{step.copy}</p>
+            <div className="calibration-stage" aria-live="polite">
+              <div className="breath-gauge" aria-hidden="true">
+                <span style={{ height: `${Math.round(level * 100)}%` }} />
+                <i className="gauge-mid" />
+              </div>
+              <div className="calibration-readout">
+                <span className="mono-label">
+                  {step.id === 'blink'
+                    ? `blinks captured · ${collect.current.blinks.length}/2`
+                    : step.id === 'smile'
+                      ? `smile · ${collect.current.smileFrames >= 4 ? 'got it' : 'waiting'}`
+                      : `breath · ${Math.round(level * 100)}%`}
+                </span>
+                <span className="mono-label step-count">
+                  {stepIndex + 1} / {STEPS.length}
+                </span>
+              </div>
+            </div>
+            <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+              <span style={{ width: `${progress * 100}%` }} />
+            </div>
+            <button type="button" className="link-button subtle" onClick={onSkip}>
+              Skip calibration - use defaults
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">That is enough</p>
+            <h1 className="display">Your tide is set.</h1>
+            <dl className="calibration-summary">
+              <div>
+                <dt>Breath range</dt>
+                <dd>{summary?.completedAt ? `${Math.round((summary.breathCeil - summary.breathFloor) * 10) / 10} units` : 'auto-ranging'}</dd>
+              </div>
+              <div>
+                <dt>Blink</dt>
+                <dd>{Math.round(summary?.blinkMs ?? 250)} ms</dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd>{mode === 'live' ? 'camera' : 'demo signals'}</dd>
+              </div>
+            </dl>
+            <div className="button-row">
+              <button type="button" className="btn primary" onClick={() => summary && onDone(summary)}>
+                Start reading
+              </button>
+              <button type="button" className="btn ghost" onClick={() => window.location.reload()}>
+                Recalibrate
+              </button>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

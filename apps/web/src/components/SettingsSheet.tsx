@@ -1,0 +1,79 @@
+import type { ReaderSettings } from '../lib/reading';
+
+interface Props {
+  settings: ReaderSettings;
+  onChange: (next: ReaderSettings) => void;
+  onClose: () => void;
+}
+
+export function SettingsSheet({ settings, onChange, onClose }: Props) {
+  return (
+    <div className="sheet-backdrop" onClick={onClose} role="presentation">
+      <section
+        className="settings-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header>
+          <h2 id="settings-title">Reading settings</h2>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close settings">
+            Close
+          </button>
+        </header>
+
+        <fieldset>
+          <legend>Text size</legend>
+          <div className="segmented">
+            {[0.9, 1, 1.15].map((scale) => (
+              <button
+                key={scale}
+                type="button"
+                aria-pressed={settings.textScale === scale}
+                onClick={() => onChange({ ...settings, textScale: scale })}
+              >
+                {scale === 0.9 ? 'A-' : scale === 1 ? 'A' : 'A+'}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="field">
+          <span>Breath sensitivity · {settings.sensitivity.toFixed(1)}</span>
+          <input
+            type="range"
+            min={0.5}
+            max={2}
+            step={0.1}
+            value={settings.sensitivity}
+            onChange={(e) => onChange({ ...settings, sensitivity: Number(e.target.value) })}
+          />
+        </label>
+
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.invert}
+            onChange={(e) => onChange({ ...settings, invert: e.target.checked })}
+          />
+          <span>Invert direction (inhale scrolls forward)</span>
+        </label>
+
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.reduceMotion}
+            onChange={(e) => onChange({ ...settings, reduceMotion: e.target.checked })}
+          />
+          <span>Reduce motion</span>
+        </label>
+
+        <p className="fine">
+          Settings are the only thing Tideline keeps. They stay in this browser's local storage - no account, no
+          server.
+        </p>
+      </section>
+    </div>
+  );
+}

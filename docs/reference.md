@@ -1,0 +1,72 @@
+# Reference
+
+## App routes
+
+| Route | Page |
+| --- | --- |
+| `#/` | Landing page with the live preview |
+| `#/read` | Consent → calibration → reader |
+| `#/docs/<slug>` | Documentation |
+| `#/privacy` | Privacy and data handling |
+
+## Gestures
+
+| Gesture | Default action | Notes |
+| --- | --- | --- |
+| Exhale | Scroll forward | Speed follows exhale depth |
+| Inhale | Brake; rewind at the end of a deep inhale | Rewind strength is configurable |
+| Hold | Stop | Velocity decays smoothly |
+| Single blink | Activate the focused target | Fires after a 500 ms confirmation window |
+| Double blink | Back | Two closures within 650 ms |
+| Long blink | Pause / resume | Closure longer than 800 ms |
+| Smile | Back | 2 s refractory period |
+| Look away | Pause | Resumes 500 ms after you return |
+
+## `TideEngine` options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `sensitivity` | `1` | Multiplier for breath velocity |
+| `invert` | `false` | Inhale scrolls forward |
+| `rewind` | `0.35` | Max reverse speed on a deep inhale |
+| `singleBlinkDelayMs` | `500` | Confirmation window before a click |
+| `doubleBlinkGapMs` | `650` | Max gap between two blinks |
+| `longBlinkMs` | `800` | Closure length that counts as long |
+| `minBlinkMs` / `maxBlinkMs` | `60` / `1500` | Accepted closure range |
+| `smileRefractoryMs` | `2000` | Minimum time between smiles |
+| `pauseAfterAwayMs` | `800` | Look-away before pausing |
+| `resumeAfterPresentMs` | `500` | Presence before resuming |
+| `breakAfterMs` | `1200000` | Break nudge (20 min) |
+
+## Engine events
+
+`blink` (`single` | `double` | `long`), `smile`, `pause` (`lookAway` | `manual` | `quality`), `resume`, `break`.
+
+## Bridge environment
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8787` | HTTP + WebSocket port |
+| `TIDE_SOURCE` | `auto` | `auto`, `camera` or `demo` |
+| `SMARTSPECTRA_API_KEY` | - | Presage API key for live signals |
+| `SMARTSPECTRA_VIDEO` | - | Read a video file instead of a camera |
+
+Endpoints: `GET /health`, `WS /signals`. Messages are `hello`, `status` or `frame`.
+
+## Keyboard controls
+
+Arrow down/up scroll, Space opens, B goes back, S goes back, P pauses, Esc ends the session.
+
+## Calibration model
+
+```ts
+interface Calibration {
+  breathFloor: number;  // raw trace at full exhale
+  breathCeil: number;   // raw trace at full inhale
+  neutral: number;      // resting point
+  blinkMs: number;      // your typical blink
+  completedAt: number | null; // null = auto-range
+}
+```
+
+Calibration lives in memory for the session only; it is never persisted.

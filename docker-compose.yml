@@ -1,0 +1,20 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "4173:80"
+    depends_on:
+      - bridge
+
+  bridge:
+    build:
+      context: .
+      target: bridge
+    ports:
+      - "8787:8787"
+    environment:
+      # Containers have no camera. Run the bridge on the host for live signals.
+      TIDE_SOURCE: demo
+      PORT: "8787"

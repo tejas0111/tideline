@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { mapMetrics, mapValidation, type RawMetrics } from '../src/mapping';
+
+describe('SDK mapping', () => {
+  it('reads the latest sample of each metric like the docs show', () => {
+    const raw: RawMetrics = {
+      breathing: {
+        upperTrace: [{ value: 1 }, { value: 2 }],
+        lowerTrace: [{ value: 9 }],
+        rate: [{ value: 14.5 }],
+      },
+      cardio: { pulseRate: [{ value: 68 }, { value: 72 }], hrv: [{ rmssd: 42.1, stable: true }] },
+      face: {
+        blinking: [{ detected: false }, { detected: true }],
+        talking: [{ detected: false }],
+        expression: [{ expression: 'Happy' }],
+      },
+    };
+    const frame = mapMetrics(raw, 1234, 'camera', true, { level: 'good', hint: null });
+    expect(frame.t).toBe(1234);
+    expect(frame.source).toBe('camera');
+    expect(frame.breath.chest).toBe(2);
+    expect(frame.breath.abdomen).toBe(9);
+    expect(frame.breath.rate).toBe(14.5);
+    expect(frame.cardio.pulse).toBe(72);
+    expect(frame.cardio.hrvRmssd).toBeCloseTo(42.1);
+    expect(frame.cardio.hrvStable).toBe(true);
+    expect(frame.face.blink).toBe(true);
+    expect(frame.face.expression).toBe('happy');
+  });
+
+  it('is honest about missing data instead of inventing numbers', () => {
+    const frame = mapMetrics({}, 0, 'camera', false, { level: 'poor', hint: 'no face' });
+    expect(frame.breath.chest).toBeNull();
+    expect(frame.cardio.pulse).toBeNull();
+    expect(frame.face.present).toBe(false);
+    expect(frame.face.blink).toBe(false);
+  });
+
+  it('maps validation codes to presence and hints', () => {
+    expect(mapValidation(1).present).toBe(false);
+    expect(mapValidation(1).quality.level).toBe('poor');
+    expect(mapValidation(0).quality.level).toBe('good');
+    expect(mapValidation(5).quality.hint).toMatch(/dark/i);
+    expect(mapValidation(14).quality.level).toBe('fair');
+    expect(mapValidation(99, 'SDK said something odd').quality.hint).toBe('SDK said something odd');
+  });
+});

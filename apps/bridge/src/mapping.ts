@@ -1,0 +1,115 @@
+import type {
+  BreathSample,
+  CardioSample,
+  FaceSample,
+  QualityLevel,
+  QualitySample,
+  SignalFrame,
+  SignalSource,
+} from '@tideline/protocol';
+
+/**
+ * A structural subset of the decoded SmartSpectra Metrics protobuf.
+ * Field names follow the official Node.js metrics guide (v3.5.0).
+ */
+export interface RawMetrics {
+  breathing?: {
+    upperTrace?: Array<{ value?: number }>;
+    lowerTrace?: Array<{ value?: number }>;
+    rate?: Array<{ value?: number }>;
+  };
+  cardio?: {
+    pulseRate?: Array<{ value?: number }>;
+    hrv?: Array<{ rmssd?: number; stable?: boolean }>;
+  };
+  face?: {
+    blinking?: Array<{ detected?: boolean }>;
+    talking?: Array<{ detected?: boolean }>;
+    expression?: Array<unknown>;
+  };
+}
+
+const lastOf = <T>(arr?: T[] | null): T | undefined =>
+  Array.isArray(arr) && arr.length > 0 ? arr[arr.length - 1] : undefined;
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+function expressionLabel(v: unknown): string | null {
+  if (typeof v === 'string') return v.toLowerCase();
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    for (const key of ['expression', 'label', 'value', 'name']) {
+      const found = o[key];
+      if (typeof found === 'string') return found.toLowerCase();
+      if (typeof found === 'number') return String(found);
+    }
+  }
+  return null;
+}
+
+/** Map one decoded metrics packet to the wire frame the reader understands. */
+export function mapMetrics(
+  raw: RawMetrics,
+  t: number,
+  source: SignalSource,
+  present: boolean,
+  quality: QualitySample,
+): SignalFrame {
+  const chest = num(lastOf(raw.breathing?.upperTrace)?.value);
+  const abdomen = num(lastOf(raw.breathing?.lowerTrace)?.value);
+  const rate = num(lastOf(raw.breathing?.rate)?.value);
+  const pulse = num(lastOf(raw.cardio?.pulseRate)?.value);
+  const hrv = lastOf(raw.cardio?.hrv);
+  const blink = lastOf(raw.face?.blinking)?.detected === true;
+  const talking = lastOf(raw.face?.talking)?.detected === true;
+  const expression = expressionLabel(lastOf(raw.face?.expression));
+
+  const breath: BreathSample = {
+    chest,
+    abdomen,
+    rate,
+    confidence: chest !== null || abdomen !== null ? 0.9 : 0,
+  };
+  const face: FaceSample = { present, blink, talking, expression, confidence: present ? 0.9 : 0 };
+  const cardio: CardioSample = {
+    pulse,
+    hrvRmssd: num(hrv?.rmssd),
+    hrvStable: hrv?.stable === true,
+  };
+
+  return { t, source, breath, face, cardio, quality };
+}
+
+export interface ValidationLike {
+  code: number;
+  hint?: string;
+}
+
+const HINTS: Record<number, string> = {
+  0: 'Ready',
+  1: "I can't see you - sit in front of the camera",
+  2: 'More than one face - find a quiet spot',
+  3: 'Center your face in the frame',
+  4: 'Move a little further from the camera',
+  5: 'Too dark - add a little light',
+  6: 'Too bright - tone down the light',
+  7: 'Sit back so your chest is visible',
+  10: 'Camera is still tuning',
+  11: 'Frame rate is low - close other apps',
+  12: 'Too much motion - settle in',
+  13: 'Face too close',
+  14: 'Face too far',
+  15: 'Face too high',
+  16: 'Face too low',
+  17: 'Look toward the camera',
+};
+
+/** Translate a SmartSpectra validation status into presence + a user-facing quality. */
+export function mapValidation(code: number, hint?: string): { present: boolean; quality: QualitySample } {
+  const level: QualityLevel =
+    code === 0 ? 'good' : [3, 4, 10, 13, 14, 15, 16, 17].includes(code) ? 'fair' : 'poor';
+  return {
+    present: code !== 1,
+    quality: { level, hint: HINTS[code] ?? hint ?? null },
+  };
+}

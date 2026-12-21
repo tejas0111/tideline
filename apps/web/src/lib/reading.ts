@@ -1,0 +1,59 @@
+export const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+/** Convert engine velocity (-1..1) into pixels for this frame. */
+export function velocityToPixels(v: number, dtMs: number, maxPxPerSecond = 260): number {
+  return v * maxPxPerSecond * (dtMs / 1000);
+}
+
+/** 0..1 reading progress of a scroll container. */
+export function readingProgress(scrollTop: number, scrollHeight: number, clientHeight: number): number {
+  const max = scrollHeight - clientHeight;
+  if (max <= 0) return 0;
+  return clamp(scrollTop / max, 0, 1);
+}
+
+/** The horizontal band of the viewport used to decide which link is next. */
+export function focusBand(rect: { top: number; height: number }): { top: number; bottom: number } {
+  return { top: rect.top + rect.height * 0.22, bottom: rect.top + rect.height * 0.5 };
+}
+
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export interface ReaderSettings {
+  textScale: number;
+  sensitivity: number;
+  invert: boolean;
+  reduceMotion: boolean;
+}
+
+export const defaultSettings: ReaderSettings = {
+  textScale: 1,
+  sensitivity: 1,
+  invert: false,
+  reduceMotion: false,
+};
+
+const KEY = 'tideline.settings.v1';
+
+export function loadSettings(): ReaderSettings {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...defaultSettings };
+    return { ...defaultSettings, ...(JSON.parse(raw) as Partial<ReaderSettings>) };
+  } catch {
+    return { ...defaultSettings };
+  }
+}
+
+export function saveSettings(s: ReaderSettings): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // Settings are a convenience; a blocked storage API must never break reading.
+  }
+}
