@@ -1,0 +1,65 @@
+# DEV submission draft
+
+> Template-compliant. Do not publish until the video and repo links are final.
+
+---
+
+**Title:** Tideline: I read a whole article without touching anything
+
+**Tags:** `#devchallenge` `#presagechallenge` `#accessibility` `#typescript`
+
+**Cover image:** `docs/assets/cover.png`
+
+---
+
+*This is a submission for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09).*
+
+## What I Built
+
+**Tideline is a hands-free reading desk.** Your breath scrolls the page, a blink opens the focused link, a smile goes back, and looking away pauses everything. It is built for people who can read but cannot reliably use a mouse or keyboard - tremor, RSI, spinal cord injury, ALS, muscular dystrophy - and for anyone reading while their hands are busy.
+
+What makes it different from a breath toy:
+
+- **Continuous, calibrated breath control.** The SmartSpectra breathing waveform drives velocity, not a binary trigger. A 20-second calibration maps your own inhale/exhale range; a deeper exhale moves faster and a pause stops dead.
+- **Line-locked movement.** Breath accumulates into reading-line detents, so the page glides like a damped dial instead of drifting. It is the difference between a scrollbar and a steering wheel.
+- **A complete gesture grammar.** Breath moves, blink commits, double-blink or smile undoes, long blink pauses, look-away waits. The ring always shows exactly what a blink will open.
+- **Honest failure.** No face or bad light means no motion and no clicks. It never guesses.
+- **Bring your own text.** Paste an article or open a `.txt`/`.md` and read it hands-free.
+
+## Demo
+
+[Demo video](docs/demo/tideline-demo.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech)
+
+The video is a real screen capture of the running app. **This build environment has no camera and no Presage API key**, so the signals in the video come from Tideline's deterministic replay - clearly labeled "demo signals" in the UI - flowing through the exact same `SignalFrame` contract and gesture engine as the live SDK path. The live adapter is real code in the repo; with a camera and a key you can run it in three commands (README).
+
+## Code
+
+https://github.com/tejas0111/tideline
+
+Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 16 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
+
+## How It Responds to Human Signals
+
+Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric bundles:
+
+| Live signal | How the app responds |
+| --- | --- |
+| Chest/abdomen breathing trace | Continuous scroll velocity and direction, accumulated into line steps |
+| Blink detection | Commits the focused reading target (with a 450 ms arming window so an involuntary blink cannot click) |
+| Expression classification | A smile undoes the last navigation |
+| Face presence / validation status | Look-away pauses; poor quality freezes actions; hints are shown |
+| Breathing rate, pulse, HRV | Shown in the HUD for context only - never used to decide anything |
+
+Integration: `apps/bridge/src/sources/smartspectra.ts` constructs `SmartSpectraSDK` with `[...breathingMetrics, ...cardioMetrics, ...faceMetrics]` and `enableTelemetry: false`, subscribes to `metrics` and `validationStatus`, decodes protobuf packets with `decodeMetrics`, and maps them to a single `SignalFrame` type consumed by the browser over WebSocket. The pure engine (`packages/signal-engine`) normalizes the breath trace, measures slope over a 600 ms window, gates on presence and quality, debounces and classifies blinks, latches smiles, and picks the focus target with hysteresis.
+
+## Prize Categories
+
+**Best Accessibility or Wellbeing Use.** Tideline is for people who can read but cannot use their hands reliably. It addresses input, not diagnosis: the camera is the only sensor, the interaction is breath + blink + expression, and the design borrows proven assistive patterns (switch scanning's focus-then-commit model, sip-and-puff's breath channel) while removing their hardware. Usability work includes 44px+ targets, a keyboard fallback, reduced motion, high contrast, visible pause/end, and honest signal-quality states. It is explicitly not a medical device.
+
+## Consent and Data Handling
+
+Camera use is opt-in per session, behind a consent screen with a checkbox. Frames are processed in memory on-device by the SmartSpectra SDK. Tideline stores **no video, frames, landmarks, breathing traces or vitals**; only display settings persist in `localStorage`. Calibration lives in memory and is discarded at session end. Nothing is shared; there is no account, analytics, or AI service. **SDK telemetry is disabled in code** (`enableTelemetry: false`); for transparency, when enabled the SDK sends aggregate session summaries and device-readiness diagnostics (not raw video or vitals) to Presage over an authenticated channel, and authenticated requests can be correlated with an account/device. Full disclosure: `docs/privacy.md`. No diagnosis or treatment claims are made.
+
+## Agent Session
+
+Not included in this draft (optional). If added later: curate the transcript, remove paths/keys, and make it public before publishing.

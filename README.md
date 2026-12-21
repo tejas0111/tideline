@@ -15,6 +15,8 @@
 
 **Live site:** https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech · **Docs:** same URL, `#/docs/getting-started`
 
+[![Watch the 75-second demo](docs/demo/poster.webp)](docs/demo/tideline-demo.mp4) · [Demo video (MP4, captioned)](docs/demo/tideline-demo.mp4)
+
 ---
 
 ## The problem
