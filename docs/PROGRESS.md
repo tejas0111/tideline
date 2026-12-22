@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 51 - safer defaults, shorter menu, real commit test
+
+- **Round-16 judges:** sponsor **7/8/8** (top of field, Accessibility prize advocate); veteran **7/8/7** (top third of ~100, shortlist); user **7/6/7** (Top, likely top 3).
+- **Undo gestures off by default** - two judges said ordinary expressions fire them. The landing copy now names the default grammar (move, commit, wait) instead of advertising smile-undo.
+- **Pause menu trimmed to four items** (Resume, Reading settings, Signal detail, End session): ending a session took ~35 s of exhale-scanning with seven. Every setting still lives in the sheet, itself hands-free.
+- **The blink-commit e2e is real now:** it waits for the armed ring, commits with Space and asserts the app's own "Opened" acknowledgement - the old note said the click didn't navigate because the link opens a new tab.
+- **Header chip labels the signal, not just hardware:** with the camera on but the bridge replaying, it reads "camera on · demo signal".
+- Left as documented limitations: per-sample trace mapping and SDK timestamps (both depend on the unverified SDK shape), and the ephemeral live URL (Railway token expired; needs the user).
+- **Verified:** 79 unit/integration tests and **23 Playwright flows** pass.
+
 ## Iteration 50 - the demo can arm the ring; checkpoint 1
 
 - **Round-15 judges:** sponsor **7/8/7** (Top, Accessibility finalist advocate); veteran **7/8/7** (top third, shortlist conditional on a real breathing trace); user **7/6/8** (top third).

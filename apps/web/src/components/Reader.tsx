@@ -371,31 +371,18 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const menuItems: MenuItem[] = [
     { label: 'Resume reading', action: togglePause },
     {
-      label: `High contrast: ${settings.highContrast ? 'on' : 'off'}`,
-      action: () => setSettings((s) => ({ ...s, highContrast: !s.highContrast })),
-    },
-    {
-      label: `Dwell-only commit: ${settings.dwellOnly ? 'on' : 'off'}`,
-      action: () => setSettings((s) => ({ ...s, dwellOnly: !s.dwellOnly })),
-    },
-    {
-      label: `Text size: ${Math.round(settings.textScale * 100)}%`,
-      action: () =>
-        setSettings((s) => ({
-          ...s,
-          textScale: s.textScale >= 1.5 ? 1 : s.textScale >= 1.25 ? 1.5 : s.textScale >= 1 ? 1.25 : 1,
-        })),
-    },
-    {
-      label: `Scroll: ${settings.scrollMode}`,
-      action: () => setSettings((s) => ({ ...s, scrollMode: s.scrollMode === 'step' ? 'continuous' : 'step' })),
-    },
-    {
-      // Close the menu first so two dialogs never stack; settings opens alone.
+      // Close the menu first so two dialogs never stack; the sheet is dwellable.
       label: 'Reading settings',
       action: () => {
         togglePause();
         setSettingsOpen(true);
+      },
+    },
+    {
+      label: 'Signal detail',
+      action: () => {
+        togglePause();
+        setSignalsOpen(true);
       },
     },
     { label: 'End session', action: openRecap },
@@ -804,7 +791,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         </a>
         <span className="mono-label reader-kicker">{article.kicker}</span>
         <div className="reader-top-actions">
-          {mode === 'live' && stream.camera.state === 'active' ? <span className="source-chip live">camera on</span> : null}
+          {mode === 'live' && stream.camera.state === 'active' ? (
+            // The camera can be on while the bridge replays: label the signal,
+            // not just the hardware.
+            <span className={`source-chip ${hud.source === 'live' ? 'live' : 'demo'}`}>
+              {hud.source === 'live' ? 'camera on' : 'camera on · demo signal'}
+            </span>
+          ) : null}
           <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>
             {paused ? 'Resume' : 'Pause'}
           </button>

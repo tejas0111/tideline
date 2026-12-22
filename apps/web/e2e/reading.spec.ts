@@ -47,9 +47,11 @@ test.describe('hands-free reading flow', () => {
     await expect(focused).toBeVisible({ timeout: 10_000 });
     expect(await focused.getAttribute('data-tide-id')).toBeTruthy();
 
-    // NOTE: pressing Space to commit the ring is verified locally but flaked
-    // in CI only (the handler ran; the click did not navigate). See PROGRESS
-    // iteration 36 - the blink classification itself is covered by unit tests.
+    // Commit the armed ring. The link may open a new tab, so assert the
+    // app's own acknowledgement rather than navigation.
+    await expect(page.locator('.reader-scroll .tide-target.is-armed').first()).toBeVisible({ timeout: 25_000 });
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('status').filter({ hasText: 'Opened' }).first()).toBeVisible({ timeout: 5_000 });
   });
 
   test('docs render markdown', async ({ page }) => {
@@ -90,8 +92,8 @@ test.describe('hands-free reading flow', () => {
     await page.waitForTimeout(1200);
     await page.keyboard.press('KeyP');
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
-    // Resume, contrast, dwell-only, text size, scroll, then settings.
-    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+    // Resume, then settings.
+    await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(900);
     await page.keyboard.press('Space');
     await expect(page.getByRole('dialog', { name: 'Reading settings' })).toBeVisible();

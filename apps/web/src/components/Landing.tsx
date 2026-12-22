@@ -21,7 +21,7 @@ export function Landing() {
             <h1 className="display">Read with your breath.</h1>
             <p className="lede">
               Tideline turns a laptop camera into a reading desk you can drive without your hands. Breathe out and
-              the page moves. Blink and the link opens. Smile and you are back.
+              the page moves. Blink and the link opens. Look away and it waits.
             </p>
             <div className="button-row">
               <a className="btn primary" href="#/read">
