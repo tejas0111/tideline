@@ -33,6 +33,7 @@
 
 - **Round-14 judges:** sponsor **8/8/8** (ranked TOP, advocates the Accessibility prize); veteran **7/8/7** (top third, shortlist); user **7/7/7** (ranked Top). All three independently flagged the recap scan cycling only two items.
 - **Fixed:** the recap breath scan used a hardcoded `% 2` over three actions, so "Keep the chart" was unreachable hands-free. Extracted `cycleIndex(i, count)` with a unit test and used it in the reader.
+- The SDK card in the demo now shows a real bridge startup line (`[bridge] listening on http://localhost:8787 (source: replay)`), captured from an actual run.
 - **Backlog:** hands-free closing of sheets (signal detail, settings) - the dwell target scan only covers the article, so sheets still need hands or a keyboard. Dwell's inhale/motion drain is the documented compound-gesture design with a dwell-only mode; changing it needs evidence from real users, not one opinion.
 
 ## Iteration 43 - verification cycle
