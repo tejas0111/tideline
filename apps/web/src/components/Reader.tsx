@@ -270,7 +270,6 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
   const activateFocused = useCallback((requireDwell = true) => {
     const id = focusedRef.current;
-    document.body.dataset.tideActivate = `${id ?? 'none'}:${dwell.current.toFixed(2)}:${requireDwell}`;
     if (!id) return;
     if (requireDwell && dwell.current < 1) {
       if (performance.now() - lastDwellToast.current > 2500) {
@@ -628,7 +627,6 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     const isTyping = (target: EventTarget | null) =>
       target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
     const onDown = (e: KeyboardEvent) => {
-      document.body.dataset.lastKey = e.code;
       if (isTyping(e.target)) return;
       if (modalOpenRef.current) return; // dialogs own their keys
       switch (e.code) {
