@@ -24,11 +24,12 @@ What makes it different from a breath toy:
 - **Line-locked movement.** Breath accumulates into reading-line detents, so the page glides like a damped dial instead of drifting. It is the difference between a scrollbar and a steering wheel.
 - **A complete gesture grammar.** Breath moves, blink commits, double-blink or smile undoes, long blink pauses, look-away waits. The ring always shows exactly what a blink will open.
 - **Honest failure.** No face or bad light means no motion and no clicks. It never guesses.
+- **Show your work.** A Signal detail panel exposes the live decision chain - breath level, slope, scroll target, blink duration, gate reason, fps - so you can see exactly why an action happened or didn't.
 - **Bring your own text.** Paste an article or open a `.txt`/`.md` and read it hands-free.
 
 ## Demo
 
-[Demo video](docs/demo/tideline-demo.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech)
+[Demo video (75 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) · [Source](https://github.com/tejas0111/tideline)
 
 The video is a real screen capture of the running app. **This build environment has no camera and no Presage API key**, so the signals in the video come from Tideline's deterministic replay - clearly labeled "demo signals" in the UI - flowing through the exact same `SignalFrame` contract and gesture engine as the live SDK path. The live adapter is real code in the repo; with a camera and a key you can run it in three commands (README).
 
