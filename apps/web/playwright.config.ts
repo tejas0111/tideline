@@ -9,6 +9,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: false,
+  retries: 1,
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5173',

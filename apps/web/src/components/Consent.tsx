@@ -13,7 +13,7 @@ export function Consent({ onChoose, onBack }: Props) {
   return (
     <div className="flow-shell">
       <header className="flow-nav">
-        <button type="button" className="link-button" onClick={onBack} aria-label="Back to the site">
+        <button type="button" className="link-button" onClick={onBack} aria-label="Tideline - back to the site">
           <Wordmark small />
         </button>
         <span className="mono-label">New session</span>

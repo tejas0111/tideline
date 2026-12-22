@@ -136,7 +136,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
                 </span>
               </div>
             </div>
-            <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+            <div className="progress-track" role="progressbar" aria-label="Calibration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
               <span style={{ width: `${progress * 100}%` }} />
             </div>
             <button type="button" className="link-button subtle" onClick={onSkip}>

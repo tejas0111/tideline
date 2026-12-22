@@ -47,6 +47,19 @@ Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 18 unit test
 - **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> goes back, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.
 - **With a camera and a Presage key:** `pnpm add @smartspectra/node-sdk --filter @tideline/bridge`, then `SMARTSPECTRA_API_KEY=... TIDE_SOURCE=camera pnpm dev`, and choose **Use my camera**.
 
+## The interaction model
+
+Tideline is built on a four-verb grammar, and each verb is mapped to the signal with the right bandwidth:
+
+| Verb | Signal | Why that signal |
+| --- | --- | --- |
+| **Move** | breath | Continuous, analog, quiet, and available to almost everyone |
+| **Commit** | blink | Discrete, fast, hard to mistake for anything else |
+| **Undo** | smile or double blink | Deliberately different from commit, and low effort |
+| **Wait** | looking away | Presence is the safety channel: nothing commits without a face |
+
+The ring arms for 450 ms before a blink counts, the page advances in reading-line detents rather than pixels, and nothing commits while the face is gone, the light is bad, or the session is paused. That is the whole product, and it is why the camera is load-bearing rather than decorative.
+
 ## How It Responds to Human Signals
 
 Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric bundles:

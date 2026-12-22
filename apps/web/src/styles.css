@@ -1844,9 +1844,9 @@ kbd {
 
 .chart-mark { stroke-width: 1.5; stroke-dasharray: 3 3; }
 .mark-open { stroke: var(--tide); }
-.mark-back, .mark-smile { stroke: var(--sand); }
+.mark-back, .mark-smile { stroke: #8A7656; }
 .legend-open { color: var(--tide); }
-.legend-back { color: var(--sand); }
+.legend-back { color: #7A6A4F; }
 
 .recap-stats {
   display: grid;
