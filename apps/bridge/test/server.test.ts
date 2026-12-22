@@ -40,4 +40,26 @@ describe('bridge demo stream', () => {
       expect(first.frame.face.present).toBe(true);
     }
   }, 15_000);
+
+  it('accepts browser camera frames and says plainly when it cannot process them', async () => {
+    bridge = await createBridgeServer({ source: 'demo' });
+    const ws = new WebSocket(`ws://127.0.0.1:${bridge.port}/signals`);
+    const messages: ServerMessage[] = [];
+    ws.on('message', (data) => messages.push(JSON.parse(String(data)) as ServerMessage));
+    await new Promise<void>((resolve, reject) => {
+      ws.on('open', () => resolve());
+      ws.on('error', reject);
+    });
+    ws.send(JSON.stringify({ type: 'camera-start', width: 2, height: 2, fps: 12 }));
+    await new Promise((r) => setTimeout(r, 200));
+    const frame = Buffer.alloc(16 + 2 * 2 * 4);
+    frame.writeUInt32LE(2, 0);
+    frame.writeUInt32LE(2, 4);
+    frame.writeDoubleLE(1, 8);
+    ws.send(frame);
+    await new Promise((r) => setTimeout(r, 400));
+    ws.close();
+    const statuses = messages.filter((m) => m.type === 'status');
+    expect(statuses.some((m) => m.type === 'status' && /SMARTSPECTRA_API_KEY/.test(m.message ?? ''))).toBe(true);
+  }, 15_000);
 });

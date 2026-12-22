@@ -1113,6 +1113,30 @@ kbd {
   padding-bottom: var(--space-2);
 }
 
+.camera-note {
+  margin: 0 0 var(--space-5);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--sand);
+  padding-left: 10px;
+  max-width: 60ch;
+}
+
+.camera-note.camera-active {
+  border-left-color: var(--tide);
+  color: var(--tide);
+}
+
+.camera-note.camera-denied,
+.camera-note.camera-unavailable,
+.camera-note.camera-error {
+  border-left-color: var(--ember);
+  color: var(--ember);
+}
+
 .step-count {
   color: var(--tide);
 }

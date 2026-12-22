@@ -2,9 +2,15 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
-import type { ServerMessage, SignalFrame } from '@tideline/protocol';
+import { decodeFrameHeader, type ServerMessage, type SignalFrame } from '@tideline/protocol';
 import { generateDemoSession } from '@tideline/signal-engine';
-import { loadSmartSpectra, startSmartSpectraSource, type RunningSource } from './sources/smartspectra';
+import {
+  loadSmartSpectra,
+  startBrowserInputSource,
+  startSmartSpectraSource,
+  type BrowserInputSource,
+  type RunningSource,
+} from './sources/smartspectra';
 
 export interface BridgeOptions {
   port?: number;
@@ -26,8 +32,9 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
  * The signal bridge: SmartSpectra (or a labeled replay) in, SignalFrame JSON
  * out over WebSocket. Nothing is persisted.
  *
- * The camera is only opened once a client connects (the reader connects after
- * consent) and is closed when the last client leaves. The server binds to
+ * Camera frames can come from two places: the SDK's own camera (explicit
+ * TIDE_SOURCE=camera) or the browser, which asks the user for permission and
+ * pushes RGBA frames here for the SDK's custom-input API. The server binds to
  * localhost and rejects cross-origin WebSocket handshakes.
  */
 export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Bridge> {
@@ -48,6 +55,8 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   });
 
   let activeSource: RunningSource | null = null;
+  let browserSource: BrowserInputSource | null = null;
+  let browserStarting = false;
   let cameraStarting = false;
   let demoTimer: NodeJS.Timeout | null = null;
   let demoIndex = 0;
@@ -61,10 +70,9 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     protocol: 1,
     source: currentSource,
     demo: currentSource === 'replay',
+    canProcessCamera: sdkAvailable && Boolean(opts.apiKey),
     message:
-      currentSource === 'camera'
-        ? 'Live SmartSpectra camera'
-        : 'Demo signals - not a live measurement',
+      currentSource === 'camera' ? 'Live SmartSpectra camera' : 'Demo signals - not a live measurement',
   });
 
   const send = (msg: ServerMessage) => {
@@ -73,13 +81,19 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   };
 
   app.get('/health', (_req, res) => {
-    res.json({ ok: true, source: currentSource, sdkAvailable, demo: currentSource === 'replay' });
+    res.json({
+      ok: true,
+      source: currentSource,
+      sdkAvailable,
+      demo: currentSource === 'replay',
+      browserInput: browserSource !== null,
+    });
   });
   app.get('/', (_req, res) => {
     res
       .type('text/plain')
       .send(
-        'Tideline signal bridge\n\nGET /health\nWS  /signals\n\nSet SMARTSPECTRA_API_KEY and TIDE_SOURCE=camera for live signals; otherwise a labeled demo stream is served.\n',
+        'Tideline signal bridge\n\nGET /health\nWS  /signals\n\nSet SMARTSPECTRA_API_KEY and TIDE_SOURCE=camera for native camera signals, or let the browser send camera frames. Otherwise a labeled demo stream is served.\n',
       );
   });
 
@@ -132,14 +146,75 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     }
   };
 
+  const stopBrowserInput = async () => {
+    if (!browserSource) return;
+    await browserSource.stop();
+    browserSource = null;
+    currentSource = 'replay';
+    send(hello());
+  };
+
+  const ensureBrowserInput = async (): Promise<void> => {
+    if (browserSource || browserStarting) return;
+    if (!opts.apiKey || !sdkAvailable) {
+      send({
+        type: 'status',
+        status: 'error',
+        message: 'Camera frames need @smartspectra/node-sdk and SMARTSPECTRA_API_KEY on this bridge.',
+      });
+      return;
+    }
+    browserStarting = true;
+    try {
+      await stopCamera();
+      stopDemo();
+      browserSource = await startBrowserInputSource({
+        apiKey: opts.apiKey,
+        onFrame: (frame) => send({ type: 'frame', frame }),
+        onStatus: (status, message) => send({ type: 'status', status: status as 'running' | 'starting', message }),
+        onError: (message) => send({ type: 'status', status: 'error', message }),
+      });
+      currentSource = 'camera';
+      send(hello());
+    } catch (err) {
+      send({ type: 'status', status: 'error', message: (err as Error).message });
+    } finally {
+      browserStarting = false;
+    }
+  };
+
+  const pushBrowserFrame = async (message: Buffer): Promise<void> => {
+    const header = decodeFrameHeader(message);
+    if (!header) return;
+    if (!browserSource) await ensureBrowserInput();
+    if (!browserSource) return;
+    browserSource.pushFrame(message.subarray(16), header.width, header.height, header.timestampMs);
+  };
+
   wss.on('connection', (ws) => {
     ws.send(JSON.stringify(hello()));
-    if (cameraConfigured) void startCamera();
+    if (opts.source === 'camera' && cameraConfigured) void startCamera();
     else startDemo();
+
+    ws.on('message', (data, isBinary) => {
+      if (isBinary) {
+        void pushBrowserFrame(Buffer.from(data as Buffer));
+        return;
+      }
+      try {
+        const msg = JSON.parse(String(data)) as { type?: string };
+        if (msg.type === 'camera-start') void ensureBrowserInput();
+        else if (msg.type === 'camera-stop') void stopBrowserInput();
+      } catch {
+        // Ignore malformed control messages.
+      }
+    });
+
     ws.on('close', () => {
       if (wss.clients.size === 0) {
         stopDemo();
         void stopCamera();
+        void stopBrowserInput();
       }
     });
   });
@@ -148,8 +223,7 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   cameraConfigured =
     (opts.source === 'camera' || (opts.source !== 'demo' && Boolean(opts.apiKey) && sdkAvailable)) &&
     Boolean(opts.apiKey);
-
-  if (cameraConfigured) currentSource = 'camera';
+  if (opts.source === 'camera' && cameraConfigured) currentSource = 'camera';
 
   await new Promise<void>((resolve) => server.listen(opts.port ?? 0, opts.host ?? '127.0.0.1', resolve));
   const port = (server.address() as AddressInfo).port;
@@ -160,6 +234,7 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     close: async () => {
       stopDemo();
       if (activeSource) await activeSource.stop();
+      if (browserSource) await browserSource.stop();
       for (const client of wss.clients) client.terminate();
       await new Promise<void>((resolve) => wss.close(() => resolve()));
       await new Promise<void>((resolve) => server.close(() => resolve()));

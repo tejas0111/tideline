@@ -29,7 +29,7 @@ export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
   const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null, smileFrames: 0 });
   const [summary, setSummary] = useState<CalibrationModel | null>(null);
 
-  useSignalStream(mode, (f) => {
+  const stream = useSignalStream(mode, (f) => {
     latest.current = f;
     const raw = f.breath.chest;
     if (raw != null) {
@@ -47,7 +47,7 @@ export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
     if (STEPS[stepIndex]?.id === 'smile' && /smil|happy|joy/.test((f.face.expression ?? '').toLowerCase())) {
       collect.current.smileFrames++;
     }
-  });
+  }, { camera: mode === 'live' });
 
   useEffect(() => {
     if (done) return;
@@ -107,6 +107,9 @@ export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
             <p className="eyebrow">Find your tide</p>
             <h1 className="display">{step.title}</h1>
             <p className="lede">{step.copy}</p>
+            {mode === 'live' && stream.camera.message ? (
+              <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>
+            ) : null}
             <div className="calibration-stage" aria-live="polite">
               <div className="breath-gauge" aria-hidden="true">
                 <span style={{ height: `${Math.round(level * 100)}%` }} />

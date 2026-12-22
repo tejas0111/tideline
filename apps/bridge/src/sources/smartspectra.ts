@@ -23,6 +23,7 @@ interface SmartSpectraModule {
   faceMetrics: readonly number[];
   decodeMetrics: (buf: Buffer) => unknown;
   CameraSelection: { default: unknown };
+  PixelFormat: { kRGBA: number };
 }
 
 interface SmartSpectraSdk {
@@ -32,6 +33,15 @@ interface SmartSpectraSdk {
   on(event: 'error', cb: (code: number, message: string, retryable: boolean) => void): unknown;
   useCamera(selection: unknown, options?: { width?: number; height?: number }): unknown;
   useFile(path: string, options?: { interframeDelayMs?: number }): unknown;
+  useCustomInput(frameTransform?: number): unknown;
+  sendFrame(
+    buffer: Uint8Array | Buffer,
+    width: number,
+    height: number,
+    stride: number,
+    pixelFormat: number,
+    timestampUs: number,
+  ): boolean;
   /** Authenticated readiness verdict; absent on older SDK builds. */
   checkDeviceReadiness?: () => Promise<{ verdict: string; reason: string }>;
   start(): void;
@@ -53,6 +63,12 @@ export interface RunningSource {
   kind: 'camera' | 'file';
 }
 
+export interface BrowserInputSource {
+  kind: 'browser';
+  pushFrame: (rgba: Buffer, width: number, height: number, timestampMs: number) => boolean;
+  stop: () => Promise<void>;
+}
+
 const SDK_NAME = '@smartspectra/node-sdk';
 
 export async function loadSmartSpectra(): Promise<SmartSpectraModule | null> {
@@ -64,17 +80,20 @@ export async function loadSmartSpectra(): Promise<SmartSpectraModule | null> {
   }
 }
 
+interface SdkSession {
+  sdk: SmartSpectraSdk;
+  mod: SmartSpectraModule;
+  stop: () => Promise<void>;
+}
+
 /**
- * The real integration. Requests breathing + cardio + face metrics, disables
- * telemetry, maps validation status to presence/quality and every metrics
- * packet to a SignalFrame. Nothing is stored.
+ * Creates one SDK pipeline and wires the documented events into
+ * SignalFrames. Shared by native-camera, video-file and browser-owned input.
  */
-export async function startSmartSpectraSource(opts: CameraSourceOptions): Promise<RunningSource> {
+async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> {
   const mod = await loadSmartSpectra();
   if (!mod) {
-    throw new Error(
-      `SmartSpectra SDK not installed. Run: pnpm add ${SDK_NAME} --filter @tideline/bridge`,
-    );
+    throw new Error(`SmartSpectra SDK not installed. Run: pnpm add ${SDK_NAME} --filter @tideline/bridge`);
   }
 
   const sdk = new mod.SmartSpectraSDK({
@@ -85,13 +104,15 @@ export async function startSmartSpectraSource(opts: CameraSourceOptions): Promis
   });
 
   const startedAt = Date.now();
-  let present = false;
-  let quality: QualitySample = { level: 'unknown', hint: 'Waiting for the camera' };
+  const state: { present: boolean; quality: QualitySample } = {
+    present: false,
+    quality: { level: 'unknown', hint: 'Waiting for the camera' },
+  };
 
   sdk.on('validationStatus', (code, _ts, hint) => {
     const v = mapValidation(code, hint);
-    present = v.present;
-    quality = v.quality;
+    state.present = v.present;
+    state.quality = v.quality;
   });
   sdk.on('processingStatus', (status) => {
     opts.onStatus?.(status === 3 ? 'running' : 'starting', `processing status ${status}`);
@@ -99,12 +120,27 @@ export async function startSmartSpectraSource(opts: CameraSourceOptions): Promis
   sdk.on('error', (_code, message, retryable) => {
     opts.onError?.(`${message}${retryable ? ' (retryable)' : ''}`);
   });
-  sdk.on('metrics', (buf, _ts) => {
+  sdk.on('metrics', (buf) => {
     const decoded = mod.decodeMetrics(buf);
     if (!decoded || Buffer.isBuffer(decoded)) return;
-    const frame = mapMetrics(decoded as RawMetrics, Date.now() - startedAt, 'camera', present, quality);
-    opts.onFrame(frame);
+    opts.onFrame(mapMetrics(decoded as RawMetrics, Date.now() - startedAt, 'camera', state.present, state.quality));
   });
+
+  return {
+    sdk,
+    mod,
+    stop: async () => {
+      await sdk.stopAsync();
+      await sdk.destroy();
+    },
+  };
+}
+
+/**
+ * Native path: the SDK owns the camera (or reads a video file).
+ */
+export async function startSmartSpectraSource(opts: CameraSourceOptions): Promise<RunningSource> {
+  const { sdk, mod, stop } = await createSdkSession(opts);
 
   if (opts.videoPath) sdk.useFile(opts.videoPath, { interframeDelayMs: 33 });
   else {
@@ -127,11 +163,24 @@ export async function startSmartSpectraSource(opts: CameraSourceOptions): Promis
   sdk.start();
   opts.onStatus?.('running', opts.videoPath ? `reading ${opts.videoPath}` : 'camera started');
 
+  return { kind: opts.videoPath ? 'file' : 'camera', stop };
+}
+
+/**
+ * Browser-owned path: the web UI asks for camera permission, captures RGBA
+ * frames and sends them here, where they are pushed into the SDK through its
+ * documented custom-input API.
+ */
+export async function startBrowserInputSource(opts: CameraSourceOptions): Promise<BrowserInputSource> {
+  const { sdk, mod, stop } = await createSdkSession(opts);
+  sdk.useCustomInput();
+  sdk.start();
+  opts.onStatus?.('running', 'browser camera frames accepted');
+
   return {
-    kind: opts.videoPath ? 'file' : 'camera',
-    stop: async () => {
-      await sdk.stopAsync();
-      await sdk.destroy();
-    },
+    kind: 'browser',
+    pushFrame: (rgba, width, height, timestampMs) =>
+      sdk.sendFrame(rgba, width, height, width * 4, mod.PixelFormat.kRGBA, Math.round(timestampMs * 1000)),
+    stop,
   };
 }

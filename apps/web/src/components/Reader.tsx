@@ -118,7 +118,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const stream = useSignalStream(mode, (f) => {
     latestRef.current = f;
     lastFrameAt.current = performance.now();
-  });
+  }, { camera: mode === 'live' });
   const streamLive = useRef(false);
   streamLive.current = stream.live;
   const lastFrameAt = useRef(0);
@@ -426,6 +426,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         </a>
         <span className="mono-label reader-kicker">{article.kicker}</span>
         <div className="reader-top-actions">
+          {mode === 'live' && stream.camera.state === 'active' ? <span className="source-chip live">camera on</span> : null}
           <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>
             {paused ? 'Resume' : 'Pause'}
           </button>
@@ -450,6 +451,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           <button type="button" className="btn tiny" onClick={onSwitchToDemo}>
             Use demo signals
           </button>
+        </div>
+      ) : null}
+
+      {mode === 'live' && stream.camera.state !== 'active' && stream.camera.message ? (
+        <div className="signal-banner" role="status">
+          <span>{stream.camera.message}</span>
         </div>
       ) : null}
 

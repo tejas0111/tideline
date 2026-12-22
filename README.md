@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 - `packages/signal-engine` - pure TypeScript state machine (breath normalization, blink classification, smile latch, presence gating, focus selection). No DOM, no camera, fully unit-tested.
-- `apps/bridge` - the real SmartSpectra integration: requests breathing + cardio + face metrics, disables telemetry, maps protobuf metrics and validation status to one `SignalFrame` contract, and serves it over WebSocket.
+- `apps/bridge` - the real SmartSpectra integration: requests breathing + cardio + face metrics, disables telemetry, maps protobuf metrics and validation status to one `SignalFrame` contract, and serves it over WebSocket. Camera frames can come from the SDK's own camera or from the browser, which asks for permission and streams RGBA frames into the SDK's custom-input API.
 - `apps/web` - landing, consent, calibration, the reader, docs and privacy pages.
 
 ## How it uses SmartSpectra

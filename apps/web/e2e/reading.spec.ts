@@ -59,4 +59,12 @@ test.describe('hands-free reading flow', () => {
     await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Concepts' })).toBeVisible();
   });
+
+  test('asks for the camera and turns it on', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Use my camera' }).click();
+    // Fake camera device in CI + this sandbox; the real browser shows a permission prompt.
+    await expect(page.getByText(/Camera on/)).toBeVisible({ timeout: 15_000 });
+  });
 });

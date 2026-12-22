@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 9 - browser-owned camera
+
+- **User feedback:** the web UI never asked for camera permission and had no real camera path.
+- Built it: the browser now calls `getUserMedia` after consent, captures RGBA frames at 12 fps and streams them over the WebSocket binary envelope to the bridge, which feeds them to SmartSpectra's documented custom-input API (`useCustomInput()` + `sendFrame(..., PixelFormat.kRGBA, ...)`). The native bridge-owned camera remains available with `TIDE_SOURCE=camera`.
+- Shared the 16-byte frame envelope in `packages/protocol` (encode/decode + 3 tests) so both ends validate the same contract.
+- Bridge: handles binary frames and `camera-start`/`camera-stop`, advertises `canProcessCamera`, and explains plainly when the SDK or key is missing.
+- UI: camera state is shown in consent → calibration → reader (`camera on`, denied, no camera found, busy), with demo signals always available.
+- Tests: protocol 3, bridge 6, web 5, engine 30 (44 total); **4 Playwright flows**, including a new one that grants a fake camera device and asserts the UI asks for and turns on the camera.
+- Scores: UX **9** (was 8.5) - the permission flow is real and tested; technology **7.5** (deeper SDK use via custom input, still no live Presage signal here).
+
 ## Iteration 7 - ring arming and gesture collisions
 
 - Added a visible **arming ring** around the focused target: a rounded ring wipes around the link over the 450 ms window in which a blink is ignored, so commitment is never a surprise. The HUD shows `ring armed` / `ring settling`.

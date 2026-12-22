@@ -44,6 +44,23 @@ The focus ring arms: a target must stay under the ring for 450 ms before a blink
 
 `blink` (`single` | `double` | `long`), `smile`, `pause` (`lookAway` | `manual` | `quality`), `resume`, `break`.
 
+## Browser camera protocol
+
+When the browser owns the camera it sends JSON control messages and binary frames over the same `/signals` socket:
+
+```ts
+{ type: 'camera-start', width, height, fps }  // ask the bridge to start custom input
+{ type: 'camera-stop' }                       // release it
+```
+
+Binary frames use a 16-byte little-endian header followed by raw RGBA:
+
+```
+uint32 width | uint32 height | float64 timestampMs | width*height*4 bytes RGBA
+```
+
+The bridge validates the header and calls `sendFrame(buf, w, h, w * 4, PixelFormat.kRGBA, tsUs)`. Raw RGBA avoids a codec on both ends. In this sandbox the browser camera path is tested with Chromium's fake media device.
+
 ## Bridge environment
 
 | Variable | Default | Meaning |

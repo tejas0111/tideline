@@ -57,7 +57,22 @@ export interface ServerHello {
   demo: boolean;
   sdkVersion?: string;
   message?: string;
+  /** True when the bridge has the SDK and an API key, so it can process frames. */
+  canProcessCamera?: boolean;
 }
+
+export interface ClientCameraStart {
+  type: 'camera-start';
+  width: number;
+  height: number;
+  fps: number;
+}
+
+export interface ClientCameraStop {
+  type: 'camera-stop';
+}
+
+export type ClientMessage = ClientCameraStart | ClientCameraStop;
 
 export interface ServerFrame {
   type: 'frame';
@@ -80,3 +95,4 @@ export const emptyFrame = (t: number, source: SignalSource = 'replay'): SignalFr
   cardio: { pulse: null, hrvRmssd: null, hrvStable: false },
   quality: { level: 'unknown', hint: null },
 });
+export * from './frames';

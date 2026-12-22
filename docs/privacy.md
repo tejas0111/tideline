@@ -12,6 +12,8 @@ Tideline is a camera app, so this page is deliberately specific.
 
 Camera frames are passed to the SmartSpectra SDK, which runs **in memory on your device** and derives breathing traces, blink and expression events, presence, and pulse/HRV estimates. Tideline's gesture engine consumes those derived signals.
 
+In camera mode the browser captures frames from your camera and sends them over localhost to the local bridge, which hands them to the SDK's custom-input API. They stay on your machine: the bridge binds to 127.0.0.1 and rejects non-local origins. The browser's own permission prompt is the consent gate.
+
 ## What is stored
 
 - **Nothing from the camera.** No video, images, landmarks, breathing traces or vitals are written to disk or sent to a server by Tideline.

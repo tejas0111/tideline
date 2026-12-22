@@ -34,11 +34,12 @@ Open <http://localhost:5173>. The bridge starts on <http://localhost:8787> and s
 
    ```bash
    export SMARTSPECTRA_API_KEY="your-key"
-   export TIDE_SOURCE=camera
    pnpm dev
    ```
 
-4. Open the reader, tick the consent box, and choose **Use my camera**.
+4. Open the reader, tick the consent box, and choose **Use my camera**. The browser asks for camera permission; frames are sent over localhost to the bridge and pushed into SmartSpectra's custom-input API (`useCustomInput()` + `sendFrame`). Nothing is stored.
+
+If you prefer the bridge to own the camera instead of the browser, set `TIDE_SOURCE=camera` - the SDK then opens the camera directly and no browser permission is involved.
 
 The bridge requests breathing, cardio and face metrics, and sets `enableTelemetry: false`. If no key is present it falls back to demo signals and says so in the UI.
 
