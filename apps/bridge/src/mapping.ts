@@ -16,14 +16,14 @@ export interface RawMetrics {
   breathing?: {
     upperTrace?: Array<{ value?: number }>;
     lowerTrace?: Array<{ value?: number }>;
-    rate?: Array<{ value?: number }>;
+    rate?: Array<{ value?: number; confidence?: number; stable?: boolean }>;
   };
   cardio?: {
-    pulseRate?: Array<{ value?: number }>;
+    pulseRate?: Array<{ value?: number; confidence?: number }>;
     hrv?: Array<{ rmssd?: number; stable?: boolean }>;
   };
   face?: {
-    blinking?: Array<{ detected?: boolean }>;
+    blinking?: Array<{ detected?: boolean; stable?: boolean }>;
     talking?: Array<{ detected?: boolean }>;
     expression?: Array<unknown>;
   };
@@ -90,20 +90,31 @@ export function mapMetrics(
 ): SignalFrame {
   const chest = num(lastOf(raw.breathing?.upperTrace)?.value);
   const abdomen = num(lastOf(raw.breathing?.lowerTrace)?.value);
-  const rate = num(lastOf(raw.breathing?.rate)?.value);
-  const pulse = num(lastOf(raw.cardio?.pulseRate)?.value);
+  const rateSample = lastOf(raw.breathing?.rate);
+  const rate = num(rateSample?.value);
+  const pulseSample = lastOf(raw.cardio?.pulseRate);
+  const pulse = num(pulseSample?.value);
   const hrv = lastOf(raw.cardio?.hrv);
-  const blink = lastOf(raw.face?.blinking)?.detected === true;
+  const blinkSample = lastOf(raw.face?.blinking);
+  const blink = blinkSample?.detected === true;
   const talking = lastOf(raw.face?.talking)?.detected === true;
   const expression = expressionLabel(lastOf(raw.face?.expression));
 
+  // Confidences come from the SDK (percentages), never from optimism.
+  const rateConfidence = typeof rateSample?.confidence === 'number' ? clamp01(rateSample.confidence / 100) : null;
   const breath: BreathSample = {
     chest,
     abdomen,
     rate,
-    confidence: chest !== null || abdomen !== null ? 0.9 : 0,
+    confidence: rateConfidence ?? (chest !== null || abdomen !== null ? 0.5 : 0),
   };
-  const face: FaceSample = { present, blink, talking, expression, confidence: present ? 0.9 : 0 };
+  const face: FaceSample = {
+    present,
+    blink,
+    talking,
+    expression,
+    confidence: !present ? 0 : blinkSample?.stable === true ? 0.9 : 0.5,
+  };
   const cardio: CardioSample = {
     pulse,
     hrvRmssd: num(hrv?.rmssd),
@@ -112,6 +123,8 @@ export function mapMetrics(
 
   return { t, source, breath, face, cardio, quality };
 }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export interface ValidationLike {
   code: number;

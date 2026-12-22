@@ -29,6 +29,14 @@ describe('breath-aware dwell', () => {
     expect(dwellStep(0.4, Number.NaN, { stable: true, phase: 'exhale' })).toBe(0.4);
   });
 
+  it('drains while the page is still moving (a blink mid-scroll must not commit)', () => {
+    let d = 1;
+    d = dwellStep(d, 100, { stable: true, phase: 'exhale', moving: true });
+    expect(d).toBeLessThan(0.8);
+    d = dwellStep(d, 100, { stable: true, phase: 'exhale', moving: false });
+    expect(d).toBeGreaterThan(0.8);
+  });
+
   it('respects a person-tuned fill time', () => {
     let slow = 0;
     let fast = 0;

@@ -21,7 +21,7 @@
 | Long blink | Pause / resume | Closure longer than 800 ms |
 | Smile | Back | 2 s refractory period |
 
-The focus ring fills with breath-aware dwell: it fills while the target is stable and your breath is not inhaling, drains on an inhale, and the HUD shows `ring NN%` until it says `ring armed`. A blink commits only when it is armed; there is a 900 ms cooldown after a commit. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
+The focus ring fills with breath-aware dwell: it fills only while the target is stable, the page is settled (not scrolling) and your breath is not inhaling; it drains on an inhale or while the page moves. The HUD shows `ring NN%` until it says `ring armed`. A blink commits only when it is armed; there is a 900 ms cooldown after a commit. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
 | Look away | Pause | Resumes 500 ms after you return |
 
 ## `TideEngine` options

@@ -80,6 +80,26 @@ describe('SDK mapping', () => {
     expect(unsure.face.expression).toBeNull();
   });
 
+  it('derives confidence from the SDK instead of hardcoding it', () => {
+    const raw: RawMetrics = {
+      breathing: { upperTrace: [{ value: 100 }], rate: [{ value: 14, confidence: 80 }] },
+      face: { blinking: [{ detected: false, stable: true }] },
+    };
+    const frame = mapMetrics(raw, 0, 'camera', true, { level: 'good', hint: null });
+    expect(frame.breath.confidence).toBeCloseTo(0.8);
+    expect(frame.face.confidence).toBeCloseTo(0.9);
+
+    const unstable = mapMetrics(
+      { breathing: { upperTrace: [{ value: 100 }] }, face: { blinking: [{ stable: false }] } },
+      0,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(unstable.breath.confidence).toBe(0.5);
+    expect(unstable.face.confidence).toBe(0.5);
+  });
+
   it('is honest about missing data instead of inventing numbers', () => {
     const frame = mapMetrics({}, 0, 'camera', false, { level: 'poor', hint: 'no face' });
     expect(frame.breath.chest).toBeNull();

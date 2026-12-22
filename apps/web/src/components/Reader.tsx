@@ -459,7 +459,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         // Breath-aware dwell: the ring must be held steady before a blink counts.
         const stable =
           focusedRef.current !== null && !out.paused && out.facePresent && out.quality.level !== 'poor';
-        dwell.current = dwellStep(dwell.current, dt, { stable, phase: out.breathPhase }, { fillMs: settingsRef.current.dwellMs });
+        dwell.current = dwellStep(dwell.current, dt, { stable, phase: out.breathPhase, moving: Math.abs(out.scrollVelocity) > 0.12 }, { fillMs: settingsRef.current.dwellMs });
         const focusedEl = focusedRef.current
           ? document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(focusedRef.current)}"]`)
           : null;

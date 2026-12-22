@@ -35,6 +35,10 @@
 - Added a **ring dwell** setting (600-1600 ms, default 900) so the commit window can be tuned to the person; the reader passes it to `dwellStep`, and a unit test proves a shorter fill arms faster.
 - Calibration now shows `default` for blink duration when no blink was actually measured, instead of displaying the 250 ms fallback as if it were a measurement.
 - **Verified:** engine 47 tests, 13 Playwright flows, typecheck and build clean.
+- **Round-7 judges so far:** sponsor engineer **6/8/7** (top third, Accessibility prize advocate); user **8/6/8** (top third, strongest accessibility submission); veteran pending.
+- **Fixed from their reports:**
+  - breath/face confidence is now derived from the SDK's reported confidence and stability instead of a hardcoded `0.9` (bridge suite 14);
+  - the dwell now **drains while the page is moving**, so an ordinary blink mid-scroll cannot commit a link (engine suite 48, test first).
 
 ## Iteration 29 - round-6 judges: live-path bugs fixed
 

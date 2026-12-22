@@ -4,6 +4,8 @@ export interface DwellInput {
   /** A target is focused, the face is present, quality is usable and not paused. */
   stable: boolean;
   phase: BreathPhase;
+  /** The page is still scrolling; a blink now is probably a reflex. */
+  moving?: boolean;
 }
 
 export interface DwellOptions {
@@ -30,6 +32,7 @@ export function dwellStep(current: number, dtMs: number, input: DwellInput, opti
   const c = clamp01(current);
   if (!Number.isFinite(dtMs) || dtMs <= 0) return c;
   if (!input.stable) return clamp01(c - dtMs / drainMs);
+  if (input.moving) return clamp01(c - dtMs / drainMs);
   if (input.phase === 'inhale') return clamp01(c - dtMs / inhaleDrainMs);
   return clamp01(c + dtMs / fillMs);
 }
