@@ -45,10 +45,8 @@ test.describe('hands-free reading flow', () => {
     });
     await expect(firstLink).toHaveClass(/is-focused/, { timeout: 10_000 });
 
-    // Freeze the page so the ring cannot drift, then commit with a blink.
-    await page.waitForTimeout(550);
-    await page.keyboard.press('KeyP');
-    // Space is the keyboard stand-in for a blink.
+    // Space is the keyboard stand-in for a blink. Do not pause first: the
+    // pause menu would intercept Space.
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'A field guide to your own tide' })).toBeVisible();
 
