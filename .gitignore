@@ -10,3 +10,7 @@ test-results
 .DS_Store
 video/out
 video/.cache
+
+# local, sandbox-specific development tooling
+apps/web/scripts/
+video/
