@@ -146,6 +146,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const startRef = useRef(performance.now());
   const historyRef = useRef<number[]>([]);
   const focusedRef = useRef<string | null>(null);
+  const focusedElRef = useRef<HTMLElement | null>(null);
   const dwell = useRef(0);
   const armed = useRef(false);
   const armedSince = useRef<number | null>(null);
@@ -277,7 +278,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       }
       return;
     }
-    const el = document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(id)}"]`);
+    const el =
+      focusedElRef.current ?? document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(id)}"]`);
     if (el) {
       if (performance.now() - lastCommitAt.current < 900) return;
       lastCommitAt.current = performance.now();
@@ -587,6 +589,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             armed.current = false;
             dwell.current = 0;
             focusedRef.current = next;
+            focusedElRef.current = els.find((node) => node.dataset.tideId === next) ?? null;
           }
         }
 

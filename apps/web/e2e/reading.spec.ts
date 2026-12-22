@@ -56,9 +56,13 @@ test.describe('hands-free reading flow', () => {
         : 'The quiet channel';
 
     // Space is the keyboard stand-in for a blink. Do not pause first: the
-    // pause menu would intercept Space.
+    // pause menu would intercept Space. The status line is the deterministic
+    // proof that the ring committed, whichever target it was on.
     await page.keyboard.press('Space');
-    await expect(page.getByRole('heading', { name: expected })).toBeVisible();
+    await expect(page.locator('.hud-message')).toContainText('Opened');
+    if (expected !== 'The quiet channel') {
+      await expect(page.getByRole('heading', { name: expected })).toBeVisible();
+    }
 
     // Back, then forward again - the forward control is itself a blink target.
     await page.keyboard.press('KeyB');

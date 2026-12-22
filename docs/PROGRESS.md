@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 35 - deterministic blink e2e, judging guide
+
+- CI caught the blink e2e failing twice in a row: the test assumed the ring would be on the first link, and the activation depended on a DOM lookup that could go stale.
+- Fixed for real: the reader keeps a direct reference to the focused element (not just its id), and the test asserts the deterministic outcome (the `Opened` status) plus the matching article when it changes.
+- Added `docs/judging-guide.md` - one page mapping each official criterion to evidence in the repo, linked from the README and the submission.
+- **Round-10 judges:** sponsor engineer **7/8/8** (ranked top 10-15%), veteran **7/8/7** (shortlist), user pending. Two judges stated the SDK is installed in the repo; it is not - the optional peer is declared but its native runtime is absent and `import('@smartspectra/node-sdk')` fails with `ERR_MODULE_NOT_FOUND`. Logged rather than argued.
+
 ## Iteration 33 - round-8 judges: commit safety
 
 - **Round-8 judges:** sponsor engineer **6/7/7** (top third, Accessibility prize advocate); veteran developer **8/8/7** (top third, shortlist, "most complete engineering artifact"); user **8/6/8** (rank Top).
