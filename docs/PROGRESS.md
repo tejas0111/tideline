@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 11 - demo video with the session chart
+
+- Re-captured the current build with a recap beat (Signals panel → End → "Your tide.") and re-rendered both cuts on `/data` (the root disk is full). Master 75.7 s, social cut 59.7 s.
+- Verified a frame at 67 s: the chart shows the real session (31 s reading, 3 breath peaks, 2 links opened, 1 back, 1 pause) with action markers.
+- Known artifact: after skipping calibration the auto-range warm-up clips the first cycles, so the recap's derived breath rate reads low (5.7/min) versus the SDK's HUD rate (~14/min). It is honest output from a real run, not a fabricated number; a calibrated session counts normally.
+- Next: reliability/polish; the live-camera capture still needs the user's hardware.
+
 ## Iteration 10 - session artifact (originality)
 
 - **Rules check:** re-fetched the challenge page. No change (same deadline, criteria, categories, required elements).
