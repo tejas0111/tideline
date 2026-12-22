@@ -180,6 +180,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const keepChart = useRef<(() => void) | null>(null);
   const recapOpenRef = useRef(false);
   recapOpenRef.current = recap !== null;
+  const signalsOpenRef = useRef(false);
+  signalsOpenRef.current = signalsOpen;
   const [waiting, setWaiting] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const menuOpenRef = useRef(false);
@@ -594,10 +596,22 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
         if (now - lastFocus.current > 120 && el) {
           lastFocus.current = now;
-          const band = focusBand(el.getBoundingClientRect());
-          const els = Array.from(el.querySelectorAll<HTMLElement>('[data-tide-target]'));
+          // A sheet owns the screen while it is open: its controls replace the
+          // article as dwell targets, so every sheet can be closed hands-free.
+          // The pause menu and the recap have their own breath-driven scans.
+          const sheet =
+            !out.paused && !recapOpenRef.current && !menuOpenRef.current
+              ? (Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).pop() ?? null)
+              : null;
+          const band = sheet
+            ? (() => {
+                const r = sheet.getBoundingClientRect();
+                return { top: r.top, bottom: r.bottom };
+              })()
+            : focusBand(el.getBoundingClientRect());
+          const els = Array.from((sheet ?? el).querySelectorAll<HTMLElement>('[data-tide-target]'));
           els.forEach((node, index) => {
-            node.dataset.tideId = `${articleId}-${index}`;
+            node.dataset.tideId = sheet ? `sheet-${index}` : `${articleId}-${index}`;
           });
           const targets = els.map((node) => {
             const r = node.getBoundingClientRect();
@@ -673,6 +687,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           resetSession();
           return;
         }
+      }
+      // The signal panel is a read-only sheet: its own shortcut closes it,
+      // even though dialogs otherwise own their keys.
+      if (e.code === 'KeyD' && signalsOpenRef.current) {
+        setSignalsOpen(false);
+        e.preventDefault();
+        return;
       }
       if (modalOpenRef.current) return; // dialogs own their keys
       switch (e.code) {
@@ -874,10 +895,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               : 'The demo stream has not started.'}
           </p>
           <div className="button-row" style={{ justifyContent: 'center' }}>
-            <button type="button" className="btn primary" onClick={onSwitchToDemo} autoFocus>
+            <button type="button" className="btn primary tide-target" data-tide-target onClick={onSwitchToDemo} autoFocus>
               Use demo signals
             </button>
-            <button type="button" className="btn ghost" onClick={openRecap}>
+            <button type="button" className="btn ghost tide-target" data-tide-target onClick={openRecap}>
               End session
             </button>
           </div>

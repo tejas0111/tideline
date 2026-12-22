@@ -27,7 +27,7 @@ export function SignalsPanel({ hud, onClose }: { hud: HudState; onClose: () => v
       >
         <header>
           <h2 id="signals-title">Signal detail</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close signal detail">
+          <button type="button" className="icon-button tide-target" data-tide-target onClick={onClose} aria-label="Close signal detail">
             Close
           </button>
         </header>

@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 45 - sheets are hands-free
+
+- **Round-14 final:** sponsor **8/8/8** (ranked TOP, Accessibility prize advocate), veteran **7/8/7** (top third), user **7/7/7** (Top). All three named hands-free gaps around sheets or setup as flaws.
+- **Dwell now follows the open sheet:** while a dialog is open, its own controls replace the article links as dwell targets (band = the dialog's rect), so the ring arms on them and a blink activates them.
+- Dwellable now: the close buttons of reading settings, add text and signal detail, and both waiting-veil actions ("Use demo signals", "End session").
+- **Fixed the reported trap:** `D` was ignored while a dialog owned keys, so signal detail could not be closed with the same shortcut that opened it. It closes now.
+- A generic `.tide-target` rule gives any dwellable control the ring's positioning.
+- **Verified:** 78 unit/integration tests and **20 Playwright flows**, including a new e2e asserting the sheet's close button becomes the dwell target and D closes it.
+
 ## Iteration 44 - round-14 judges, recap cycle fixed
 
 - **Round-14 judges:** sponsor **8/8/8** (ranked TOP, advocates the Accessibility prize); veteran **7/8/7** (top third, shortlist); user **7/7/7** (ranked Top). All three independently flagged the recap scan cycling only two items.

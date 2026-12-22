@@ -22,7 +22,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
       >
         <header>
           <h2 id="settings-title">Reading settings</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close settings">
+          <button type="button" className="icon-button tide-target" data-tide-target onClick={onClose} aria-label="Close settings">
             Close
           </button>
         </header>

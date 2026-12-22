@@ -1371,6 +1371,11 @@ kbd {
   margin-bottom: 1.6em;
 }
 
+/* Any dwellable control can carry the arming ring. */
+.tide-target {
+  position: relative;
+}
+
 .article-body a.tide-target {
   position: relative;
   color: var(--tide);
@@ -2388,6 +2393,11 @@ kbd {
   border-color: #000;
 }
 
-.reader.high-contrast .article-body a.tide-target {
+.reader.high-contrast /* Any dwellable control can carry the arming ring. */
+.tide-target {
+  position: relative;
+}
+
+.article-body a.tide-target {
   text-decoration-thickness: 2px;
 }

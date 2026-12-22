@@ -45,7 +45,7 @@ export function AddTextSheet({ onSubmit, onClose }: Props) {
       >
         <header>
           <h2 id="add-title">Read your own text</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-button tide-target" data-tide-target onClick={onClose} aria-label="Close">
             Close
           </button>
         </header>

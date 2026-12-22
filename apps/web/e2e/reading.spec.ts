@@ -132,4 +132,18 @@ test.describe('hands-free reading flow', () => {
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('tideline-session.svg');
   });
+
+  test('a sheet hands dwell to its own controls', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('KeyD');
+    const close = page.getByRole('button', { name: 'Close signal detail' });
+    await expect(close).toBeVisible();
+    // The article links behind the sheet must not be dwell targets any more.
+    await expect(close).toHaveAttribute('data-tide-id', 'sheet-0', { timeout: 5000 });
+    await expect(close).toHaveClass(/is-focused/, { timeout: 5000 });
+    await page.keyboard.press('KeyD');
+    await expect(close).toBeHidden();
+  });
 });
