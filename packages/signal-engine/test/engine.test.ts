@@ -118,6 +118,25 @@ describe('breath → scroll', () => {
     const h = hold(e, r.endMs + 40, 0.3, 400, { present: false });
     expect(h.out.scrollVelocity).toBe(0);
   });
+
+  it('inverts direction when asked', () => {
+    const e = new TideEngine({ invert: true });
+    e.setCalibration(calibration);
+    const r = ramp(e, 0, 0.95, 0.4, 800);
+    expect(r.out.scrollVelocity).toBeLessThan(-0.02);
+  });
+
+  it('stays finite on out-of-order or huge timestamps', () => {
+    const e = makeEngine();
+    e.push(f(1000, { level: 0.8 }));
+    const back = e.push(f(500, { level: 0.4 }));
+    const jump = e.push(f(9000, { level: 0.2 }));
+    for (const out of [back, jump]) {
+      expect(Number.isFinite(out.scrollVelocity)).toBe(true);
+      expect(Number.isFinite(out.diagnostics.slope)).toBe(true);
+      expect(Number.isFinite(out.breathLevel)).toBe(true);
+    }
+  });
 });
 
 describe('blink classification', () => {

@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 19 - edge-case hardening (judges round 3)
+
+- Dispatched 3 fresh isolated judges (round 3) on the current build.
+- While they run, hardened the lowest-scoring unblocked areas with tests:
+  - bridge: **origin rejection** (a non-local Origin cannot open the signal socket), localhost acceptance, and resilience to malformed binary/control messages - bridge suite now 10 tests;
+  - engine: invert direction and out-of-order/huge timestamps stay finite - engine suite now 45 tests.
+- Totals: **63 unit/integration tests**, 11 Playwright flows.
+- Next target: act on the round-3 judge reports.
+
 ## Iteration 18 - demo video refresh (current build)
 
 - Re-captured the current build with the new beats: dwell ring, back + forward page changes, high contrast toggle, Signal detail, session recap. Re-rendered on `/data` (the root disk is full): master 75.7 s / 4.8 MB, social cut 59.7 s / 3.6 MB.
