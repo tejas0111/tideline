@@ -21,6 +21,8 @@ export interface HudState {
   dwell: number;
   /** True once the ring has been held steady long enough for a blink to commit. */
   armed: boolean;
+  /** A deliberate held inhale is pulling the page back. */
+  rewinding: boolean;
   /** Transient status (opened, paused, ...) shown in the HUD, never over the text. */
   message: string | null;
 }
@@ -37,7 +39,7 @@ export function Hud({ hud }: Props) {
         <span style={{ width: `${Math.round(hud.progress * 100)}%` }} />
       </div>
       <div className="hud-ribbon">
-        <BreathRibbon history={hud.history} phase={hud.phase} paused={hud.paused} compact />
+        <BreathRibbon history={hud.history} phase={hud.phase} paused={hud.paused} compact label={hud.rewinding ? 'pulling back' : undefined} />
       </div>
       <dl className="hud-stats">
         <div>

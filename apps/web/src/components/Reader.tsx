@@ -127,6 +127,7 @@ const initialHud: HudState = {
   fps: 0,
   dwell: 0,
   armed: false,
+  rewinding: false,
   message: null,
 };
 
@@ -633,6 +634,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             fps: fps.current,
             dwell: dwell.current,
             armed: focusedRef.current !== null && armed.current,
+            rewinding: out.scrollVelocity < -0.02,
             message: toastRef.current,
           });
           setPaused(out.paused);
