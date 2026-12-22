@@ -23,6 +23,7 @@ interface BreathPoint {
  */
 export class TideEngine {
   private calibration: Calibration = { ...defaultCalibration };
+  private blinkProfile = { minBlinkMs: 60, maxBlinkMs: 1500, longBlinkMs: 800, doubleGapMs: 650 };
   private readonly opts: Required<EngineOptions>;
   private breath: BreathPoint[] = [];
   private autoMin = Infinity;
@@ -70,6 +71,17 @@ export class TideEngine {
 
   setCalibration(calibration: Calibration): void {
     this.calibration = calibration;
+    // The measured blink is not decoration: a slow blinker gets wider windows
+    // and a longer "long blink" so their deliberate gestures are not rejected.
+    if (calibration.completedAt !== null && calibration.blinkMs > 0) {
+      const b = calibration.blinkMs;
+      this.blinkProfile = {
+        minBlinkMs: Math.max(30, b * 0.35),
+        maxBlinkMs: Math.max(1500, b * 6),
+        longBlinkMs: Math.max(500, b * 2.8),
+        doubleGapMs: Math.max(350, b * 2.2),
+      };
+    }
   }
 
   getCalibration(): Calibration {
@@ -222,12 +234,12 @@ export class TideEngine {
     } else if (!frame.face.blink && this.blinkActive) {
       this.blinkActive = false;
       const dur = t - this.blinkStart;
-      if (dur >= this.opts.minBlinkMs && dur <= this.opts.maxBlinkMs) {
+      if (dur >= this.blinkProfile.minBlinkMs && dur <= this.blinkProfile.maxBlinkMs) {
         this.lastBlinkMs = dur;
-        if (dur >= this.opts.longBlinkMs) {
+        if (dur >= this.blinkProfile.longBlinkMs) {
           this.pendingSingleAt = null;
           events.push({ type: 'blink', kind: 'long', t });
-        } else if (this.pendingSingleAt !== null && t - this.pendingSingleAt <= this.opts.doubleBlinkGapMs) {
+        } else if (this.pendingSingleAt !== null && t - this.pendingSingleAt <= this.blinkProfile.doubleGapMs) {
           this.pendingSingleAt = null;
           events.push({ type: 'blink', kind: 'double', t });
         } else {

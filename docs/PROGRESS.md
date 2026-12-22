@@ -29,6 +29,17 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 17 - calibration that means something, dwell-only, Space
+
+- **Fresh user judge (round 2):** 6/7/7, top third, "try once, not rely on it" - flaws: no live sensor demo, calibration theater, commit too demanding for irregular breathing.
+- **Fixed:**
+  - the calibrated blink duration now actually tunes the blink classifier (min/max/long/double windows scale with it) - a slow blinker gets wider windows; tested;
+  - removed the unused smile step from calibration and the "one smile" copy;
+  - **dwell-only commit** setting: holding the armed ring opens it with no blink, for people who cannot blink reliably (`dwellCommitReady`, tested);
+  - **Space now activates a focused button/link natively** instead of being swallowed by the ring shortcut, with an e2e test;
+  - demo-mode calibration copy no longer asks you to breathe at canned frames - it explains what the demo signal is doing.
+- **Verified:** engine 43 tests, full suite 58, **11 Playwright flows**, build clean.
+
 ## Iteration 16 - judge round 2 fixes
 
 - **Fresh judges (round 2, isolated):** sponsor engineer 7/7/8, ranked top ~10% and advocating for the Accessibility prize; veteran developer 7/8/7, top third, conditional shortlist; skeptical user pending.

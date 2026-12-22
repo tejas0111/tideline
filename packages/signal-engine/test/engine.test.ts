@@ -158,6 +158,15 @@ describe('blink classification', () => {
     expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(true);
   });
 
+  it('adapts blink thresholds to the calibrated blink', () => {
+    const e = makeEngine();
+    e.setCalibration({ ...calibration, blinkMs: 500 });
+    const t = hold(e, 0, 0.5, 900, { blink: true }).endMs;
+    const r = hold(e, t + 30, 0.5, 100, { blink: false });
+    // 930 ms is a normal blink for a 500 ms blinker, not a long one.
+    expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(false);
+  });
+
   it('drops a pending single when the user looks away', () => {
     const e = makeEngine();
     const t = hold(e, 0, 0.5, 200, { blink: true }).endMs;

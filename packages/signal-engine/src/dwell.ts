@@ -33,3 +33,11 @@ export function dwellStep(current: number, dtMs: number, input: DwellInput, opti
   if (input.phase === 'inhale') return clamp01(c - dtMs / inhaleDrainMs);
   return clamp01(c + dtMs / fillMs);
 }
+
+/**
+ * Dwell-only commit: for people who cannot blink reliably, holding an armed
+ * ring still for a moment is enough. Off by default; a blink is faster.
+ */
+export function dwellCommitReady(dwell: number, armedForMs: number, enabled: boolean, holdMs = 1600): boolean {
+  return enabled && dwell >= 1 && armedForMs >= holdMs;
+}

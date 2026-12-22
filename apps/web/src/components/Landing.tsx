@@ -79,7 +79,7 @@ export function Landing() {
               <span className="step-number">02</span>
               <div>
                 <h3>Calibrate</h3>
-                <p>Four breaths, two blinks, one smile. Tideline maps your range in under twenty seconds - or auto-ranges.</p>
+                <p>Four breaths, two blinks. Tideline maps your range in under twenty seconds - or auto-ranges.</p>
               </div>
             </li>
             <li>

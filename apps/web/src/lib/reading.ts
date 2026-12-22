@@ -31,6 +31,7 @@ export interface ReaderSettings {
   reduceMotion: boolean;
   highContrast: boolean;
   undoGestures: boolean;
+  dwellOnly: boolean;
 }
 
 export const defaultSettings: ReaderSettings = {
@@ -40,6 +41,7 @@ export const defaultSettings: ReaderSettings = {
   reduceMotion: false,
   highContrast: false,
   undoGestures: true,
+  dwellOnly: false,
 };
 
 const KEY = 'tideline.settings.v1';

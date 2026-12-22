@@ -78,4 +78,13 @@ test.describe('hands-free reading flow', () => {
     // Fake camera device in CI + this sandbox; the real browser shows a permission prompt.
     await expect(page.getByText(/Camera on/)).toBeVisible({ timeout: 15_000 });
   });
+
+  test('Space activates a focused button instead of the ring', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.getByRole('button', { name: /Skip calibration/ }).click();
+    await page.getByRole('button', { name: 'Pause' }).first().focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dwellStep } from '../src/dwell';
+import { dwellCommitReady, dwellStep } from '../src/dwell';
 
 describe('breath-aware dwell', () => {
   it('fills to armed in about a second of steady exhale', () => {
@@ -27,5 +27,14 @@ describe('breath-aware dwell', () => {
     expect(dwellStep(0.01, 1000, { stable: false, phase: 'hold' })).toBe(0);
     expect(dwellStep(0.4, 0, { stable: true, phase: 'exhale' })).toBe(0.4);
     expect(dwellStep(0.4, Number.NaN, { stable: true, phase: 'exhale' })).toBe(0.4);
+  });
+});
+
+describe('dwell-only commit', () => {
+  it('requires an armed ring, a hold and the setting', () => {
+    expect(dwellCommitReady(1, 1700, true)).toBe(true);
+    expect(dwellCommitReady(0.9, 5000, true)).toBe(false);
+    expect(dwellCommitReady(1, 500, true)).toBe(false);
+    expect(dwellCommitReady(1, 5000, false)).toBe(false);
   });
 });

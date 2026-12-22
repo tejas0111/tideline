@@ -8,8 +8,14 @@ const STEPS = [
   { id: 'inhale', ms: 3600, title: 'Breathe all the way in', copy: 'Fill your chest, then hold it at the top.' },
   { id: 'exhale', ms: 4600, title: 'Now let it all the way out', copy: 'Slow and complete, like fogging a window.' },
   { id: 'blink', ms: 6000, title: 'Blink twice', copy: 'Slow, deliberate blinks - not a squint.' },
-  { id: 'smile', ms: 2800, title: 'One smile', copy: 'A real one. It is the undo gesture.' },
 ] as const;
+
+const DEMO_COPY: Record<string, string> = {
+  settle: 'Demo signals are already flowing. Sit back - nothing is expected of you.',
+  inhale: 'The demo breath is rising. With a camera, this is where you would fill your chest.',
+  exhale: 'And falling. With your camera, this maps your own exhale.',
+  blink: 'Demo blinks are being detected. With your camera, blink twice, slowly.',
+};
 
 interface Props {
   mode: SourceMode;
@@ -27,7 +33,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
   const latest = useRef<SignalFrame | null>(null);
   const stepStart = useRef(performance.now());
   const range = useRef({ min: Infinity, max: -Infinity });
-  const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null, smileFrames: 0 });
+  const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null });
   const [summary, setSummary] = useState<CalibrationModel | null>(null);
 
   const stream = useSignalStream(mode, (f) => {
@@ -45,9 +51,6 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
       collect.current.blinks.push(f.t - collect.current.blinkStart);
       collect.current.blinkStart = null;
     }
-    if (STEPS[stepIndex]?.id === 'smile' && /smil|happy|joy/.test((f.face.expression ?? '').toLowerCase())) {
-      collect.current.smileFrames++;
-    }
   }, { camera: mode === 'live' });
 
   useEffect(() => {
@@ -61,12 +64,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
         const span = range.current.max - range.current.min;
         setLevel(span > 1e-6 ? (raw - range.current.min) / span : 0.5);
       }
-      const enough =
-        step.id === 'blink'
-          ? collect.current.blinks.length >= 2
-          : step.id === 'smile'
-            ? collect.current.smileFrames >= 4
-            : false;
+      const enough = step.id === 'blink' ? collect.current.blinks.length >= 2 : false;
       if (dt >= step.ms || enough) {
         if (stepIndex < STEPS.length - 1) {
           setStepIndex((i) => i + 1);
@@ -108,9 +106,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
             <p className="eyebrow">Find your tide</p>
             <h1 className="display">{step.title}</h1>
             <p className="lede">
-              {mode === 'demo' && step.id === 'settle'
-                ? 'Demo signals are already flowing. Sit back and breathe normally.'
-                : step.copy}
+              {mode === 'demo' ? DEMO_COPY[step.id] ?? step.copy : step.copy}
             </p>
             {mode === 'live' && stream.camera.message ? (
               <div className="camera-row">
@@ -131,9 +127,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
                 <span className="mono-label">
                   {step.id === 'blink'
                     ? `blinks captured · ${collect.current.blinks.length}/2`
-                    : step.id === 'smile'
-                      ? `smile · ${collect.current.smileFrames >= 4 ? 'got it' : 'waiting'}`
-                      : `breath · ${Math.round(level * 100)}%`}
+                    : `breath · ${Math.round(level * 100)}%`}
                 </span>
                 <span className="mono-label step-count">
                   {stepIndex + 1} / {STEPS.length}

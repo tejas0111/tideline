@@ -81,6 +81,15 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            checked={settings.dwellOnly}
+            onChange={(e) => onChange({ ...settings, dwellOnly: e.target.checked })}
+          />
+          <span>Dwell-only commit: hold the armed ring to open, no blink needed</span>
+        </label>
+
+        <label className="check">
+          <input
+            type="checkbox"
             checked={settings.highContrast}
             onChange={(e) => onChange({ ...settings, highContrast: e.target.checked })}
           />

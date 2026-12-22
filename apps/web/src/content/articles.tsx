@@ -94,7 +94,7 @@ export const ARTICLES: Article[] = [
           <li>Blink normally between actions. One slow blink is a click; two quick ones are back.</li>
         </ul>
         <p>
-          Calibration is short on purpose: a full inhale, a full exhale, two blinks, one smile. That is enough to map
+          Calibration is short on purpose: a full inhale, a full exhale, two blinks. That is enough to map
           your range, and you can skip it - Tideline will simply auto-range for the first minute.
         </p>
         <h2>What it does with doubt</h2>

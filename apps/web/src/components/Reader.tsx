@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
-import { TideEngine, dwellStep, pickFocusTarget, summarizeSession, type Calibration, type SessionAction, type SessionPoint, type SessionSummary, type TideEvent } from '@tideline/signal-engine';
+import { TideEngine, dwellCommitReady, dwellStep, pickFocusTarget, summarizeSession, type Calibration, type SessionAction, type SessionPoint, type SessionSummary, type TideEvent } from '@tideline/signal-engine';
 import { ARTICLES, articleById, type Article } from '../content/articles';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
 import {
@@ -109,6 +109,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const focusedRef = useRef<string | null>(null);
   const dwell = useRef(0);
   const armed = useRef(false);
+  const armedSince = useRef<number | null>(null);
   const lastDwellToast = useRef(0);
   const lastCommitAt = useRef(0);
   const [paused, setPaused] = useState(false);
@@ -356,6 +357,22 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             focusedEl.classList.toggle('is-armed', isArmed);
           }
         }
+        if (armed.current) {
+          if (armedSince.current === null) armedSince.current = now;
+        } else {
+          armedSince.current = null;
+        }
+        if (
+          focusedRef.current !== null &&
+          dwellCommitReady(dwell.current, armedSince.current ? now - armedSince.current : 0, settingsRef.current.dwellOnly)
+        ) {
+          armedSince.current = null;
+          dwell.current = 0;
+          armed.current = false;
+          focusedEl?.classList.remove('is-armed');
+          focusedEl?.style.setProperty('--dwell', '0');
+          activateFocused(false);
+        }
         if (el) {
           const L = line.current;
           const max = el.scrollHeight - el.clientHeight;
@@ -467,10 +484,16 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           keyVelocity.current = -0.6;
           e.preventDefault();
           break;
-        case 'Space':
+        case 'Space': {
+          const active = document.activeElement;
+          const isControl =
+            active instanceof HTMLElement && ['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+          // A focused control owns Space; only the reading surface uses it as a blink.
+          if (isControl) return;
           api.current.activateFocused(false);
           e.preventDefault();
           break;
+        }
         case 'KeyB':
           record('back');
           api.current.goBack();
