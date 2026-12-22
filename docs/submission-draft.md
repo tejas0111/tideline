@@ -40,7 +40,7 @@ The video is a real screen capture of the running app. **This build environment 
 
 https://github.com/tejas0111/tideline
 
-Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 41 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
+Monorepo: `packages/signal-engine` (pure TypeScript gesture engine with a comprehensive unit suite), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
 
 ## Try It
 
@@ -72,7 +72,7 @@ Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric
 | Blink detection | Commits the focused reading target (with a breath-aware dwell ring so an involuntary blink cannot click) |
 | Expression classification | A smile undoes the last navigation |
 | Face presence / validation status | Look-away pauses; poor quality freezes actions; hints are shown |
-| Breathing rate, pulse, HRV | Shown in the HUD for context only - never used to decide anything |
+| Breathing rate, pulse | Shown in the HUD for context only - never used to decide anything. HRV is decoded but not displayed in v1. |
 
 Integration: `apps/bridge/src/sources/smartspectra.ts` constructs `SmartSpectraSDK` with `[...breathingMetrics, ...cardioMetrics, ...faceMetrics]` and `enableTelemetry: false`, subscribes to `metrics` and `validationStatus`, decodes protobuf packets with `decodeMetrics`, and maps them to a single `SignalFrame` type consumed by the browser over WebSocket. The pure engine (`packages/signal-engine`) normalizes the breath trace, measures slope over a 600 ms window, gates on presence and quality, debounces and classifies blinks, latches smiles, and picks the focus target with hysteresis.
 

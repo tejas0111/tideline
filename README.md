@@ -130,7 +130,7 @@ pnpm -r typecheck
 pnpm --filter @tideline/web e2e   # Playwright: consent → read → blink → pause → end
 ```
 
-56 unit/integration tests and 10 browser end-to-end tests at the time of writing. The gesture engine also has a measured evaluation harness:
+unit and integration tests across the engine, bridge and web packages, plus Playwright browser flows and automated accessibility audits - all run in CI. The gesture engine also has a measured evaluation harness:
 
 ```bash
 pnpm --filter @tideline/signal-engine eval
