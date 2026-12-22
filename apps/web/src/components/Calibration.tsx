@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
 import type { Calibration as CalibrationModel } from '@tideline/signal-engine';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
+import { useDwellTargets } from '../lib/useDwellTargets';
 import { CameraPreview } from './CameraPreview';
 
 const STEPS = [
@@ -37,6 +38,10 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
   const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null });
   const framesSeen = useRef(0);
   const [summary, setSummary] = useState<CalibrationModel | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  // The same dwell grammar as the reader: a steady breath fills the ring on
+  // the nearest control and a blink chooses it, so setup finishes hands-free.
+  useDwellTargets(mainRef, latest, { onCommit: (el) => el.click() });
 
   const stream = useSignalStream(mode, (f) => {
     latest.current = f;
@@ -113,7 +118,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
         </button>
         <span className="mono-label">Calibration · {signalLabel}</span>
       </header>
-      <main className="calibration">
+      <main className="calibration" ref={mainRef}>
         <CameraPreview stream={stream.preview} />
         {!done ? (
           <>
@@ -126,7 +131,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               <div className="camera-row">
                 <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>
                 {stream.camera.state !== 'active' && stream.camera.state !== 'requesting' ? (
-                  <button type="button" className="btn tiny" onClick={onUseDemo}>
+                  <button type="button" className="btn tiny tide-target" data-tide-target onClick={onUseDemo}>
                     Continue with demo signals
                   </button>
                 ) : null}
@@ -151,7 +156,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
             <div className="progress-track" role="progressbar" aria-label="Calibration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
               <span style={{ width: `${progress * 100}%` }} />
             </div>
-            <button type="button" className="link-button subtle" onClick={onSkip}>
+            <button type="button" className="link-button subtle tide-target" data-tide-target onClick={onSkip}>
               Skip calibration - use defaults
             </button>
           </>
@@ -179,10 +184,10 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               </div>
             </dl>
             <div className="button-row">
-              <button type="button" className="btn primary" onClick={() => summary && onDone(summary)}>
+              <button type="button" className="btn primary tide-target" data-tide-target onClick={() => summary && onDone(summary)}>
                 Start reading
               </button>
-              <button type="button" className="btn ghost" onClick={() => window.location.reload()}>
+              <button type="button" className="btn ghost tide-target" data-tide-target onClick={() => window.location.reload()}>
                 Recalibrate
               </button>
             </div>

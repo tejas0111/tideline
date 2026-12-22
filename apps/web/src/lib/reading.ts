@@ -30,6 +30,17 @@ export function cycleIndex(i: number, count: number): number {
   return (i + 1) % count;
 }
 
+/**
+ * Infer the breath phase from the raw chest level: the protocol carries the
+ * level, not a phase, so the direction of travel is the honest signal.
+ */
+export function phaseFromLevel(prev: number, next: number, deadband = 0.01): 'inhale' | 'exhale' | 'hold' {
+  const delta = next - prev;
+  if (delta > deadband) return 'inhale';
+  if (delta < -deadband) return 'exhale';
+  return 'hold';
+}
+
 /** One breath, one nudge: the low-effort alternative to continuous scrolling. */
 export function advanceStep(target: number, max: number, stepPx: number, lines = 3): number {
   return Math.min(max, Math.max(0, target + stepPx * lines));

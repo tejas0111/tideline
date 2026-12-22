@@ -72,6 +72,8 @@ test.describe('hands-free reading flow', () => {
     // Frames really reached the calibration (this failed once when the counter
     // was declared but never incremented).
     await expect(page.getByRole('heading', { name: 'Your tide is set.' })).toBeVisible({ timeout: 35_000 });
+    // Setup is dwellable too: exactly one calibration control holds the ring.
+    await expect(page.locator('.calibration [data-tide-target].is-focused')).toHaveCount(1, { timeout: 5_000 });
   });
 
   test('Space activates a focused button instead of the ring', async ({ page }) => {

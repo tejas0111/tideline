@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceStep, chunkText, clamp, cycleIndex, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
+import { advanceStep, chunkText, clamp, cycleIndex, focusBand, formatClock, phaseFromLevel, readingProgress, velocityToPixels } from './reading';
 
 describe('reading helpers', () => {
   it('clamps', () => {
@@ -53,5 +53,11 @@ describe('reading helpers', () => {
     expect(cycleIndex(2, 3)).toBe(0);
     expect(cycleIndex(4, 2)).toBe(1);
     expect(cycleIndex(0, 0)).toBe(0);
+  });
+
+  it('infers the breath phase from the raw level, with a deadband', () => {
+    expect(phaseFromLevel(0.4, 0.6)).toBe('inhale');
+    expect(phaseFromLevel(0.6, 0.4)).toBe('exhale');
+    expect(phaseFromLevel(0.5, 0.505)).toBe('hold');
   });
 });

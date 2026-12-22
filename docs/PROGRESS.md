@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 46 - calibration is hands-free
+
+- Calibration already receives real breath frames, so it now uses the reader's dwell grammar: a small `useDwellTargets` hook fills the ring on the nearest control during a steady breath, drains on an inhale, and a blink activates it once armed.
+- Dwellable in calibration: continue with demo signals, skip, start reading, recalibrate. The last hand-required step of the live path is gone.
+- `phaseFromLevel` infers the breath phase from the raw chest level (the protocol carries a level, not a phase), with a deadband and a unit test.
+- Consent still happens before any camera starts, so it cannot use breath. A switch-style auto-scan for consent is the next backlog item, along with opening settings from the pause menu.
+- **Verified:** 79 unit/integration tests and **20 Playwright flows** pass, including a new assertion that exactly one calibration control holds the ring.
+
 ## Iteration 45 - sheets are hands-free
 
 - **Round-14 final:** sponsor **8/8/8** (ranked TOP, Accessibility prize advocate), veteran **7/8/7** (top third), user **7/7/7** (Top). All three named hands-free gaps around sheets or setup as flaws.
