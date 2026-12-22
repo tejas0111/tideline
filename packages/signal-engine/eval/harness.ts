@@ -97,9 +97,10 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'double-blink',
-    title: 'Two blinks 250 ms apart',
+    title: 'Two blinks 250 ms apart (settled breath)',
     frames: makeFrames({
       seconds: 6,
+      level: () => 0.5,
       blink: (s) => inWindow(s, 2.0, 2.2) || inWindow(s, 2.45, 2.65),
     }),
   },

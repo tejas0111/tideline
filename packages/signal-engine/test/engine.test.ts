@@ -208,6 +208,23 @@ describe('blink classification', () => {
     expect(r.events.filter((x) => x.type === 'blink')).toHaveLength(0);
   });
 
+  it('does not undo while the page is moving', () => {
+    const e = makeEngine();
+    const events: TideEvent[] = [];
+    const step = 1000 / 30;
+    // Continuous fast exhale: two blinks and a smile happen mid-motion.
+    for (let i = 0; i < 60; i++) {
+      const t = i * step;
+      const level = Math.max(0.15, 0.95 - t / 2200);
+      const blink = (t >= 400 && t < 550) || (t >= 800 && t < 950);
+      const expression = t >= 500 && t < 750 ? 'smile' : 'neutral';
+      const out = e.push(f(t, { level, blink, expression }));
+      events.push(...out.events);
+    }
+    expect(events.some((x) => x.type === 'blink' && x.kind === 'double')).toBe(false);
+    expect(events.some((x) => x.type === 'smile')).toBe(false);
+  });
+
   it('ignores blinks in poor quality', () => {
     const e = makeEngine();
     const t = hold(e, 0, 0.5, 300, { blink: true, quality: 'poor' }).endMs;

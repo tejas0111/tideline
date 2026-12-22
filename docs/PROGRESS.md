@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 37 - undo only while settled
+
+- Judges keep flagging that double-blink and smile undo fire during motion, unlike the dwell-gated commit. Added the same settled gate: undo gestures require `|scroll velocity| < 0.12`, so a reflex pair of blinks mid-scroll cannot yank the page back. Keyboard shortcuts still work.
+- Test first (the new test failed before the gate), then the fix. The eval's double-blink scenario now models a settled breath, which is when undo is meant to happen. Engine suite 53.
+- Full workspace: 76 unit/integration tests (3 protocol, 53 engine, 6 web, 14 bridge), 7 reading e2e flows pass, build clean.
+- Round-11 judges dispatched.
+
 ## Iteration 36 - the CI-only blink flake
 
 - The blink e2e kept failing in CI while passing locally. Probes showed the key event reached the handler (`lastKey=Space`) and `activateFocused` ran with the right target (`quiet-channel-0`, dwell 0), but neither the status message nor the article changed.

@@ -214,8 +214,12 @@ export class TideEngine {
     };
   }
 
-  private slope(): number {
-    const pts = this.breath;
+  /** True when the page is barely moving, so an undo is likely deliberate. */
+  private settled(): boolean {
+    return Math.abs(this.velocity) < 0.12;
+  }
+
+  private slope(): number {    const pts = this.breath;
     if (pts.length < 3) return 0;
     const first = pts[0]!;
     const span = (pts[pts.length - 1]!.t - first.t) / 1000;
@@ -245,7 +249,7 @@ export class TideEngine {
         if (dur >= this.blinkProfile.longBlinkMs) {
           this.pendingSingleAt = null;
           events.push({ type: 'blink', kind: 'long', t });
-        } else if (this.pendingSingleAt !== null && t - this.pendingSingleAt <= this.blinkProfile.doubleGapMs) {
+        } else if (this.settled() && this.pendingSingleAt !== null && t - this.pendingSingleAt <= this.blinkProfile.doubleGapMs) {
           this.pendingSingleAt = null;
           events.push({ type: 'blink', kind: 'double', t });
         } else {
@@ -264,8 +268,9 @@ export class TideEngine {
   private classifySmile(frame: SignalFrame, t: number, usable: boolean, events: TideEvent[]): void {
     const expr = (frame.face.expression ?? '').toLowerCase();
     // A smile is part of speech and should not undo a page mid-sentence, and a
-    // paused session ignores face-driven actions (keyboard still works).
-    const isSmile = usable && !frame.face.talking && !this.paused && /smil|happy|joy|grin/.test(expr);
+    // paused or moving session ignores face-driven undo (keyboard still works).
+    const isSmile =
+      usable && this.settled() && !frame.face.talking && !this.paused && /smil|happy|joy|grin/.test(expr);
     if (isSmile) {
       this.neutralFrames = 0;
       this.smileFrames++;

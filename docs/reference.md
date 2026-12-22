@@ -17,9 +17,9 @@
 | Inhale | Brake; rewind at the end of a deep inhale | Rewind strength is configurable |
 | Hold | Stop | Velocity decays smoothly |
 | Single blink | Activate the focused target | Fires after a 700 ms confirmation window |
-| Double blink | Back | Two closures within 650 ms |
+| Double blink | Back | Two closures within 650 ms, only while settled |
 | Long blink | Pause / resume | Closure longer than 800 ms |
-| Smile | Back | 2 s refractory period |
+| Smile | Back | 2 s refractory, only while settled |
 
 The focus ring fills with breath-aware dwell: it fills only while the target is stable, the page is settled (not scrolling) and your breath is not inhaling; it drains on an inhale or while the page moves. The HUD shows `ring NN%` until it says `ring armed`. A blink commits only when it is armed; there is a 900 ms cooldown after a commit. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
 | Look away | Pause | Resumes 500 ms after you return |
