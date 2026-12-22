@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 39 - demo video refreshed
+
+- Re-captured the current build. The capture script was updated because demo mode now skips calibration (the old script waited for a button that no longer exists).
+- Rendered lean on `/data`, deleting the source and concat files as it went to respect the tight disk: master **75.7 s / 3.7 MB**, social cut **59.7 s / 3.0 MB**.
+- Frame check at 54 s shows the Listen button, the current HUD layout and the captions.
+- Next target: keep cycling on reliability and write-up polish; live capture still needs hardware.
+
 ## Iteration 38 - step mode for fatigue
 
 - **Round-11 judges:** veteran **6/7/7** (top third, accessibility shortlist); user **7/7/8** (top third); sponsor pending.
