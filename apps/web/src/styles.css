@@ -1317,6 +1317,11 @@ kbd {
   margin-bottom: 0.5em;
 }
 
+.article-body p.verse {
+  line-height: 1.9;
+  margin-bottom: 1.6em;
+}
+
 .article-body a.tide-target {
   position: relative;
   color: var(--tide);
@@ -2171,6 +2176,39 @@ kbd {
 
   .preview-scroll {
     inset: 0 0 66px;
+  }
+}
+
+@media (max-height: 900px) and (min-width: 901px) {
+  .consent {
+    padding-top: 28px;
+    padding-bottom: 40px;
+  }
+
+  .consent .display {
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    margin-bottom: var(--space-3);
+  }
+
+  .consent .lede {
+    font-size: 1.05rem;
+  }
+
+  .consent-grid {
+    margin: var(--space-5) 0 var(--space-4);
+  }
+
+  .fact-list li {
+    padding: 10px 0;
+    font-size: 0.92rem;
+  }
+
+  .consent-card {
+    padding: var(--space-4);
+  }
+
+  .check {
+    margin-bottom: var(--space-3);
   }
 }
 

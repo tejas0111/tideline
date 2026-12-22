@@ -107,7 +107,11 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
           <>
             <p className="eyebrow">Find your tide</p>
             <h1 className="display">{step.title}</h1>
-            <p className="lede">{step.copy}</p>
+            <p className="lede">
+              {mode === 'demo' && step.id === 'settle'
+                ? 'Demo signals are already flowing. Sit back and breathe normally.'
+                : step.copy}
+            </p>
             {mode === 'live' && stream.camera.message ? (
               <div className="camera-row">
                 <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>

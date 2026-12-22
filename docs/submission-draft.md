@@ -39,7 +39,7 @@ The video is a real screen capture of the running app. **This build environment 
 
 https://github.com/tejas0111/tideline
 
-Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 18 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
+Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 41 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
 
 ## Try It
 
@@ -59,7 +59,7 @@ Tideline is built on a four-verb grammar, and each verb is mapped to the signal 
 | **Undo** | smile or double blink | Deliberately different from commit, and low effort |
 | **Wait** | looking away | Presence is the safety channel: nothing commits without a face |
 
-The ring arms for 450 ms before a blink counts, the page advances in reading-line detents rather than pixels, and nothing commits while the face is gone, the light is bad, or the session is paused. That is the whole product, and it is why the camera is load-bearing rather than decorative.
+The ring fills with breath-aware dwell before a blink counts, the page advances in reading-line detents rather than pixels, and nothing commits while the face is gone, the light is bad, or the session is paused. That is the whole product, and it is why the camera is load-bearing rather than decorative.
 
 ## How It Responds to Human Signals
 
@@ -68,7 +68,7 @@ Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric
 | Live signal | How the app responds |
 | --- | --- |
 | Chest/abdomen breathing trace | Continuous scroll velocity and direction, accumulated into line steps |
-| Blink detection | Commits the focused reading target (with a 450 ms arming window so an involuntary blink cannot click) |
+| Blink detection | Commits the focused reading target (with a breath-aware dwell ring so an involuntary blink cannot click) |
 | Expression classification | A smile undoes the last navigation |
 | Face presence / validation status | Look-away pauses; poor quality freezes actions; hints are shown |
 | Breathing rate, pulse, HRV | Shown in the HUD for context only - never used to decide anything |

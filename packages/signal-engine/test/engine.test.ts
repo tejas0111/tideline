@@ -126,7 +126,7 @@ describe('blink classification', () => {
     let t = hold(e, 0, 0.5, 300, { blink: true }).endMs;
     let out = e.push(f(t + 30, { blink: false }));
     expect(out.events.filter((x) => x.type === 'blink')).toHaveLength(0);
-    const later = hold(e, t + 60, 0.5, 600);
+    const later = hold(e, t + 60, 0.5, 900);
     expect(later.events.some((x) => x.type === 'blink' && x.kind === 'single')).toBe(true);
   });
 

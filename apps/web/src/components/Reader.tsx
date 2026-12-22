@@ -109,6 +109,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const focusedRef = useRef<string | null>(null);
   const dwell = useRef(0);
   const armed = useRef(false);
+  const lastDwellToast = useRef(0);
+  const lastCommitAt = useRef(0);
   const [paused, setPaused] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
@@ -211,16 +213,18 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
   const activateFocused = useCallback((requireDwell = true) => {
     const id = focusedRef.current;
-    if (!id) {
-      showToast('No target yet - keep reading');
-      return;
-    }
+    if (!id) return;
     if (requireDwell && dwell.current < 1) {
-      showToast('Hold steady - the ring is still filling');
+      if (performance.now() - lastDwellToast.current > 2500) {
+        lastDwellToast.current = performance.now();
+        showToast('Hold steady - the ring is still filling');
+      }
       return;
     }
     const el = document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(id)}"]`);
     if (el) {
+      if (performance.now() - lastCommitAt.current < 900) return;
+      lastCommitAt.current = performance.now();
       el.click();
       showToast('Opened');
     }

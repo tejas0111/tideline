@@ -57,7 +57,7 @@ Then choose **Use my camera** on the consent screen. The bridge starts on port 8
 
 ### Keyboard fallback
 
-Arrow keys simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> double blink, <kbd>S</kbd> smile, <kbd>P</kbd> pause, <kbd>Esc</kbd> end.
+Arrow keys simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pause, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> end.
 
 ## Architecture
 
@@ -130,7 +130,7 @@ pnpm -r typecheck
 pnpm --filter @tideline/web e2e   # Playwright: consent → read → blink → pause → end
 ```
 
-39 unit/integration tests and 3 browser end-to-end tests at the time of writing. The gesture engine also has a measured evaluation harness:
+56 unit/integration tests and 10 browser end-to-end tests at the time of writing. The gesture engine also has a measured evaluation harness:
 
 ```bash
 pnpm --filter @tideline/signal-engine eval

@@ -29,6 +29,22 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 16 - judge round 2 fixes
+
+- **Fresh judges (round 2, isolated):** sponsor engineer 7/7/8, ranked top ~10% and advocating for the Accessibility prize; veteran developer 7/8/7, top third, conditional shortlist; skeptical user pending.
+- **Fixed from their reports:**
+  - blink race: `singleBlinkDelayMs` raised to 700 ms (above the 650 ms double-blink window, so a slow double can no longer fire two singles) and a 900 ms post-commit cooldown added;
+  - first-run friction: consent CTAs are above the fold at 1440x900 (verified: y=717, bottom=765), calibration speaks demo-signal copy in demo mode, and the noisy "no target" toast is gone (the dwell toast is throttled);
+  - content: added Longfellow's public-domain "The Tide Rises, the Tide Falls" as a real, non-meta reading piece;
+  - claims audit: test counts (56/10), key bindings (B/F/D), 450 ms references replaced with the real dwell model, and the reference table updated.
+- **Verified:** 56 unit/integration tests, 10 Playwright flows, typecheck and build clean.
+
+## Iteration 15 - forward navigation
+
+- Added forward history: going back pushes the page and its scroll position; a blinkable **Forward** control appears at the top of the restored article; `F` is the keyboard equivalent.
+- First-run hint now teaches the rewind gesture ("Hold a full inhale to pull back").
+- New e2e assertion covers open → back → forward.
+
 ## Iteration 14 - compound commit (dwell) + reviewer fixes
 
 - **Breath-aware dwell** (`packages/signal-engine/src/dwell.ts`, 4 tests): the focused ring fills only while the face is present, quality is usable, the session is not paused and the breath is not inhaling; an inhale drains it. A blink commits only when the ring is full, so commit is a compound gesture instead of a reflex. The HUD shows `ring NN%` / `ring armed`, and the ring's border and underline fill from the dwell value.

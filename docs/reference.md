@@ -16,12 +16,12 @@
 | Exhale | Scroll forward | Speed follows exhale depth |
 | Inhale | Brake; rewind at the end of a deep inhale | Rewind strength is configurable |
 | Hold | Stop | Velocity decays smoothly |
-| Single blink | Activate the focused target | Fires after a 500 ms confirmation window |
+| Single blink | Activate the focused target | Fires after a 700 ms confirmation window |
 | Double blink | Back | Two closures within 650 ms |
 | Long blink | Pause / resume | Closure longer than 800 ms |
 | Smile | Back | 2 s refractory period |
 
-The focus ring arms: a target must stay under the ring for 450 ms before a blink commits. The ring draws itself during that window, and the HUD says `ring armed` when a blink will count. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
+The focus ring fills with breath-aware dwell: it fills while the target is stable and your breath is not inhaling, drains on an inhale, and the HUD shows `ring NN%` until it says `ring armed`. A blink commits only when it is armed; there is a 900 ms cooldown after a commit. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
 | Look away | Pause | Resumes 500 ms after you return |
 
 ## `TideEngine` options
@@ -31,7 +31,7 @@ The focus ring arms: a target must stay under the ring for 450 ms before a blink
 | `sensitivity` | `1` | Multiplier for breath velocity |
 | `invert` | `false` | Inhale scrolls forward |
 | `rewind` | `0.35` | Max reverse speed on a deep inhale |
-| `singleBlinkDelayMs` | `500` | Confirmation window before a click |
+| `singleBlinkDelayMs` | `700` | Confirmation window before a click |
 | `doubleBlinkGapMs` | `650` | Max gap between two blinks |
 | `longBlinkMs` | `800` | Closure length that counts as long |
 | `minBlinkMs` / `maxBlinkMs` | `60` / `1500` | Accepted closure range |

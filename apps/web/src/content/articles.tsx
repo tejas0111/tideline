@@ -116,6 +116,51 @@ export const ARTICLES: Article[] = [
     ),
   },
   {
+    id: 'tide-rises',
+    kicker: 'Poem · public domain',
+    title: 'The Tide Rises, the Tide Falls',
+    dek: 'Henry Wadsworth Longfellow, 1880. Verse is a good test of line-locked reading.',
+    minutes: 1,
+    Body: () => (
+      <>
+        <p className="verse">
+          The tide rises, the tide falls,
+          <br />
+          The twilight darkens, the curlew calls;
+          <br />
+          Along the sea-sands damp and brown
+          <br />
+          The traveller hastens toward the town,
+          <br />
+          And the tide rises, the tide falls.
+        </p>
+        <p className="verse">
+          Darkness settles on roofs and walls,
+          <br />
+          But the sea, the sea in the darkness calls;
+          <br />
+          The little waves, with their soft, white hands,
+          <br />
+          Efface the footprints in the sands,
+          <br />
+          And the tide rises, the tide falls.
+        </p>
+        <p className="verse">
+          The morning breaks; the steeds in their stalls
+          <br />
+          Stamp and neigh, as the hostler calls;
+          <br />
+          The day returns, but nevermore
+          <br />
+          Returns the traveller to the shore,
+          <br />
+          And the tide rises, the tide falls.
+        </p>
+        <p className="fine">Henry Wadsworth Longfellow, 1880. Public domain.</p>
+      </>
+    ),
+  },
+  {
     id: 'ring',
     kicker: 'One minute',
     title: 'What the ring means',
@@ -126,7 +171,7 @@ export const ARTICLES: Article[] = [
         <p>
           The thin ring is the next thing you can act on. It moves down the page in reading order as you scroll, and
           it only ever sits on something that can actually be opened. When it lands, the ring draws itself once -
-          that half second is the arming window, so an ordinary blink cannot fire a link by accident.
+          the ring has to fill for about a second before a blink counts, so an ordinary blink cannot fire a link by accident.
         </p>
         <ul>
           <li><strong>Breathe out</strong> to move forward. A deeper exhale moves faster. <strong>Breathe in</strong> to slow down, or pull back a little at the end of a deep inhale.</li>
@@ -141,7 +186,8 @@ export const ARTICLES: Article[] = [
         </p>
         <p>
           More detail in <Link articleId="field-guide">the field guide</Link> or <Link articleId="quiet-channel">the
-          essay</Link>.
+          essay</Link>. Want something that is not about this app? Read <Link articleId="tide-rises">Longfellow's
+          tide</Link>.
         </p>
       </>
     ),

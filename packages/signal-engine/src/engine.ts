@@ -56,7 +56,7 @@ export class TideEngine {
       sensitivity: options.sensitivity ?? 1,
       invert: options.invert ?? false,
       rewind: options.rewind ?? 0.35,
-      singleBlinkDelayMs: options.singleBlinkDelayMs ?? 500,
+      singleBlinkDelayMs: options.singleBlinkDelayMs ?? 700,
       doubleBlinkGapMs: options.doubleBlinkGapMs ?? 650,
       longBlinkMs: options.longBlinkMs ?? 800,
       minBlinkMs: options.minBlinkMs ?? 60,

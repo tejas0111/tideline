@@ -53,7 +53,8 @@ Choose **Try with demo signals** on the consent screen. The replay is determinis
 | --- | --- |
 | Arrow down / up | Simulate exhale / inhale (scroll) |
 | Space | Blink (open the focused target) |
-| B | Double blink (back) |
+| B / F | Back / forward |
+| D | Signal detail |
 | S | Smile (back) |
 | P | Pause / resume |
 | Esc | End the session |
