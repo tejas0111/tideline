@@ -69,6 +69,8 @@ The bridge validates the header and calls `sendFrame(buf, w, h, w * 4, PixelForm
 | `TIDE_SOURCE` | `auto` | `auto`, `camera` or `demo` |
 | `SMARTSPECTRA_API_KEY` | - | Presage API key for live signals |
 | `SMARTSPECTRA_VIDEO` | - | Read a video file instead of a camera |
+| `TIDE_RECORD` | - | Append every outgoing `SignalFrame` to this JSONL file |
+| `TIDE_REPLAY` | - | Stream a recorded JSONL session instead of the synthetic demo |
 
 Endpoints: `GET /health`, `WS /signals`. Messages are `hello`, `status` or `frame`.
 

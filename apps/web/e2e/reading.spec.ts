@@ -6,9 +6,6 @@ test.describe('hands-free reading flow', () => {
     await expect(page.getByRole('heading', { name: 'Before we look at you.' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await expect(page.getByRole('heading', { name: 'Settle in' })).toBeVisible();
-
-    await page.getByRole('button', { name: /Skip calibration/ }).click();
     const scroll = page.locator('.reader-scroll');
     await expect(scroll).toBeVisible();
     await expect(page.getByRole('heading', { name: 'The quiet channel' })).toBeVisible();
@@ -38,7 +35,6 @@ test.describe('hands-free reading flow', () => {
   test('the focus ring commits with a blink', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await page.getByRole('button', { name: /Skip calibration/ }).click();
 
     const firstLink = page.locator('.reader-scroll .tide-target').first();
     await firstLink.evaluate((el) => {
@@ -83,7 +79,6 @@ test.describe('hands-free reading flow', () => {
   test('Space activates a focused button instead of the ring', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await page.getByRole('button', { name: /Skip calibration/ }).click();
     await page.getByRole('button', { name: 'Pause' }).first().focus();
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
@@ -92,7 +87,6 @@ test.describe('hands-free reading flow', () => {
   test('dialogs trap focus and close on Escape', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await page.getByRole('button', { name: /Skip calibration/ }).click();
     await page.getByRole('button', { name: 'Settings' }).first().click();
     const sheet = page.getByRole('dialog', { name: 'Reading settings' });
     await expect(sheet).toBeVisible();
@@ -111,7 +105,6 @@ test.describe('hands-free reading flow', () => {
   test('the pause menu is operable without hands', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await page.getByRole('button', { name: /Skip calibration/ }).click();
     await page.keyboard.press('KeyP');
     const resume = page.getByRole('menuitem', { name: /Resume reading/ });
     const end = page.getByRole('menuitem', { name: /End session/ });

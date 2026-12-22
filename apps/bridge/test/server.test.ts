@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { WebSocket } from 'ws';
-import type { ServerMessage } from '@tideline/protocol';
+import type { ServerMessage, SignalFrame } from '@tideline/protocol';
 import { createBridgeServer, type Bridge } from '../src/server';
 
 let bridge: Bridge | null = null;
@@ -100,4 +103,42 @@ describe('bridge demo stream', () => {
     expect(health.ok).toBe(true);
     ws.close();
   }, 15_000);
+
+  it('records a real stream once and replays it later', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tideline-'));
+    const file = join(dir, 'session.jsonl');
+
+    const recorder = await createBridgeServer({ source: 'demo', recordPath: file });
+    const ws = new WebSocket(`ws://127.0.0.1:${recorder.port}/signals`);
+    await new Promise<void>((resolve, reject) => {
+      ws.on('open', () => resolve());
+      ws.on('error', reject);
+    });
+    await new Promise((r) => setTimeout(r, 450));
+    ws.close();
+    await recorder.close();
+
+    const lines = readFileSync(file, 'utf8').split('\n').filter(Boolean);
+    expect(lines.length).toBeGreaterThan(5);
+    const first = JSON.parse(lines[0]!) as SignalFrame;
+    expect(typeof first.breath.chest).toBe('number');
+
+    bridge = await createBridgeServer({ source: 'demo', replayPath: file });
+    const ws2 = new WebSocket(`ws://127.0.0.1:${bridge.port}/signals`);
+    const frames: SignalFrame[] = [];
+    ws2.on('message', (data) => {
+      const msg = JSON.parse(String(data)) as ServerMessage;
+      if (msg.type === 'frame') frames.push(msg.frame);
+    });
+    await new Promise<void>((resolve, reject) => {
+      ws2.on('open', () => resolve());
+      ws2.on('error', reject);
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    ws2.close();
+
+    expect(frames.length).toBeGreaterThan(2);
+    expect(frames[0]!.breath.chest).toBe(first.breath.chest);
+    rmSync(dir, { recursive: true, force: true });
+  }, 20_000);
 });

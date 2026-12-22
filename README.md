@@ -55,6 +55,22 @@ pnpm dev
 
 Then choose **Use my camera** on the consent screen. The bridge starts on port 8787.
 
+### Record a real session, replay it forever
+
+With a camera and a key, record one real session:
+
+```bash
+TIDE_RECORD=session.jsonl SMARTSPECTRA_API_KEY=... TIDE_SOURCE=camera pnpm --filter @tideline/bridge dev
+```
+
+Later, with no camera and no key:
+
+```bash
+TIDE_REPLAY=session.jsonl pnpm --filter @tideline/bridge dev
+```
+
+The replayed stream is your own recorded signals, still labeled as a replay in the UI. This is the honest way to make a real demo out of one capture.
+
 ### Keyboard fallback
 
 Arrow keys simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pause, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> end.

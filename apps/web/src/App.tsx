@@ -21,7 +21,9 @@ function ReadFlow() {
         onBack={() => navigate('/')}
         onChoose={(chosen) => {
           setMode(chosen);
-          setStage('calibrate');
+          // Demo signals are canned: there is nothing to calibrate, so go
+          // straight to reading. Camera mode calibrates to the person.
+          setStage(chosen === 'demo' ? 'read' : 'calibrate');
         }}
       />
     );

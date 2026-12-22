@@ -25,15 +25,15 @@ test('consent is accessible', async ({ page }) => {
 
 test('calibration is accessible', async ({ page }) => {
   await page.goto('/#/read');
-  await page.getByRole('button', { name: 'Try with demo signals' }).click();
-  await page.waitForTimeout(700);
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Use my camera' }).click();
+  await page.waitForTimeout(900);
   await audit(page, 'calibration');
 });
 
 test('reader is accessible', async ({ page }) => {
   await page.goto('/#/read');
   await page.getByRole('button', { name: 'Try with demo signals' }).click();
-  await page.getByRole('button', { name: /Skip calibration/ }).click();
   await page.waitForTimeout(1200);
   await audit(page, 'reader');
   await page.keyboard.press('KeyP');
