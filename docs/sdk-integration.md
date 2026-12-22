@@ -34,7 +34,7 @@ enableTelemetry: false
 
 | Event | What we do |
 | --- | --- |
-| `metrics(buf, ts)` | `decodeMetrics(buf)` → `mapMetrics()` → `SignalFrame` → WebSocket |
+| `metrics(buf, ts)` | `decodeMetrics()` from `@smartspectra/node-sdk/messages` (falls back to the root decoder with `setMetricsClass`) → `mapMetrics()` → `SignalFrame` → WebSocket |
 | `validationStatus(code, ts, hint)` | `mapValidation()` → presence + quality + a plain-language hint |
 | `processingStatus(status)` | forwarded to the UI as starting/running |
 | `error(code, message, retryable)` | forwarded as an error status; the UI offers demo signals |

@@ -40,6 +40,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
 
   const stream = useSignalStream(mode, (f) => {
     latest.current = f;
+    framesSeen.current += 1;
     const raw = f.breath.chest;
     if (raw != null) {
       range.current.min = Math.min(range.current.min, raw);

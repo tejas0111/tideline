@@ -74,6 +74,9 @@ test.describe('hands-free reading flow', () => {
     // Fake camera device in CI + this sandbox; the real browser shows a permission prompt.
     await expect(page.getByText(/Camera on/)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.camera-preview video')).toBeVisible();
+    // Frames really reached the calibration (this failed once when the counter
+    // was declared but never incremented).
+    await expect(page.getByRole('heading', { name: 'Your tide is set.' })).toBeVisible({ timeout: 35_000 });
   });
 
   test('Space activates a focused button instead of the ring', async ({ page }) => {

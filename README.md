@@ -69,7 +69,7 @@ Later, with no camera and no key:
 TIDE_REPLAY=session.jsonl pnpm --filter @tideline/bridge dev
 ```
 
-The replayed stream is your own recorded signals, still labeled as a replay in the UI. This is the honest way to make a real demo out of one capture.
+The replayed stream is your own recorded signals, still labeled as a replay in the UI. This is the honest way to make a real demo out of one capture. The recorder is a developer tool: it writes a local file you control, and it is off unless you set `TIDE_RECORD`.
 
 ### Keyboard fallback
 

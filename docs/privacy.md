@@ -17,7 +17,8 @@ In camera mode the browser captures frames from your camera and sends them over 
 ## What is stored
 
 - **Nothing from the camera.** No video, images, landmarks, breathing traces or vitals are written to disk or sent to a server by Tideline.
-- **Settings only:** text size, breath sensitivity, direction, reduced motion - in this browser's `localStorage`. Clear site data to remove them.
+- **Settings only:** text size, breath sensitivity, direction, reduced motion, contrast, gesture and dwell preferences - in this browser's `localStorage`. Clear site data to remove them.
+- **Nothing from the camera by default.** The signal bridge has an opt-in developer recorder (`TIDE_RECORD`), off unless a developer explicitly sets it. It writes the outgoing signal stream (breath, blink, pulse, HRV frames) to a local JSONL file for replay. Tideline never enables it; the file stays on your machine until you delete it.
 - Calibration values live in memory for the session and are discarded when it ends.
 
 ## What is shared

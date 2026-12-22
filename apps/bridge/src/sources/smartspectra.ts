@@ -22,6 +22,8 @@ interface SmartSpectraModule {
   cardioMetrics: readonly number[];
   faceMetrics: readonly number[];
   decodeMetrics: (buf: Buffer) => unknown;
+  /** Registers the protobuf class so the root decoder returns objects. */
+  setMetricsClass?: (cls: unknown) => void;
   CameraSelection: { default: unknown };
   PixelFormat: { kRGBA: number };
 }
@@ -80,6 +82,25 @@ export async function loadSmartSpectra(): Promise<SmartSpectraModule | null> {
   }
 }
 
+/**
+ * The root `decodeMetrics` returns a raw Buffer unless a protobuf class was
+ * registered. Prefer the `messages` entry, which decodes directly; fall back
+ * to registering its class, then to the root decoder.
+ */
+async function loadMetricsDecoder(mod: SmartSpectraModule): Promise<(buf: Buffer) => unknown> {
+  try {
+    const messages = (await import(`${SDK_NAME}/messages`)) as {
+      decodeMetrics?: (buf: Uint8Array | ArrayBuffer) => unknown;
+      Metrics?: unknown;
+    };
+    if (messages.decodeMetrics) return (buf) => messages.decodeMetrics?.(buf);
+    if (messages.Metrics && mod.setMetricsClass) mod.setMetricsClass(messages.Metrics);
+  } catch {
+    // Older SDK builds: the root decoder may already be configured.
+  }
+  return (buf) => mod.decodeMetrics(buf);
+}
+
 interface SdkSession {
   sdk: SmartSpectraSdk;
   mod: SmartSpectraModule;
@@ -102,6 +123,7 @@ async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> 
     enableTelemetry: false,
     logLevel: 2,
   });
+  const decode = await loadMetricsDecoder(mod);
 
   const startedAt = Date.now();
   const state: { present: boolean; quality: QualitySample } = {
@@ -121,7 +143,7 @@ async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> 
     opts.onError?.(`${message}${retryable ? ' (retryable)' : ''}`);
   });
   sdk.on('metrics', (buf) => {
-    const decoded = mod.decodeMetrics(buf);
+    const decoded = decode(buf);
     if (!decoded || Buffer.isBuffer(decoded)) return;
     opts.onFrame(mapMetrics(decoded as RawMetrics, Date.now() - startedAt, 'camera', state.present, state.quality));
   });
