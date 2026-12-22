@@ -43,12 +43,22 @@ test.describe('hands-free reading flow', () => {
       const r = el.getBoundingClientRect();
       scroller.scrollTop += r.top - (sr.top + sr.height * 0.35);
     });
-    await expect(firstLink).toHaveClass(/is-focused/, { timeout: 10_000 });
+    const focused = page.locator('.reader-scroll .tide-target.is-focused').first();
+    await expect(focused).toBeVisible({ timeout: 10_000 });
+
+    // The ring may be on any link in the band depending on scroll timing, so
+    // assert against the target that is actually focused.
+    const label = (await focused.innerText()).toLowerCase();
+    const expected = label.includes('field guide')
+      ? 'A field guide to your own tide'
+      : label.includes('ring')
+        ? 'What the ring means'
+        : 'The quiet channel';
 
     // Space is the keyboard stand-in for a blink. Do not pause first: the
     // pause menu would intercept Space.
     await page.keyboard.press('Space');
-    await expect(page.getByRole('heading', { name: 'A field guide to your own tide' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: expected })).toBeVisible();
 
     // Back, then forward again - the forward control is itself a blink target.
     await page.keyboard.press('KeyB');

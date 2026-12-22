@@ -17,6 +17,8 @@
 
 [![Watch the 75-second demo](docs/demo/poster.webp)](docs/demo/tideline-demo.mp4) · [Demo video (MP4, captioned)](docs/demo/tideline-demo.mp4)
 
+**Judging this?** Start with [`docs/judging-guide.md`](docs/judging-guide.md) - one page mapping each official criterion to evidence in the repo.
+
 ---
 
 ## The problem
