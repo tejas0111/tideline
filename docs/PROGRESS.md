@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 18 - demo video refresh (current build)
+
+- Re-captured the current build with the new beats: dwell ring, back + forward page changes, high contrast toggle, Signal detail, session recap. Re-rendered on `/data` (the root disk is full): master 75.7 s / 4.8 MB, social cut 59.7 s / 3.6 MB.
+- Frame check: the dwell ring is visible on the focused link at ~49 s, the HUD reads `ring idle`/`ring armed`, and article 2 is on screen after the forward jump at ~55 s.
+- That check exposed a UX flaw - the Forward control sat at the top of the restored article, invisible when you return to a scrolled position - so it is now sticky within the reading column.
+- Verified after the change: 11/11 Playwright flows, build clean.
+
 ## Iteration 17 - calibration that means something, dwell-only, Space
 
 - **Fresh user judge (round 2):** 6/7/7, top third, "try once, not rely on it" - flaws: no live sensor demo, calibration theater, commit too demanding for irregular breathing.
