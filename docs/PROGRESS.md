@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 43 - verification cycle
+
+- **Fresh clone re-verified at HEAD:** `pnpm install` + all 77 unit/integration tests pass in `/data/workspace/tideline`.
+- **Live site QA:** video element wired (no error), docs and privacy render, consent opens, **zero console errors**.
+- **Round-14 judges dispatched.** Veteran: **7/8/7**, top third, accessibility shortlist - its three flaws are all hardware- or user-bound (no real-sensor evidence, no motor-impaired validation, camera not judge-demoable). Sponsor and user pending.
+- No new unblocked code flaw this round; the submission remains ready for review.
+
 ## Iteration 42 - captions clear of the HUD, visible rewind
 
 - **Round-13 judges:** sponsor **7/8/8** (top third, Accessibility prize advocate); veteran **7/8/7** (top third, 6th-10th of ~45, accessibility shortlist); user **7/6/8** (ranked Top).
