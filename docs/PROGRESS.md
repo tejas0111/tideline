@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 26 - video refresh blocked by disk (twice)
+
+- Attempted to re-render the demo from the current build (Listen button, 1.5x text, recap scan exit, HUD layout).
+- Made the capture deterministic first: the ring step now scrolls the first link into the reading band instead of hoping the breath carries it there in time.
+- The render then failed **twice** with `No space left on device` on `/data` (session storage keeps growing; ~500 MB free is not enough for a 1080p render plus encodes). Intermediates were deleted after each attempt.
+- **Next-best path:** keep the committed masters, which are intact and verified (`docs/demo/tideline-demo.mp4` 75.7 s, `docs/demo/tideline-social-60s.mp4` 59.7 s), and defer re-rendering until disk headroom exists. The video already shows the core product; the newest settings are documented in the repo and the docs.
+- No product code changed this cycle. Updated `docs/video-script.md` with the current beats so the next render matches.
+
 ## Iteration 25 - round-5 judges: confidence scale, bigger text, listen mode
 
 - **Round-5 judges:** sponsor engineer **7/8/7** (top of field, Accessibility prize advocate); veteran developer **8/7/7** (top third, accessibility finalist); user **6/6/7** (middle of field, upper-middle on craft).
