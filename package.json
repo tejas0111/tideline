@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "description": "A hands-free reading desk: your breath scrolls, a blink selects, a smile goes back.",
   "license": "MIT",
-  "packageManager": "pnpm@12.15.0",
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "pnpm --parallel --filter @tideline/web --filter @tideline/bridge dev",
