@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 24 - SDK integration dossier and current screenshots
+
+- Dispatched 3 fresh isolated judges (round 5).
+- Pinned the optional peer to the documented major (`@smartspectra/node-sdk ^3.5.0`) instead of an open-ended range.
+- Wrote `docs/sdk-integration.md` (also in the docs site): the three input paths with their exact SDK calls, requested metrics, event wiring, protobuf field mapping, expression enum handling, quality gating, what is unverified in this sandbox, and the three-command live check.
+- Refreshed the README screenshots (landing, consent, reader) from the current build.
+- Added a "Never trapped" bullet to the submission (pause menu, focus-trapped dialogs, hands-free end).
+- `docker compose config` validates the compose file.
+- **Verified:** 65 unit/integration tests, build clean, `hygiene: clean`.
+
 ## Iteration 23 - accessible modals, camera preview, honest calibration
 
 - **Round-4 judges:** sponsor engineer 7/7/8 (top tier, #2-4, Accessibility prize advocate); veteran 7/8/8 (top third, shortlist); user 7/6/7 (top third).

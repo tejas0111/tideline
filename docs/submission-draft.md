@@ -29,6 +29,7 @@ What makes it different from a breath toy:
 - **A session artifact, not a dashboard.** Ending a session draws your reading's tide chart from your own breath - time, breaths, links opened - and it is never saved unless you choose to keep it.
 - **Accessibility is tested, not claimed.** Automated axe audits cover the landing page, consent, calibration, reader, signal panel, recap, docs and privacy page with zero serious WCAG A/AA violations.
 - **Adjustable to the person.** Text size, breath sensitivity, direction, reduced motion, a real high-contrast mode, undo gestures on/off, and a **dwell-only commit** for people who cannot blink reliably.
+- **Never trapped.** The pause screen is itself a breath-scanned menu (Resume / End), every dialog traps focus and closes with Escape, and the session can always be ended without hands.
 
 ## Demo
 
