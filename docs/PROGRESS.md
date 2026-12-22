@@ -31,12 +31,15 @@
 
 ## Iteration 25 - round-5 judges: confidence scale, bigger text, listen mode
 
-- **Round-5 judges:** sponsor engineer **7/8/7** (top of field, Accessibility prize advocate); user **6/6/7** (middle of field, upper-middle on craft); veteran pending.
+- **Round-5 judges:** sponsor engineer **7/8/7** (top of field, Accessibility prize advocate); veteran developer **8/7/7** (top third, accessibility finalist); user **6/6/7** (middle of field, upper-middle on craft).
 - **Fixed from their reports:**
   - **expression confidence scale bug**: the SDK documents 0-100 but the mapper thresholded 0-1, so a confident smile could be dropped - now normalized, with tests for both scales;
   - **text size** now goes to 1.5x (A- / A / A+ / A++), not 1.15x;
   - **Listen mode**: local read-aloud through the browser's speech synthesis (no network, no model, no data leaves), paused with the session and cancelled on end; text chunking is unit-tested;
-  - consent now states plainly that setup can be done with a helper while the reading session itself is hands-free.
+  - consent now states plainly that setup can be done with a helper while the reading session itself is hands-free;
+  - the session recap is no longer a dead end: one exhale moves between Done / Read again, a blink chooses, a double blink reads again;
+  - mobile HUD rebuilt at 390 px (ribbon / stats / status in their own rows - no more overlap);
+  - fixed a contrast regression the axe audit caught: the recap scan highlight now uses an outline instead of overriding button backgrounds.
 - **Verified:** 67 unit/integration tests (3 protocol, 46 engine, 6 web, 12 bridge), 13 Playwright flows, typecheck and build clean.
 
 ## Iteration 24 - SDK integration dossier and current screenshots

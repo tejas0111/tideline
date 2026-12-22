@@ -2008,6 +2008,16 @@ kbd {
   letter-spacing: -0.02em;
 }
 
+.recap .scan-target.is-active {
+  outline: 2px solid var(--tide);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--foam);
+}
+
+.recap-scan-hint {
+  margin-top: var(--space-3);
+}
+
 .ring-state {
   display: inline-flex;
   align-items: center;
@@ -2199,6 +2209,42 @@ kbd {
     display: none;
   }
 
+  .hud {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'ribbon'
+      'stats'
+      'actions';
+    row-gap: 6px;
+    padding: 8px 12px 10px;
+  }
+
+  .hud-ribbon .ribbon {
+    height: 26px;
+  }
+
+  .ribbon-meta {
+    display: none;
+  }
+
+  .hud-stats {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-stats div {
+    flex: 1 1 0;
+  }
+
+  .hud-actions {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-actions .hud-message {
+    max-width: 58vw;
+  }
+
   .signal-strip {
     justify-content: flex-start;
     gap: 14px;
@@ -2222,22 +2268,6 @@ kbd {
   .privacy-band {
     padding-top: 56px;
     padding-bottom: 56px;
-  }
-
-  .hud-stats > div:nth-child(2) {
-    display: none;
-  }
-
-  .hud-stats dt {
-    font-size: 0.5rem;
-  }
-
-  .hud-stats dd {
-    font-size: 0.64rem;
-  }
-
-  .hud-actions .icon-button.quiet {
-    display: none;
   }
 
   .calibration-stage {

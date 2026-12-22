@@ -7,6 +7,8 @@ interface Props {
   summary: SessionSummary;
   onDone: () => void;
   onReadAgain: () => void;
+  /** Which action the breath scan is on (0 = Done, 1 = Read again). */
+  scanIndex?: number;
 }
 
 const W = 720;
@@ -18,7 +20,7 @@ const PAD = 10;
  * only the breath levels and action times already in memory are used - and
  * downloading it is an explicit choice.
  */
-export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
+export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const ref = useModal<HTMLDivElement>(onReadAgain);
   const d = chartPath(summary.path, W, H, PAD);
@@ -98,16 +100,17 @@ export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
         </dl>
 
         <div className="button-row">
-          <button type="button" className="btn primary" onClick={onDone}>
+          <button type="button" className={`btn primary scan-target${scanIndex === 0 ? ' is-active' : ''}`} onClick={onDone}>
             Done
           </button>
-          <button type="button" className="btn ghost" onClick={onReadAgain}>
+          <button type="button" className={`btn ghost scan-target${scanIndex === 1 ? ' is-active' : ''}`} onClick={onReadAgain}>
             Read again
           </button>
           <button type="button" className="btn ghost" onClick={download}>
             Keep the chart
           </button>
         </div>
+        <p className="fine recap-scan-hint">Breathe out to move · blink to choose · double blink reads again</p>
         <p className="fine">The chart is generated from this session only. Saving it is your choice.</p>
       </div>
     </div>

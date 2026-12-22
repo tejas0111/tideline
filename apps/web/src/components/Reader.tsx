@@ -171,6 +171,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const lastPointAt = useRef(0);
   const prevPaused = useRef(false);
   const [recap, setRecap] = useState<SessionSummary | null>(null);
+  const [recapIndex, setRecapIndex] = useState(0);
+  const recapOpenRef = useRef(false);
+  recapOpenRef.current = recap !== null;
   const [waiting, setWaiting] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const menuOpenRef = useRef(false);
@@ -185,6 +188,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const openRecap = useCallback(() => {
     window.speechSynthesis?.cancel();
     setListening(false);
+    setRecapIndex(0);
     setRecap(summarizeSession(sessionPoints.current, sessionActions.current));
   }, []);
 
@@ -360,6 +364,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     (ev: TideEvent) => {
       switch (ev.type) {
         case 'blink':
+          if (recapOpenRef.current) {
+            if (ev.kind === 'single') {
+              if (recapIndex === 0) onEnd();
+              else resetSession();
+            } else if (ev.kind === 'double') resetSession();
+            break;
+          }
           if (ev.kind === 'single' && menuOpenRef.current) {
             chooseMenu();
             break;
@@ -394,7 +405,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           break;
       }
     },
-    [activateFocused, chooseMenu, goBack, showToast, togglePause],
+    [activateFocused, chooseMenu, goBack, onEnd, recapIndex, resetSession, showToast, togglePause],
   );
 
   // Latest callbacks for the animation loop, without restarting it.
@@ -438,9 +449,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             }
           : frame;
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
-        // In the pause menu, one completed exhale moves the choice.
-        if (menuOpenRef.current && prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
-          setMenuIndex((i) => (i + 1) % 2);
+        // In a scan menu, one completed exhale moves the choice.
+        if (prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
+          if (menuOpenRef.current) setMenuIndex((i) => (i + 1) % 2);
+          else if (recapOpenRef.current) setRecapIndex((i) => (i + 1) % 2);
         }
         prevPhase.current = out.breathPhase;
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
@@ -799,7 +811,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
       {addOpen ? <AddTextSheet onSubmit={addText} onClose={() => setAddOpen(false)} /> : null}
       {signalsOpen ? <SignalsPanel hud={hud} onClose={() => setSignalsOpen(false)} /> : null}
-      {recap ? <SessionRecap summary={recap} onDone={onEnd} onReadAgain={resetSession} /> : null}
+      {recap ? <SessionRecap summary={recap} onDone={onEnd} onReadAgain={resetSession} scanIndex={recapIndex} /> : null}
     </div>
   );
 }
