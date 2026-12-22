@@ -53,6 +53,8 @@ export interface ReaderSettings {
   highContrast: boolean;
   undoGestures: boolean;
   dwellOnly: boolean;
+  /** How long the ring must be held steady before a blink commits. */
+  dwellMs: number;
 }
 
 export const defaultSettings: ReaderSettings = {
@@ -63,6 +65,7 @@ export const defaultSettings: ReaderSettings = {
   highContrast: false,
   undoGestures: true,
   dwellOnly: false,
+  dwellMs: 900,
 };
 
 const KEY = 'tideline.settings.v1';

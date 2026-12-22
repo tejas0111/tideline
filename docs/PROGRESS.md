@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 30 - tunable dwell and honest blink display
+
+- Dispatched 3 fresh isolated judges (round 7).
+- Added a **ring dwell** setting (600-1600 ms, default 900) so the commit window can be tuned to the person; the reader passes it to `dwellStep`, and a unit test proves a shorter fill arms faster.
+- Calibration now shows `default` for blink duration when no blink was actually measured, instead of displaying the 250 ms fallback as if it were a measurement.
+- **Verified:** engine 47 tests, 13 Playwright flows, typecheck and build clean.
+
 ## Iteration 29 - round-6 judges: live-path bugs fixed
 
 - **Round-6 judges:** sponsor engineer **6/7/7** (top third, Accessibility prize advocate); veteran developer **7/8/7** (top third, conditional shortlist; independently ran axe on nine states with zero WCAG A/AA violations); user **6/7/7** (top third).

@@ -163,7 +163,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               </div>
               <div>
                 <dt>Blink</dt>
-                <dd>{Math.round(summary?.blinkMs ?? 250)} ms</dd>
+                <dd>{collect.current.blinks.length ? `${Math.round(summary?.blinkMs ?? 250)} ms` : 'default'}</dd>
               </div>
               <div>
                 <dt>Source</dt>

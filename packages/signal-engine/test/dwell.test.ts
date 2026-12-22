@@ -28,6 +28,17 @@ describe('breath-aware dwell', () => {
     expect(dwellStep(0.4, 0, { stable: true, phase: 'exhale' })).toBe(0.4);
     expect(dwellStep(0.4, Number.NaN, { stable: true, phase: 'exhale' })).toBe(0.4);
   });
+
+  it('respects a person-tuned fill time', () => {
+    let slow = 0;
+    let fast = 0;
+    for (let i = 0; i < 10; i++) {
+      slow = dwellStep(slow, 33, { stable: true, phase: 'exhale' });
+      fast = dwellStep(fast, 33, { stable: true, phase: 'exhale' }, { fillMs: 450 });
+    }
+    expect(fast).toBeGreaterThan(slow);
+    expect(fast).toBeLessThanOrEqual(1);
+  });
 });
 
 describe('dwell-only commit', () => {

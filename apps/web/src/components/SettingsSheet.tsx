@@ -44,6 +44,18 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         </fieldset>
 
         <label className="field">
+          <span>Ring dwell · {settings.dwellMs} ms (how long the ring must be held before a blink counts)</span>
+          <input
+            type="range"
+            min={600}
+            max={1600}
+            step={100}
+            value={settings.dwellMs}
+            onChange={(e) => onChange({ ...settings, dwellMs: Number(e.target.value) })}
+          />
+        </label>
+
+        <label className="field">
           <span>Breath sensitivity · {settings.sensitivity.toFixed(1)}</span>
           <input
             type="range"
