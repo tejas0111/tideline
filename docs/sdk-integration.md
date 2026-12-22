@@ -71,6 +71,10 @@ SMARTSPECTRA_API_KEY=... pnpm dev
 
 Open the reader, consent, and choose **Use my camera**. The HUD source chip should read `live camera`; the Signal detail panel shows the raw decision chain.
 
+## The assumed SDK surface, checked
+
+The adapter is written against the documented API, so `pnpm --filter @tideline/bridge check:sdk` verifies every symbol it relies on (`SmartSpectraSDK`, the three metric bundles, `decodeMetrics`, `setMetricsClass`, `CameraSelection`, `useCamera`, `useFile`, `useCustomInput`, `sendFrame`) against the installed SDK's own type declarations. It is static by design - importing the SDK at runtime initializes native code - and it reports all 11 symbols present on 3.5.0.
+
 ## Privacy boundary
 
 The SDK processes frames in memory on the device. Tideline stores no frames, landmarks, traces or vitals. The bridge binds to `127.0.0.1` and rejects non-local origins. Telemetry is off in code. See [Privacy](#/privacy).
