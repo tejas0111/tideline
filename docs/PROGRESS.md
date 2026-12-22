@@ -29,6 +29,19 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 27 - claims vs code pass
+
+- Audited every claim in `docs/submission-draft.md` and `README.md` against the source. Fixed 6 in the submission and 2 in the README:
+  - calibration length (16 s, not "20-second");
+  - the ring statement (it shows the target and visibly arms; it cannot promise an unarmed blink will commit);
+  - WCAG wording (the audits now fail on *any* A/AA violation, not only serious ones);
+  - "every dialog traps focus" narrowed to the sheets and menus that actually do (the waiting overlay is a status dialog, not yet trapped);
+  - the keyboard list now includes F (forward) and S (smile);
+  - privacy phrasing made precise (the browser sends frames only to the local bridge);
+  - README: face landmarks are requested but not consumed, so the row now says validation status; the architecture diagram no longer claims a fixed 30 Hz stream.
+- **Video retry:** not attempted. `/data` is at 388 MB free after two `No space left on device` failures, and the committed masters already show the core product. Documented instead of risking a third failure.
+- `hygiene: clean`.
+
 ## Iteration 26 - video refresh blocked by disk (twice)
 
 - Attempted to re-render the demo from the current build (Listen button, 1.5x text, recap scan exit, HUD layout).
