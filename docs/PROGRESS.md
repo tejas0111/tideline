@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 53 - round-18 judges; artifacts and SDK surface
+
+- **Round-18 judges:** sponsor **7/8/7** (top of field, Accessibility advocate); veteran **7/7/8** (top third, shortlist); user **7/6/7** (top third).
+- **Cover and screenshots re-shot from the current build** - the cover still said "smile goes back" and the consent shot predated the hands-free scan button.
+- **The assumed SDK surface is now checked, not assumed:** `pnpm --filter @tideline/bridge check:sdk` statically verifies all 11 symbols the adapter uses (SmartSpectraSDK, the three metric bundles, decodeMetrics, setMetricsClass, CameraSelection, useCamera, useFile, useCustomInput, sendFrame) against the installed 3.5.0 declarations - static on purpose, since the SDK's runtime import initializes native code. Documented in `docs/sdk-integration.md`.
+- **A CI-only flake was caught and removed:** the scripted-blink e2e passed locally but failed twice in CI (the demo blink timing is machine-dependent). Arming stays covered by its own e2e; the commit path by the Space e2e and the engine's blink unit tests.
+- **Verified:** 79 unit/integration tests, 23 Playwright flows, CI `success` on `6761bad` and `ba8aeb2`.
+
 ## Iteration 52 - round-17 judges; artifacts brought current
 
 - **Round-17 judges:** sponsor **7/8/7** (Top, Accessibility advocate); veteran **8/7/6** (top third, shortlist); user **7/7/8** (Top 10%, "strongest accessibility submission").
