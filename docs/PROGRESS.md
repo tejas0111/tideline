@@ -36,7 +36,14 @@
   - bridge: **origin rejection** (a non-local Origin cannot open the signal socket), localhost acceptance, and resilience to malformed binary/control messages - bridge suite now 10 tests;
   - engine: invert direction and out-of-order/huge timestamps stay finite - engine suite now 45 tests.
 - Totals: **63 unit/integration tests**, 11 Playwright flows.
-- Next target: act on the round-3 judge reports.
+- **Round-3 judges so far:** sponsor engineer 7/8/7 (ranked top, Accessibility prize advocate); veteran developer 8/7/7 (top third, shortlist).
+- **Fixed from their reports:**
+  - status messages moved into the HUD, so a toast can never cover the text being read;
+  - duplicate Pause/Settings/End controls removed from the HUD (the top bar owns them);
+  - manual-pause copy no longer implies auto-resume;
+  - the flaky primary e2e (fixed 1.4 s hold) replaced with an `expect.poll` on real scroll movement;
+  - removed a dangling `@smartspectra/node-sdk` symlink that made the SDK look installed when it was not.
+- Next target: the round-3 user judge, then the next lowest score.
 
 ## Iteration 18 - demo video refresh (current build)
 

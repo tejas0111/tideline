@@ -88,6 +88,7 @@ const initialHud: HudState = {
   fps: 0,
   dwell: 0,
   armed: false,
+  message: null,
 };
 
 export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
@@ -116,6 +117,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
   const [toast, setToast] = useState<string | null>(null);
+  const toastRef = useRef<string | null>(null);
+  toastRef.current = toast;
   const [hud, setHud] = useState<HudState>(initialHud);
   const keyVelocity = useRef(0);
   const lastHud = useRef(0);
@@ -459,6 +462,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             fps: fps.current,
             dwell: dwell.current,
             armed: focusedRef.current !== null && armed.current,
+            message: toastRef.current,
           });
           setPaused(out.paused);
         }
@@ -631,7 +635,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           <h2 id="pause-title" className="display">{hud.present ? 'Take a breath.' : "I'll wait."}</h2>
           <p aria-live="polite">
             {hud.present
-              ? 'Reading resumes when you choose. Press P or the button below.'
+              ? 'Reading is paused. Press P or the button below to continue.'
               : 'Come back into the frame and I will pick up where you left off.'}
           </p>
           {hud.present ? (
@@ -662,18 +666,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         </div>
       ) : null}
 
-      {toast ? (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      ) : null}
+      {toast ? <span className="sr-only" role="status">{toast}</span> : null}
 
-      <Hud
-        hud={hud}
-        onPause={togglePause}
-        onEnd={onEnd}
-        onSettings={() => setSettingsOpen(true)}
-      />
+      <Hud hud={hud} />
 
       {settingsOpen ? (
         <SettingsSheet

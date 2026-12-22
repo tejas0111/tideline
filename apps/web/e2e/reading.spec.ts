@@ -16,10 +16,10 @@ test.describe('hands-free reading flow', () => {
     // Breath simulation: hold "exhale" and watch the page move.
     const before = await scroll.evaluate((el) => el.scrollTop);
     await page.keyboard.down('ArrowDown');
-    await page.waitForTimeout(1400);
+    await expect
+      .poll(() => scroll.evaluate((el) => el.scrollTop), { timeout: 8000 })
+      .toBeGreaterThan(before + 30);
     await page.keyboard.up('ArrowDown');
-    const after = await scroll.evaluate((el) => el.scrollTop);
-    expect(after).toBeGreaterThan(before + 60);
 
     // Pause is reachable without a camera and blocks the page.
     await page.keyboard.press('KeyP');

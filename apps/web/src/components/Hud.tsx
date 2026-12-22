@@ -21,16 +21,15 @@ export interface HudState {
   dwell: number;
   /** True once the ring has been held steady long enough for a blink to commit. */
   armed: boolean;
+  /** Transient status (opened, paused, ...) shown in the HUD, never over the text. */
+  message: string | null;
 }
 
 interface Props {
   hud: HudState;
-  onPause: () => void;
-  onEnd: () => void;
-  onSettings: () => void;
 }
 
-export function Hud({ hud, onPause, onEnd, onSettings }: Props) {
+export function Hud({ hud }: Props) {
   const qualityTone = hud.quality.level === 'good' ? 'ok' : hud.quality.level === 'fair' ? 'warn' : hud.quality.level === 'poor' ? 'bad' : 'idle';
   return (
     <footer className="hud" aria-label="Reading controls and live signals">
@@ -63,19 +62,16 @@ export function Hud({ hud, onPause, onEnd, onSettings }: Props) {
       </dl>
       <div className="hud-actions">
         <span className={`source-chip ${hud.source}`}>{hud.source === 'live' ? 'live camera' : 'demo signals'}</span>
-        <span className={`ring-state ${hud.armed ? 'is-armed' : ''}`} aria-live="polite">
-          <i aria-hidden="true" />
-          {hud.armed ? 'ring armed' : hud.dwell > 0 ? `ring ${Math.round(hud.dwell * 100)}%` : 'ring idle'}
-        </span>
-        <button type="button" className="icon-button" onClick={onPause} aria-label={hud.paused ? 'Resume reading' : 'Pause reading'}>
-          {hud.paused ? 'Resume' : 'Pause'}
-        </button>
-        <button type="button" className="icon-button" onClick={onSettings} aria-label="Reading settings">
-          Settings
-        </button>
-        <button type="button" className="icon-button quiet" onClick={onEnd} aria-label="End session">
-          End
-        </button>
+        {hud.message ? (
+          <span className="hud-message" role="status">
+            {hud.message}
+          </span>
+        ) : (
+          <span className={`ring-state ${hud.armed ? 'is-armed' : ''}`}>
+            <i aria-hidden="true" />
+            {hud.armed ? 'ring armed' : hud.dwell > 0 ? `ring ${Math.round(hud.dwell * 100)}%` : 'ring idle'}
+          </span>
+        )}
       </div>
     </footer>
   );
