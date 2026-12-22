@@ -1137,6 +1137,25 @@ kbd {
   color: var(--ember);
 }
 
+.camera-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.camera-row .camera-note {
+  margin: 0;
+}
+
+.hosted-note {
+  max-width: 62ch;
+  margin-bottom: var(--space-3);
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
 .step-count {
   color: var(--tide);
 }

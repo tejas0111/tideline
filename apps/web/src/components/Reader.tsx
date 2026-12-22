@@ -120,6 +120,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const lastPointAt = useRef(0);
   const prevPaused = useRef(false);
   const [recap, setRecap] = useState<SessionSummary | null>(null);
+  const [waiting, setWaiting] = useState(false);
   const recapRef = useRef(false);
   recapRef.current = recap !== null;
 
@@ -374,6 +375,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
         if (now - lastHud.current > 120) {
           lastHud.current = now;
+          const noSignalYet = latestRef.current === null && now - startRef.current > 2500;
+          setWaiting(noSignalYet);
           setHud({
             level: out.breathLevel,
             phase: out.breathPhase,
@@ -541,8 +544,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       ) : null}
 
       {paused && !settingsOpen ? (
-        <div className="pause-veil" role="status" aria-live="polite">
-          <p className="eyebrow">{hud.present ? 'Paused' : 'Waiting for you'}</p>
+        <div className="pause-veil" role="status" aria-live="polite">          <p className="eyebrow">{hud.present ? 'Paused' : 'Waiting for you'}</p>
           <h2 className="display">{hud.present ? 'Take a breath.' : "I'll wait."}</h2>
           <p>
             {hud.present
@@ -554,6 +556,26 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               Resume reading
             </button>
           ) : null}
+        </div>
+      ) : null}
+
+      {waiting && !paused && !recap ? (
+        <div className="pause-veil" role="status" aria-live="polite">
+          <p className="eyebrow">No signals yet</p>
+          <h2 className="display">Waiting for a signal.</h2>
+          <p>
+            {mode === 'live'
+              ? 'The camera or the signal bridge has not delivered a frame yet. Nothing is being captured in the meantime.'
+              : 'The demo stream has not started.'}
+          </p>
+          <div className="button-row" style={{ justifyContent: 'center' }}>
+            <button type="button" className="btn primary" onClick={onSwitchToDemo}>
+              Use demo signals
+            </button>
+            <button type="button" className="btn ghost" onClick={openRecap}>
+              End session
+            </button>
+          </div>
         </div>
       ) : null}
 

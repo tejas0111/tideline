@@ -31,6 +31,7 @@ function ReadFlow() {
       <Calibration
         mode={mode}
         onBack={() => setStage('consent')}
+        onUseDemo={() => setMode('demo')}
         onSkip={() => {
           setCalibration({ ...defaultCalibration });
           setStage('read');

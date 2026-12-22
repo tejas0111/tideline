@@ -24,10 +24,18 @@ export default defineConfig({
       ],
     },
   },
-  webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
+      command: 'pnpm --filter @tideline/bridge dev',
+      url: 'http://localhost:8787/health',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
 });

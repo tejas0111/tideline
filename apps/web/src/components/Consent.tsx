@@ -9,6 +9,7 @@ interface Props {
 
 export function Consent({ onChoose, onBack }: Props) {
   const [agreed, setAgreed] = useState(false);
+  const canUseCamera = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
   return (
     <div className="flow-shell">
       <header className="flow-nav">
@@ -55,18 +56,37 @@ export function Consent({ onChoose, onBack }: Props) {
         </div>
 
         <div className="consent-actions">
-          <label className="check">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>I understand the camera is used for this session only.</span>
-          </label>
-          <div className="button-row">
-            <button type="button" className="btn primary" disabled={!agreed} onClick={() => onChoose('live')}>
-              Use my camera
-            </button>
-            <button type="button" className="btn ghost" onClick={() => onChoose('demo')}>
-              Try with demo signals
-            </button>
-          </div>
+          {canUseCamera ? (
+            <>
+              <label className="check">
+                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                <span>I understand the camera is used for this session only.</span>
+              </label>
+              <div className="button-row">
+                <button type="button" className="btn primary" disabled={!agreed} onClick={() => onChoose('live')}>
+                  Use my camera
+                </button>
+                <button type="button" className="btn ghost" onClick={() => onChoose('demo')}>
+                  Try with demo signals
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="fine hosted-note">
+                The hosted demo runs on demo signals. Camera mode runs on your machine, where the signal bridge can
+                reach the camera - start it with <code>pnpm dev</code> (see the docs).
+              </p>
+              <div className="button-row">
+                <button type="button" className="btn primary" onClick={() => onChoose('demo')}>
+                  Try with demo signals
+                </button>
+                <a className="btn ghost" href="#/docs/getting-started">
+                  Run it locally
+                </a>
+              </div>
+            </>
+          )}
         </div>
         <p className="fine">
           Tideline is a reading aid, not a medical device. It does not diagnose or treat anything.{' '}

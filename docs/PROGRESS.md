@@ -29,6 +29,19 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 12 - never a dead end (camera vs bridge)
+
+- **User report:** the app asked for the camera but nothing worked - no capture, no scroll.
+- Root cause: the camera was requested even when no signal bridge was connected, so frames had nowhere to go and the reader could sit dead with no way out.
+- Fixed:
+  - the browser camera now starts **only after** the bridge WebSocket opens;
+  - the **hosted site hides camera mode** (it cannot work without a local bridge) and explains why - verified on the public URL: camera checkbox count `0`, note shown, demo scrolls `0 -> 85`;
+  - if no frame ever arrives, the reader shows a **"Waiting for a signal"** overlay with *Use demo signals* and *End session*;
+  - calibration offers **Continue with demo signals** on camera denial/absence;
+  - the Playwright config now runs the bridge as a second web server, so the camera flow is tested against a real socket.
+- Tests: 4/4 Playwright flows pass, including camera-on.
+- Question raised: is this useful and worthy to win? Honest read in `docs/scorecard.md`: a real accessibility need with a strong consent story, a serious contender for the Accessibility category, not a guaranteed overall winner. The live-capture gap remains the main risk.
+
 ## Iteration 11 - demo video with the session chart
 
 - Re-captured the current build with a recap beat (Signals panel → End → "Your tide.") and re-rendered both cuts on `/data` (the root disk is full). Master 75.7 s, social cut 59.7 s.

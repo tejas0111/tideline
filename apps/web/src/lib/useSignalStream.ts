@@ -67,6 +67,13 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
 
       const startCamera = async () => {
         if (!wantsCamera) return;
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          setStatus((s) => ({
+            ...s,
+            camera: { state: 'off', message: 'The camera starts once the signal bridge connects.' },
+          }));
+          return;
+        }
         setStatus((s) => ({ ...s, camera: { state: 'requesting', message: 'Asking for camera permission…' } }));
         try {
           media = await navigator.mediaDevices.getUserMedia({
@@ -121,6 +128,8 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
         ws.onopen = () => {
           setStatus((s) => ({ ...s, connected: true, live: true }));
           announceCamera();
+          // Only capture once there is somewhere to send frames.
+          void startCamera();
         };
         ws.onmessage = (ev) => {
           try {
@@ -148,7 +157,6 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
       };
 
       connect();
-      void startCamera();
 
       return () => {
         cancelled = true;

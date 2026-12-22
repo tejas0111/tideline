@@ -15,10 +15,11 @@ interface Props {
   mode: SourceMode;
   onDone: (calibration: CalibrationModel) => void;
   onSkip: () => void;
+  onUseDemo: () => void;
   onBack: () => void;
 }
 
-export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
+export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [done, setDone] = useState(false);
@@ -108,7 +109,14 @@ export function Calibration({ mode, onDone, onSkip, onBack }: Props) {
             <h1 className="display">{step.title}</h1>
             <p className="lede">{step.copy}</p>
             {mode === 'live' && stream.camera.message ? (
-              <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>
+              <div className="camera-row">
+                <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>
+                {['denied', 'unavailable', 'error'].includes(stream.camera.state) ? (
+                  <button type="button" className="btn tiny" onClick={onUseDemo}>
+                    Continue with demo signals
+                  </button>
+                ) : null}
+              </div>
             ) : null}
             <div className="calibration-stage" aria-live="polite">
               <div className="breath-gauge" aria-hidden="true">
