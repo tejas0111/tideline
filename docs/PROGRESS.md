@@ -33,7 +33,7 @@
 
 - **Round-4 judges dispatched** (isolated). Veteran developer: **7/8/8**, top third, accessibility shortlist. Sponsor and user pending.
 - Fixed a real engine bug: constructor blink options were ignored because the calibrated profile always won (test first, then fix). Engine suite 46.
-- Removed dead scroll code and replaced the placeholder `lint` script with a real dependency-free **hygiene gate** in CI (no console in UI/engine source, no TODO, no sandbox paths, no secret-looking strings, no `@ts-ignore`). It caught leftover sandbox paths in docs, now cleaned.
+- Removed dead scroll code and replaced the placeholder `lint` script with a real dependency-free **hygiene gate** in CI (no console in UI/engine source, no unfinished markers, no absolute sandbox paths, no secret-looking strings, no type-check suppressions). It caught leftover sandbox paths in docs, now cleaned.
 - Doc accuracy from the judges: removed brittle test counts (they drift every cycle), corrected the last HRV-in-HUD claim, and stated plainly that camera mode needs Node locally.
 - **Verified:** 64 unit/integration tests, build clean, `pnpm lint` clean, GitHub Actions success, live site 200.
 
