@@ -22,7 +22,7 @@ const PAD = 10;
  */
 export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const ref = useModal<HTMLDivElement>(onReadAgain);
+  const ref = useModal<HTMLDivElement>(onReadAgain, { initialFocus: '#recap-title' });
   const d = chartPath(summary.path, W, H, PAD);
   const area = d ? `${d} L ${W - PAD} ${H - PAD} L ${PAD} ${H - PAD} Z` : '';
   const xFor = (t: number) => PAD + (summary.durationMs > 0 ? t / summary.durationMs : 0) * (W - PAD * 2);
@@ -54,7 +54,7 @@ export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Pr
     <div className="recap" role="dialog" aria-modal="true" aria-labelledby="recap-title" ref={ref} tabIndex={-1}>
       <div className="recap-inner">
         <p className="eyebrow">Session complete</p>
-        <h1 id="recap-title" className="display">Your tide.</h1>
+        <h1 id="recap-title" className="display" tabIndex={-1}>Your tide.</h1>
         <p className="lede">
           Every breath you took while reading left this line. Nothing was saved - the chart lives in this tab until you
           close it.

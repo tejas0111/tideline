@@ -125,7 +125,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
             {mode === 'live' && stream.camera.message ? (
               <div className="camera-row">
                 <p className={`camera-note camera-${stream.camera.state}`} role="status">{stream.camera.message}</p>
-                {['denied', 'unavailable', 'error'].includes(stream.camera.state) ? (
+                {stream.camera.state !== 'active' && stream.camera.state !== 'requesting' ? (
                   <button type="button" className="btn tiny" onClick={onUseDemo}>
                     Continue with demo signals
                   </button>

@@ -55,10 +55,20 @@ test.describe('hands-free reading flow', () => {
         ? 'What the ring means'
         : 'The quiet channel';
 
+    const snapshot = () =>
+      page.evaluate(() => ({
+        focused: document.querySelector('.reader-scroll .tide-target.is-focused')?.getAttribute('data-tide-id') ?? null,
+        hud: document.querySelector('.hud-message')?.textContent ?? null,
+        heading: document.querySelector('.article-head h1')?.textContent ?? null,
+        active: document.activeElement?.tagName ?? null,
+      }));
+    console.log('before Space', JSON.stringify(await snapshot()));
     // Space is the keyboard stand-in for a blink. Do not pause first: the
     // pause menu would intercept Space. The status line is the deterministic
     // proof that the ring committed, whichever target it was on.
     await page.keyboard.press('Space');
+    await page.waitForTimeout(700);
+    console.log('after Space', JSON.stringify(await snapshot()));
     await expect(page.locator('.hud-message')).toContainText('Opened');
     if (expected !== 'The quiet channel') {
       await expect(page.getByRole('heading', { name: expected })).toBeVisible();
