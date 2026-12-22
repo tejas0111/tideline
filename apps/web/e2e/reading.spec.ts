@@ -69,6 +69,7 @@ test.describe('hands-free reading flow', () => {
     await page.keyboard.press('Space');
     await page.waitForTimeout(700);
     console.log('after Space', JSON.stringify(await snapshot()));
+    console.log('probe', JSON.stringify(await page.evaluate(() => ({ ...document.body.dataset }))));
     await expect(page.locator('.hud-message')).toContainText('Opened');
     if (expected !== 'The quiet channel') {
       await expect(page.getByRole('heading', { name: expected })).toBeVisible();
