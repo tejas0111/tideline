@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceStep, chunkText, clamp, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
+import { advanceStep, chunkText, clamp, cycleIndex, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
 
 describe('reading helpers', () => {
   it('clamps', () => {
@@ -45,5 +45,13 @@ describe('reading helpers', () => {
     expect(chunks.length).toBeGreaterThan(1);
     for (const c of chunks) expect(c.length).toBeLessThanOrEqual(120);
     expect(chunks.join(' ')).toBe(long);
+  });
+
+  it('cycles through every item, not just the first two', () => {
+    expect(cycleIndex(0, 3)).toBe(1);
+    expect(cycleIndex(1, 3)).toBe(2);
+    expect(cycleIndex(2, 3)).toBe(0);
+    expect(cycleIndex(4, 2)).toBe(1);
+    expect(cycleIndex(0, 0)).toBe(0);
   });
 });

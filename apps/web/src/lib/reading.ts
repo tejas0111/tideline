@@ -24,6 +24,12 @@ export function formatClock(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/** Next index in a scan menu of `count` items, wrapping around. */
+export function cycleIndex(i: number, count: number): number {
+  if (count <= 0) return 0;
+  return (i + 1) % count;
+}
+
 /** One breath, one nudge: the low-effort alternative to continuous scrolling. */
 export function advanceStep(target: number, max: number, stepPx: number, lines = 3): number {
   return Math.min(max, Math.max(0, target + stepPx * lines));

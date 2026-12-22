@@ -7,6 +7,7 @@ import {
   advanceStep,
   chunkText,
   clamp,
+  cycleIndex,
   focusBand,
   loadSettings,
   readingProgress,
@@ -509,7 +510,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
             menuArmedAt.current = now;
           }
-          else if (recapOpenRef.current) setRecapIndex((i) => (i + 1) % 2);
+          else if (recapOpenRef.current) setRecapIndex((i) => cycleIndex(i, 3));
         }
         prevPhase.current = out.breathPhase;
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
