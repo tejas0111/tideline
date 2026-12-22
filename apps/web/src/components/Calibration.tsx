@@ -94,6 +94,16 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
 
   const step = STEPS[stepIndex]!;
   const progress = (stepIndex + Math.min(1, elapsed / step.ms)) / STEPS.length;
+  // Label the signal, not just the hardware: a camera can be on while the
+  // bridge is still serving its demo replay.
+  const signalLabel =
+    mode === 'demo'
+      ? 'demo signals'
+      : stream.live
+        ? 'camera'
+        : stream.camera.state === 'active'
+          ? 'camera on · demo signal from bridge'
+          : 'no camera signal';
 
   return (
     <div className="flow-shell">
@@ -101,9 +111,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
         <button type="button" className="link-button" onClick={onBack} aria-label="Back">
           ← Back
         </button>
-        <span className="mono-label">
-          Calibration · {mode === 'live' ? (stream.camera.state === 'active' ? 'camera' : 'camera off') : 'demo signals'}
-        </span>
+        <span className="mono-label">Calibration · {signalLabel}</span>
       </header>
       <main className="calibration">
         <CameraPreview stream={stream.preview} />
@@ -167,7 +175,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               </div>
               <div>
                 <dt>Source</dt>
-                <dd>{mode === 'demo' ? 'demo signals' : stream.camera.state === 'active' ? 'camera' : 'no camera signal'}</dd>
+                <dd>{signalLabel}</dd>
               </div>
             </dl>
             <div className="button-row">

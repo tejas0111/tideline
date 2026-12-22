@@ -199,6 +199,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     prevPaused.current = false;
     lastPointAt.current = 0;
     startRef.current = performance.now();
+    engineRef.current?.setPaused(false);
+    dwell.current = 0;
+    armed.current = false;
+    armedSince.current = null;
     setRecap(null);
     setStack(['quiet-channel']);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -371,9 +375,19 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const menuItemsRef = useRef(menuItems);
   menuItemsRef.current = menuItems;
 
+  const menuArmedAt = useRef(0);
+  useEffect(() => {
+    if (menuOpen) menuArmedAt.current = performance.now();
+  }, [menuOpen]);
+
   const chooseMenu = useCallback(() => {
+    // A blink right after the selection moves is probably a reflex.
+    if (performance.now() - menuArmedAt.current < 800) {
+      showToast('Hold on - the menu is settling');
+      return;
+    }
     menuItemsRef.current[menuIndex]?.action();
-  }, [menuIndex]);
+  }, [menuIndex, showToast]);
 
   const handleEvent = useCallback(
     (ev: TideEvent) => {
@@ -394,6 +408,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             togglePause();
             break;
           }
+          // A sheet owns the screen: its buttons are for hands or the menu.
+          if (modalOpenRef.current) break;
           // While paused, only the long blink (resume) is honored from face
           // signals. Keyboard shortcuts still work - they are deliberate.
           if (ev.kind !== 'long' && engineRef.current?.paused) break;
@@ -405,6 +421,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           } else togglePause();
           break;
         case 'smile':
+          if (modalOpenRef.current || menuOpenRef.current) break;
           if (!settingsRef.current.undoGestures) break;
           record('smile');
           goBack();
@@ -466,7 +483,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
         // In a scan menu, one completed exhale moves the choice.
         if (prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
-          if (menuOpenRef.current) setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
+          if (menuOpenRef.current) {
+            setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
+            menuArmedAt.current = now;
+          }
           else if (recapOpenRef.current) setRecapIndex((i) => (i + 1) % 2);
         }
         prevPhase.current = out.breathPhase;
@@ -610,6 +630,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         case 'ArrowDown':
           if (menuOpenRef.current) {
             setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
+            menuArmedAt.current = performance.now();
             e.preventDefault();
             break;
           }
@@ -619,6 +640,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         case 'ArrowUp':
           if (menuOpenRef.current) {
             setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
+            menuArmedAt.current = performance.now();
             e.preventDefault();
             break;
           }

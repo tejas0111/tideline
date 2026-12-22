@@ -72,6 +72,9 @@ test.describe('hands-free reading flow', () => {
     // Fake camera device in CI + this sandbox; the real browser shows a permission prompt.
     await expect(page.getByText(/Camera on/)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.camera-preview video')).toBeVisible();
+    // With no Presage key the bridge is replaying: the UI must say so even
+    // though the camera itself is on.
+    await expect(page.getByText(/demo signal/i)).toBeVisible();
     // Frames really reached the calibration (this failed once when the counter
     // was declared but never incremented).
     await expect(page.getByRole('heading', { name: 'Your tide is set.' })).toBeVisible({ timeout: 35_000 });
@@ -112,7 +115,12 @@ test.describe('hands-free reading flow', () => {
     await expect(resume).toHaveClass(/is-active/);
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     await expect(end).toHaveClass(/is-active/);
+    // A choice needs a moment to arm after the selection moves.
+    await page.waitForTimeout(900);
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeVisible();
+    // Read again must leave the session unpaused.
+    await page.getByRole('button', { name: 'Read again' }).click();
+    await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeHidden();
   });
 });

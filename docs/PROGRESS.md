@@ -29,6 +29,18 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 33 - round-8 judges: commit safety
+
+- **Round-8 judges:** sponsor engineer **6/7/7** (top third, Accessibility prize advocate); veteran developer **8/8/7** (top third, shortlist, "most complete engineering artifact"); user **8/6/8** (rank Top).
+- **Fixed three real safety bugs the sponsor judge found:**
+  - calibration now labels the *signal*, not just the hardware - with a camera on and the bridge replaying it says "camera on · demo signal from bridge";
+  - face-driven gestures no longer act through open sheets (settings, signals, add text);
+  - pause-menu choices need an 800 ms arming delay after the selection moves, for breath and keyboard alike (an accidental blink can no longer press "End session");
+  - "Read again" clears the engine's pause and dwell state instead of reopening a paused session.
+- **Deflaked the blink e2e:** it paused before pressing Space, but P now opens the menu that intercepts Space. Removed; 3/3 consecutive runs pass.
+- Added **paste from clipboard** to the Add text sheet (one click, no typing).
+- **Verified:** 75 unit/integration tests, 13 Playwright flows, typecheck and build clean.
+
 ## Iteration 32 - strategy shift: evidence over features
 
 - **Why the strategy changes (grind rule):** across the last ~10 judge cycles the medians have stayed flat at roughly technology 7, UX 8, originality 7. The product is at its hardware ceiling, and feature churn has recently introduced regressions (three live-path bugs found by judges in one cycle). So the focus moves from new features to **verified evidence and submission quality**.
