@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 41 - recap scan correctness
+
+- The recap scan had a real bug: Space always ran the first item ("Done") because the key handler held a stale closure of the scan index. Fixed by making the handler depend on the current chooser; a new e2e scans to "Keep the chart" and asserts the downloaded SVG.
+- The download anchor is now attached to the document before clicking, and the blob URL is revoked after the download can start.
+- ArrowUp in the pause menu now moves backward (it advanced like ArrowDown).
+- **Verified:** 77 unit/integration tests and **19 Playwright flows** pass.
+
 ## Iteration 40 - stale artifacts regenerated
 
 - **Round-12 judges so far:** sponsor **7/8/8** (ranked top, Accessibility prize advocate); user **7/6/7**; veteran pending.

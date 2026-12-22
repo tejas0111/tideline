@@ -117,4 +117,19 @@ test.describe('hands-free reading flow', () => {
     await page.getByRole('button', { name: 'Read again' }).click();
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeHidden();
   });
+
+  test('the recap can be scanned and keeps the chart', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('tideline-session.svg');
+  });
 });

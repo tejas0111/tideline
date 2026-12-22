@@ -175,6 +175,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const prevPaused = useRef(false);
   const [recap, setRecap] = useState<SessionSummary | null>(null);
   const [recapIndex, setRecapIndex] = useState(0);
+  const keepChart = useRef<(() => void) | null>(null);
   const recapOpenRef = useRef(false);
   recapOpenRef.current = recap !== null;
   const [waiting, setWaiting] = useState(false);
@@ -395,6 +396,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     if (menuOpen) menuArmedAt.current = performance.now();
   }, [menuOpen]);
 
+  const chooseRecap = useCallback(() => {
+    if (recapIndex === 0) onEnd();
+    else if (recapIndex === 1) resetSession();
+    else keepChart.current?.();
+  }, [onEnd, recapIndex, resetSession]);
+
   const chooseMenu = useCallback(() => {
     // A blink right after the selection moves is probably a reflex.
     if (performance.now() - menuArmedAt.current < 800) {
@@ -409,10 +416,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       switch (ev.type) {
         case 'blink':
           if (recapOpenRef.current) {
-            if (ev.kind === 'single') {
-              if (recapIndex === 0) onEnd();
-              else resetSession();
-            } else if (ev.kind === 'double') resetSession();
+            if (ev.kind === 'single') chooseRecap();
+            else if (ev.kind === 'double') resetSession();
             break;
           }
           if (ev.kind === 'single' && menuOpenRef.current) {
@@ -645,6 +650,27 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
     const onDown = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
+      if (recapOpenRef.current) {
+        if (e.code === 'ArrowDown') {
+          setRecapIndex((i) => (i + 1) % 3);
+          e.preventDefault();
+          return;
+        }
+        if (e.code === 'ArrowUp') {
+          setRecapIndex((i) => (i + 2) % 3);
+          e.preventDefault();
+          return;
+        }
+        if (e.code === 'Space') {
+          chooseRecap();
+          e.preventDefault();
+          return;
+        }
+        if (e.code === 'Escape') {
+          resetSession();
+          return;
+        }
+      }
       if (modalOpenRef.current) return; // dialogs own their keys
       switch (e.code) {
         case 'ArrowDown':
@@ -659,7 +685,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           break;
         case 'ArrowUp':
           if (menuOpenRef.current) {
-            setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
+            const n = menuItemsRef.current.length;
+            setMenuIndex((i) => (i - 1 + n) % n);
             menuArmedAt.current = performance.now();
             e.preventDefault();
             break;
@@ -717,7 +744,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
     };
-  }, [onEnd, openRecap, record, chooseMenu]);
+  }, [onEnd, openRecap, record, chooseMenu, chooseRecap]);
 
   useEffect(() => {
     if (!toast) return;
@@ -868,7 +895,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
       {addOpen ? <AddTextSheet onSubmit={addText} onClose={() => setAddOpen(false)} /> : null}
       {signalsOpen ? <SignalsPanel hud={hud} onClose={() => setSignalsOpen(false)} /> : null}
-      {recap ? <SessionRecap summary={recap} onDone={onEnd} onReadAgain={resetSession} scanIndex={recapIndex} /> : null}
+      {recap ? <SessionRecap summary={recap} onDone={onEnd} onReadAgain={resetSession} scanIndex={recapIndex} keepChartRef={keepChart} /> : null}
     </div>
   );
 }

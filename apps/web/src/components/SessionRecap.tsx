@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { chartPath, type SessionSummary } from '@tideline/signal-engine';
 import { formatClock } from '../lib/reading';
 import { useModal } from '../lib/useModal';
@@ -7,8 +7,10 @@ interface Props {
   summary: SessionSummary;
   onDone: () => void;
   onReadAgain: () => void;
-  /** Which action the breath scan is on (0 = Done, 1 = Read again). */
+  /** Which action the breath scan is on (0 = Done, 1 = Read again, 2 = Keep chart). */
   scanIndex?: number;
+  /** Lets the parent's scan trigger the download. */
+  keepChartRef?: RefObject<(() => void) | null>;
 }
 
 const W = 720;
@@ -20,7 +22,7 @@ const PAD = 10;
  * only the breath levels and action times already in memory are used - and
  * downloading it is an explicit choice.
  */
-export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Props) {
+export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0, keepChartRef }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const ref = useModal<HTMLDivElement>(onReadAgain, { initialFocus: '#recap-title' });
   const d = chartPath(summary.path, W, H, PAD);
@@ -36,9 +38,19 @@ export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Pr
     const a = document.createElement('a');
     a.href = url;
     a.download = 'tideline-session.svg';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  useEffect(() => {
+    if (!keepChartRef) return;
+    keepChartRef.current = download;
+    return () => {
+      keepChartRef.current = null;
+    };
+  });
 
   const stats: Array<[string, string]> = [
     ['Reading', formatClock(summary.activeMs)],
@@ -106,7 +118,7 @@ export function SessionRecap({ summary, onDone, onReadAgain, scanIndex = 0 }: Pr
           <button type="button" className={`btn ghost scan-target${scanIndex === 1 ? ' is-active' : ''}`} onClick={onReadAgain}>
             Read again
           </button>
-          <button type="button" className="btn ghost" onClick={download}>
+          <button type="button" className={`btn ghost scan-target${scanIndex === 2 ? ' is-active' : ''}`} onClick={download}>
             Keep the chart
           </button>
         </div>
