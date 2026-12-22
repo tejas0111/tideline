@@ -87,7 +87,7 @@ export const defaultSettings: ReaderSettings = {
   invert: false,
   reduceMotion: false,
   highContrast: false,
-  undoGestures: true,
+  undoGestures: false,
   dwellOnly: false,
   dwellMs: 900,
   scrollMode: 'continuous',

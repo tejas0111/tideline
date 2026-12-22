@@ -112,7 +112,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
             checked={settings.undoGestures}
             onChange={(e) => onChange({ ...settings, undoGestures: e.target.checked })}
           />
-          <span>Undo gestures (smile, double blink). Turn off if they fire by accident.</span>
+          <span>Undo gestures (smile, double blink). Off by default, since ordinary expressions can fire them - turn on if you want them.</span>
         </label>
 
         <label className="check">
