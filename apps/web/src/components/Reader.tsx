@@ -134,6 +134,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const prevPaused = useRef(false);
   const [recap, setRecap] = useState<SessionSummary | null>(null);
   const [waiting, setWaiting] = useState(false);
+  const [menuIndex, setMenuIndex] = useState(0);
+  const menuOpenRef = useRef(false);
+  const prevPhase = useRef<'inhale' | 'exhale' | 'hold'>('hold');
   const recapRef = useRef(false);
   recapRef.current = recap !== null;
 
@@ -270,10 +273,26 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     [navigateArticle],
   );
 
+  const menuOpen = paused && hud.present && !settingsOpen && recap === null && !waiting;
+  menuOpenRef.current = menuOpen;
+
+  const chooseMenu = useCallback(() => {
+    if (menuIndex === 0) togglePause();
+    else openRecap();
+  }, [menuIndex, openRecap, togglePause]);
+
   const handleEvent = useCallback(
     (ev: TideEvent) => {
       switch (ev.type) {
         case 'blink':
+          if (ev.kind === 'single' && menuOpenRef.current) {
+            chooseMenu();
+            break;
+          }
+          if (ev.kind === 'double' && menuOpenRef.current) {
+            togglePause();
+            break;
+          }
           // While paused, only the long blink (resume) is honored from face
           // signals. Keyboard shortcuts still work - they are deliberate.
           if (ev.kind !== 'long' && engineRef.current?.paused) break;
@@ -300,7 +319,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           break;
       }
     },
-    [activateFocused, goBack, showToast, togglePause],
+    [activateFocused, chooseMenu, goBack, showToast, togglePause],
   );
 
   // Latest callbacks for the animation loop, without restarting it.
@@ -344,6 +363,11 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             }
           : frame;
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
+        // In the pause menu, one completed exhale moves the choice.
+        if (menuOpenRef.current && prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
+          setMenuIndex((i) => (i + 1) % 2);
+        }
+        prevPhase.current = out.breathPhase;
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
         // Breath-aware dwell: the ring must be held steady before a blink counts.
         const stable =
@@ -481,14 +505,29 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       if (isTyping(e.target)) return;
       switch (e.code) {
         case 'ArrowDown':
+          if (menuOpenRef.current) {
+            setMenuIndex((i) => (i + 1) % 2);
+            e.preventDefault();
+            break;
+          }
           keyVelocity.current = 0.8;
           e.preventDefault();
           break;
         case 'ArrowUp':
+          if (menuOpenRef.current) {
+            setMenuIndex((i) => (i + 1) % 2);
+            e.preventDefault();
+            break;
+          }
           keyVelocity.current = -0.6;
           e.preventDefault();
           break;
         case 'Space': {
+          if (menuOpenRef.current) {
+            chooseMenu();
+            e.preventDefault();
+            break;
+          }
           const active = document.activeElement;
           const isControl =
             active instanceof HTMLElement && ['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
@@ -530,7 +569,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
     };
-  }, [onEnd, openRecap, record]);
+  }, [onEnd, openRecap, record, chooseMenu]);
 
   useEffect(() => {
     if (!toast) return;
@@ -639,9 +678,25 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               : 'Come back into the frame and I will pick up where you left off.'}
           </p>
           {hud.present ? (
-            <button type="button" className="btn primary" onClick={togglePause} autoFocus>
-              Resume reading
-            </button>
+            <div className="pause-menu" role="menu" aria-label="Session controls">
+              {[
+                { label: 'Resume reading', action: togglePause },
+                { label: 'End session', action: openRecap },
+              ].map((item, i) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  className={`pause-item${menuIndex === i ? ' is-active' : ''}`}
+                  onClick={item.action}
+                  onMouseEnter={() => setMenuIndex(i)}
+                >
+                  <span className="mono-label">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              <p className="fine">Breathe out to move · blink to choose · double blink to resume</p>
+            </div>
           ) : null}
         </div>
       ) : null}

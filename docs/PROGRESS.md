@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 20 - a session you cannot get stuck in
+
+- **User judge round 3:** 5/5/7, top third, "I'd give up within a minute - nothing happens, and I can't reach settings or end without hands."
+- **Fixed the dead end:** the pause veil is now a **breath-scanned, blink-operable menu** with *Resume reading* and *End session*. One completed exhale moves the choice, a blink chooses, a double blink resumes, and the arrow keys / Space do the same for keyboard users. It is covered by an e2e flow and an axe audit like every other surface.
+- Also this round (from the sponsor and veteran judges): status messages now live in the HUD instead of covering the article, duplicate HUD controls were removed, manual-pause copy no longer implies auto-resume, the flaky scroll assertion was replaced with `expect.poll`, and a dangling SDK symlink was removed.
+- **Verified:** 63 unit/integration tests, **12 Playwright flows**, build clean.
+- **Scores:** UX **9** (unchanged - the dead end was real, the fix is new), technology **7.5**, originality **9**, code **8.5**, docs **9**, reproducibility **8.5**.
+- **Next target:** re-render the demo once the interaction set settles, then keep hardening.
+
 ## Iteration 19 - edge-case hardening (judges round 3)
 
 - Dispatched 3 fresh isolated judges (round 3) on the current build.

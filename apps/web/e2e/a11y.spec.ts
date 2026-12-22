@@ -36,6 +36,10 @@ test('reader is accessible', async ({ page }) => {
   await page.getByRole('button', { name: /Skip calibration/ }).click();
   await page.waitForTimeout(1200);
   await audit(page, 'reader');
+  await page.keyboard.press('KeyP');
+  await page.waitForTimeout(250);
+  await audit(page, 'pause menu');
+  await page.keyboard.press('KeyP');
   await page.keyboard.press('KeyD');
   await page.waitForTimeout(300);
   await audit(page, 'signals panel');

@@ -87,4 +87,18 @@ test.describe('hands-free reading flow', () => {
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
   });
+
+  test('the pause menu is operable without hands', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.getByRole('button', { name: /Skip calibration/ }).click();
+    await page.keyboard.press('KeyP');
+    const resume = page.getByRole('menuitem', { name: /Resume reading/ });
+    const end = page.getByRole('menuitem', { name: /End session/ });
+    await expect(resume).toHaveClass(/is-active/);
+    await page.keyboard.press('ArrowDown');
+    await expect(end).toHaveClass(/is-active/);
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeVisible();
+  });
 });
