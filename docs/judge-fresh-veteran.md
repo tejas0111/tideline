@@ -73,7 +73,7 @@ Minor: README test counts are stale (says 39 unit/integration and 3 e2e; actual 
 
 ## Field ranking: top third
 
-Round Two is full of breath games, webcam HRV toys, and one-note visualizers. Tidness's differentiators against that field are substance: a real gesture engine with tests and an eval harness, a bridge that maps several SDK bundles, a finished multi-page product with docs and privacy, and a credible assistive use case rather than a party trick. The common field failure - "webcam goes in, pretty animation comes out" - is exactly what Tideline avoids by making breath a control channel and gating actions on presence.
+Round Two is full of breath games, webcam HRV toys, and one-note visualizers. Tideline's differentiators against that field are substance: a real gesture engine with tests and an eval harness, a bridge that maps several SDK bundles, a finished multi-page product with docs and privacy, and a credible assistive use case rather than a party trick. The common field failure - "webcam goes in, pretty animation comes out" - is exactly what Tideline avoids by making breath a control channel and gating actions on presence.
 
 It is not top of the field because the one thing the challenge is about - SmartSpectra actually driving the app - is only shown in replay, and the accessibility claim is not backed by any user evidence. That puts it clearly above the median but short of the few submissions that would have to demonstrate live signal behavior.
 

@@ -37,6 +37,19 @@ describe('SDK mapping', () => {
     expect(frame.face.expression).toBe('happy');
   });
 
+  it('maps the numeric ExpressionType enum to the names the engine matches', () => {
+    // ExpressionType: 5 = HAPPY, 6 = NEUTRAL (official data-types docs).
+    const frame = mapMetrics(
+      { face: { expression: [{ stable: true, scores: [{ type: 6, confidence: 0.3 }, { type: 5, confidence: 0.8 }] }] } },
+      0,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(frame.face.expression).toBe('happy');
+    expect(/smil|happy|joy|grin/.test(frame.face.expression ?? '')).toBe(true);
+  });
+
   it('is honest about missing data instead of inventing numbers', () => {
     const frame = mapMetrics({}, 0, 'camera', false, { level: 'poor', hint: 'no face' });
     expect(frame.breath.chest).toBeNull();

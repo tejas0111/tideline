@@ -34,6 +34,18 @@ const lastOf = <T>(arr?: T[] | null): T | undefined =>
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+const EXPRESSION_TYPES: Record<number, string> = {
+  0: 'unspecified',
+  1: 'angry',
+  2: 'contempt',
+  3: 'disgust',
+  4: 'fear',
+  5: 'happy',
+  6: 'neutral',
+  7: 'sad',
+  8: 'surprise',
+};
+
 function expressionLabel(v: unknown): string | null {
   if (typeof v === 'string') return v.toLowerCase();
   if (v && typeof v === 'object') {
@@ -52,7 +64,7 @@ function expressionLabel(v: unknown): string | null {
         }
       }
       if (typeof bestType === 'string') return bestType.toLowerCase();
-      if (typeof bestType === 'number') return `expression-${bestType}`;
+      if (typeof bestType === 'number') return EXPRESSION_TYPES[bestType] ?? `expression-${bestType}`;
     }
     // Tolerate simpler shapes from older builds or tests.
     for (const key of ['expression', 'label', 'value', 'name']) {

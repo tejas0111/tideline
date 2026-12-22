@@ -27,7 +27,7 @@ interface Options {
   fps?: number;
 }
 
-const CAPTURE_FPS = 12;
+const CAPTURE_FPS = 24;
 
 /**
  * One contract for every source: live frames from the SmartSpectra bridge over

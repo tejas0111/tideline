@@ -29,6 +29,19 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 13 - fresh judges, WCAG audits, expression enum
+
+- **Objective updated:** new loop requires 3 fresh isolated judges per cycle, a diff reviewer, and continuing until a STOP file or the deadline. Logged; no rule change from DEV.
+- **Rules check:** contest rules re-fetched. No change.
+- **Setup:** `docs/brief.md` (source-linked summary) added.
+- **Fresh judges:** spawned 3 independent subagents (sponsor engineer, veteran developer, skeptical user) with only the submission + official criteria, explicitly barred from reading my scorecard or previous simulations. Reports land in `docs/judge-fresh-*.md`.
+- **Diff reviewer:** separate subagent reviewing the last two commits.
+- **Accessibility:** added `@axe-core/playwright` and six automated WCAG A/AA audits (landing, consent, calibration, reader + signal panel + recap, docs, privacy). Found and fixed 3 real issues: consent back-button name mismatch, unnamed calibration progress bar, low-contrast recap legend. All six audits now pass with zero serious violations.
+- **Veteran judge finding fixed:** the SDK's `ExpressionType` is numeric (`5 = HAPPY`); the mapper emitted `expression-5`, so the live smile gesture could never fire. Now mapped to documented names, with a test. Also raised browser capture from 12 to 24 fps.
+- **Verified:** bridge 7, engine 36, web 5, protocol 3 tests; 10 Playwright flows (4 reading + 6 a11y); CI and live-site checks follow the push.
+- **Scores:** UX 9 (a11y evidence), code 8.5 (reviewer-driven fixes). Awaiting the fresh judges for the official three.
+- **Next:** fold in the three judge reports and act on the lowest score.
+
 ## Iteration 12 - never a dead end (camera vs bridge)
 
 - **User report:** the app asked for the camera but nothing worked - no capture, no scroll.
