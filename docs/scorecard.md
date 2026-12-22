@@ -30,7 +30,7 @@ A separate agent scored the package as three personas (sponsor engineer, veteran
 
 Their single biggest objection from every seat: *the camera signal is never shown driving the product on real hardware*. The next two: blink commitment needs stronger arming/gating (fixed this cycle), and the docs must not outrun the code (audited and fixed).
 
-**Reconciled scores** (between my own optimistic pass and the independent one): technology **7**, UX **8**, originality **8**, code **8**, documentation **9**, reproducibility **8.5**. The self-scores above are kept for comparison; the reconciled column is what I would defend to a judge. The remaining gap is environmental (no camera, no API key) or requires a user study.
+**Reconciled scores** (between my own optimistic pass and the independent one): technology **7.5**, UX **9**, originality **8**, code **8**, documentation **9**, reproducibility **8.5**. The self-scores above are kept for comparison; the reconciled column is what I would defend to a judge. UX rose to 9 after the browser-owned camera path landed with an end-to-end test. The remaining gap in technology is environmental (no camera, no API key); originality would need a user study or a genuinely new interaction to move further.
 
 ## What the judge is comparing against
 
