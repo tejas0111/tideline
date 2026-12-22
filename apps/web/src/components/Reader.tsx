@@ -16,7 +16,45 @@ import { SettingsSheet } from './SettingsSheet';
 import { AddTextSheet } from './AddTextSheet';
 import { SignalsPanel } from './SignalsPanel';
 import { SessionRecap } from './SessionRecap';
+import { useModal } from '../lib/useModal';
 import { Wordmark } from './Wordmark';
+
+/** The pause menu is a dialog too: focused on open, Tab trapped, Escape resumes. */
+function PauseMenu({
+  index,
+  onIndex,
+  onResume,
+  onEnd,
+}: {
+  index: number;
+  onIndex: (i: number) => void;
+  onResume: () => void;
+  onEnd: () => void;
+}) {
+  const ref = useModal<HTMLDivElement>(onResume);
+  const items = [
+    { label: 'Resume reading', action: onResume },
+    { label: 'End session', action: onEnd },
+  ];
+  return (
+    <div ref={ref} tabIndex={-1} className="pause-menu" role="menu" aria-label="Session controls">
+      {items.map((item, i) => (
+        <button
+          key={item.label}
+          type="button"
+          role="menuitem"
+          className={`pause-item${index === i ? ' is-active' : ''}`}
+          onClick={item.action}
+          onMouseEnter={() => onIndex(i)}
+        >
+          <span className="mono-label">{String(i + 1).padStart(2, '0')}</span>
+          <span>{item.label}</span>
+        </button>
+      ))}
+      <p className="fine">Breathe out to move · blink to choose · double blink to resume</p>
+    </div>
+  );
+}
 
 const MAX_LINES_PER_SECOND = 4;
 
@@ -134,9 +172,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const [waiting, setWaiting] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const menuOpenRef = useRef(false);
+  const modalOpenRef = useRef(false);
+  modalOpenRef.current = settingsOpen || signalsOpen || addOpen || recap !== null;
   const prevPhase = useRef<'inhale' | 'exhale' | 'hold'>('hold');
-  const recapRef = useRef(false);
-  recapRef.current = recap !== null;
 
   const record = useCallback((kind: SessionAction['kind']) => {
     sessionActions.current.push({ t: performance.now() - startRef.current, kind });
@@ -501,6 +539,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
     const onDown = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
+      if (modalOpenRef.current) return; // dialogs own their keys
       switch (e.code) {
         case 'ArrowDown':
           if (menuOpenRef.current) {
@@ -553,8 +592,11 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           setSignalsOpen((v) => !v);
           break;
         case 'Escape':
-          if (recapRef.current) onEnd();
-          else openRecap();
+          if (menuOpenRef.current) {
+            togglePause();
+            break;
+          }
+          openRecap();
           break;
       }
     };
@@ -676,25 +718,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               : 'Come back into the frame and I will pick up where you left off.'}
           </p>
           {hud.present ? (
-            <div className="pause-menu" role="menu" aria-label="Session controls">
-              {[
-                { label: 'Resume reading', action: togglePause },
-                { label: 'End session', action: openRecap },
-              ].map((item, i) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="menuitem"
-                  className={`pause-item${menuIndex === i ? ' is-active' : ''}`}
-                  onClick={item.action}
-                  onMouseEnter={() => setMenuIndex(i)}
-                >
-                  <span className="mono-label">{String(i + 1).padStart(2, '0')}</span>
-                  <span>{item.label}</span>
-                </button>
-              ))}
-              <p className="fine">Breathe out to move · blink to choose · double blink to resume</p>
-            </div>
+            <PauseMenu index={menuIndex} onIndex={setMenuIndex} onResume={togglePause} onEnd={openRecap} />
           ) : null}
         </div>
       ) : null}

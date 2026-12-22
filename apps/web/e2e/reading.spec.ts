@@ -77,6 +77,7 @@ test.describe('hands-free reading flow', () => {
     await page.getByRole('button', { name: 'Use my camera' }).click();
     // Fake camera device in CI + this sandbox; the real browser shows a permission prompt.
     await expect(page.getByText(/Camera on/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.camera-preview video')).toBeVisible();
   });
 
   test('Space activates a focused button instead of the ring', async ({ page }) => {
@@ -86,6 +87,25 @@ test.describe('hands-free reading flow', () => {
     await page.getByRole('button', { name: 'Pause' }).first().focus();
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
+  });
+
+  test('dialogs trap focus and close on Escape', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.getByRole('button', { name: /Skip calibration/ }).click();
+    await page.getByRole('button', { name: 'Settings' }).first().click();
+    const sheet = page.getByRole('dialog', { name: 'Reading settings' });
+    await expect(sheet).toBeVisible();
+    for (let i = 0; i < 18; i++) await page.keyboard.press('Tab');
+    const trapped = await page.evaluate(() => {
+      const dialog = document.querySelector('.settings-sheet');
+      return dialog ? dialog.contains(document.activeElement) : false;
+    });
+    expect(trapped).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    // Escape must not have opened the recap behind the dialog.
+    await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeHidden();
   });
 
   test('the pause menu is operable without hands', async ({ page }) => {

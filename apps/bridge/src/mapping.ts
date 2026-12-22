@@ -63,6 +63,8 @@ function expressionLabel(v: unknown): string | null {
           bestType = score.type;
         }
       }
+      // A low-confidence expression must not undo a page.
+      if (bestConfidence < 0.5) return null;
       if (typeof bestType === 'string') return bestType.toLowerCase();
       if (typeof bestType === 'number') return EXPRESSION_TYPES[bestType] ?? `expression-${bestType}`;
     }

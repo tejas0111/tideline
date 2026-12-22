@@ -43,7 +43,8 @@ test('reader is accessible', async ({ page }) => {
   await page.keyboard.press('KeyD');
   await page.waitForTimeout(300);
   await audit(page, 'signals panel');
-  await page.keyboard.press('KeyD');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.getByRole('checkbox', { name: /High contrast/ }).check();
   await page.getByRole('button', { name: 'Close settings' }).click();

@@ -29,6 +29,20 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 23 - accessible modals, camera preview, honest calibration
+
+- **Round-4 judges:** sponsor engineer 7/7/8 (top tier, #2-4, Accessibility prize advocate); veteran 7/8/8 (top third, shortlist); user 7/6/7 (top third).
+- **Fixed the sponsor's biggest actionable finding - inaccessible modals:**
+  - new `useModal` hook: focus moves into the dialog, Tab cycles inside, Escape closes, focus returns to where it was;
+  - applied to Settings, Add text, Signals, the session recap and the pause menu;
+  - global reader shortcuts are suppressed while a dialog is open (the dialog owns its keys);
+  - new e2e test: 18 Tabs stay inside the sheet, Escape closes it and does not open the recap behind it.
+- **Camera preview** during calibration (local self-view, mirrored, never recorded) so the reader can fix framing.
+- **Calibration honesty:** the summary reports `no camera signal` instead of `camera`, and says "No signal measured" when no frames arrived.
+- **Smile confidence** below 0.5 is dropped instead of guessing (with a test).
+- **Verified:** 65 unit/integration tests (3 protocol, 46 engine, 5 web, 11 bridge), **13 Playwright flows**, typecheck and build clean.
+- **Next target:** the last round-4 objections are hardware-bound (live capture, target-user testing); keep polishing the demo and write-up.
+
 ## Iteration 22 - hygiene lint and judge round 4
 
 - **Round-4 judges dispatched** (isolated). Veteran developer: **7/8/8**, top third, accessibility shortlist. Sponsor and user pending.

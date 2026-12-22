@@ -1163,6 +1163,43 @@ kbd {
   margin: 0;
 }
 
+.camera-preview {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  margin: 0;
+  width: 168px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ink);
+  z-index: 8;
+}
+
+.camera-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-preview figcaption {
+  display: block;
+  padding: 4px 7px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.52rem;
+}
+
+@media (max-width: 560px) {
+  .camera-preview {
+    width: 116px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
 .hosted-note {
   max-width: 62ch;
   margin-bottom: var(--space-3);

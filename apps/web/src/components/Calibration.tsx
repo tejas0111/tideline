@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
 import type { Calibration as CalibrationModel } from '@tideline/signal-engine';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
+import { CameraPreview } from './CameraPreview';
 
 const STEPS = [
   { id: 'settle', ms: 2200, title: 'Settle in', copy: 'Look toward the camera. Blink normally.' },
@@ -34,6 +35,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
   const stepStart = useRef(performance.now());
   const range = useRef({ min: Infinity, max: -Infinity });
   const collect = useRef({ min: Infinity, max: -Infinity, blinks: [] as number[], blinkStart: null as number | null });
+  const framesSeen = useRef(0);
   const [summary, setSummary] = useState<CalibrationModel | null>(null);
 
   const stream = useSignalStream(mode, (f) => {
@@ -98,9 +100,12 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
         <button type="button" className="link-button" onClick={onBack} aria-label="Back">
           ← Back
         </button>
-        <span className="mono-label">Calibration · {mode === 'live' ? 'camera' : 'demo signals'}</span>
+        <span className="mono-label">
+          Calibration · {mode === 'live' ? (stream.camera.state === 'active' ? 'camera' : 'camera off') : 'demo signals'}
+        </span>
       </header>
       <main className="calibration">
+        <CameraPreview stream={stream.preview} />
         {!done ? (
           <>
             <p className="eyebrow">Find your tide</p>
@@ -143,8 +148,13 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
           </>
         ) : (
           <>
-            <p className="eyebrow">That is enough</p>
-            <h1 className="display">Your tide is set.</h1>
+            <p className="eyebrow">{mode === 'live' && framesSeen.current === 0 ? 'No frames arrived' : 'That is enough'}</p>
+            <h1 className="display">{mode === 'live' && framesSeen.current === 0 ? 'No signal measured.' : 'Your tide is set.'}</h1>
+            <p className="lede">
+              {mode === 'live' && framesSeen.current === 0
+                ? 'The camera did not deliver frames, so there was nothing to measure. Tideline will auto-range while you read, or you can try again.'
+                : 'These are your ranges. You can recalibrate at any time.'}
+            </p>
             <dl className="calibration-summary">
               <div>
                 <dt>Breath range</dt>
@@ -156,7 +166,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               </div>
               <div>
                 <dt>Source</dt>
-                <dd>{mode === 'live' ? 'camera' : 'demo signals'}</dd>
+                <dd>{mode === 'demo' ? 'demo signals' : stream.camera.state === 'active' ? 'camera' : 'no camera signal'}</dd>
               </div>
             </dl>
             <div className="button-row">

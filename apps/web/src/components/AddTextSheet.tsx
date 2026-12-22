@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useModal } from '../lib/useModal';
 
 interface Props {
   onSubmit: (text: string) => void;
@@ -8,6 +9,7 @@ interface Props {
 export function AddTextSheet({ onSubmit, onClose }: Props) {
   const [text, setText] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const ref = useModal<HTMLElement>(onClose, { initialFocus: 'textarea' });
 
   const readFile = async (file: File | undefined) => {
     if (!file) return;
@@ -18,6 +20,8 @@ export function AddTextSheet({ onSubmit, onClose }: Props) {
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <section
+        ref={ref}
+        tabIndex={-1}
         className="settings-sheet add-sheet"
         role="dialog"
         aria-modal="true"

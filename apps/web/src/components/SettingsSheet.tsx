@@ -1,4 +1,5 @@
 import type { ReaderSettings } from '../lib/reading';
+import { useModal } from '../lib/useModal';
 
 interface Props {
   settings: ReaderSettings;
@@ -7,9 +8,12 @@ interface Props {
 }
 
 export function SettingsSheet({ settings, onChange, onClose }: Props) {
+  const ref = useModal<HTMLElement>(onClose);
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <section
+        ref={ref}
+        tabIndex={-1}
         className="settings-sheet"
         role="dialog"
         aria-modal="true"

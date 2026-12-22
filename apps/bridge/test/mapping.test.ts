@@ -50,6 +50,17 @@ describe('SDK mapping', () => {
     expect(/smil|happy|joy|grin/.test(frame.face.expression ?? '')).toBe(true);
   });
 
+  it('drops a low-confidence expression instead of guessing', () => {
+    const frame = mapMetrics(
+      { face: { expression: [{ scores: [{ type: 5, confidence: 0.4 }] }] } },
+      0,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(frame.face.expression).toBeNull();
+  });
+
   it('is honest about missing data instead of inventing numbers', () => {
     const frame = mapMetrics({}, 0, 'camera', false, { level: 'poor', hint: 'no face' });
     expect(frame.breath.chest).toBeNull();

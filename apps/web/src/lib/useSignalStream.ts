@@ -34,9 +34,14 @@ const CAPTURE_FPS = 24;
  * WebSocket (optionally with a browser-owned camera), or a deterministic replay.
  * Consumers never branch on the source.
  */
-export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) => void, options: Options = {}): StreamStatus {
+export function useSignalStream(
+  mode: SourceMode,
+  onFrame: (frame: SignalFrame) => void,
+  options: Options = {},
+): StreamStatus & { preview: MediaStream | null } {
   const cb = useRef(onFrame);
   cb.current = onFrame;
+  const [preview, setPreview] = useState<MediaStream | null>(null);
   const [status, setStatus] = useState<StreamStatus>({
     mode,
     connected: false,
@@ -75,6 +80,7 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
         video = null;
         canvas = null;
         announced = false;
+        setPreview(null);
       };
 
       const startCamera = async () => {
@@ -106,6 +112,7 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
             stopCamera();
             return;
           }
+          setPreview(media);
 
           canvas = document.createElement('canvas');
           canvas.width = video.videoWidth || 640;
@@ -198,5 +205,5 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
     return () => clearInterval(timer);
   }, [mode, wantsCamera]);
 
-  return status;
+  return { ...status, preview };
 }

@@ -1,4 +1,5 @@
 import type { HudState } from './Hud';
+import { useModal } from '../lib/useModal';
 
 function Meter({ value }: { value: number }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
@@ -12,9 +13,12 @@ function Meter({ value }: { value: number }) {
 /** Shows the exact decision chain behind the current frame. Nothing here is decorative. */
 export function SignalsPanel({ hud, onClose }: { hud: HudState; onClose: () => void }) {
   const d = hud.diagnostics;
+  const ref = useModal<HTMLElement>(onClose);
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <section
+        ref={ref}
+        tabIndex={-1}
         className="settings-sheet signals-sheet"
         role="dialog"
         aria-modal="true"

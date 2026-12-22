@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { chartPath, type SessionSummary } from '@tideline/signal-engine';
 import { formatClock } from '../lib/reading';
+import { useModal } from '../lib/useModal';
 
 interface Props {
   summary: SessionSummary;
@@ -19,6 +20,7 @@ const PAD = 10;
  */
 export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const ref = useModal<HTMLDivElement>(onReadAgain);
   const d = chartPath(summary.path, W, H, PAD);
   const area = d ? `${d} L ${W - PAD} ${H - PAD} L ${PAD} ${H - PAD} Z` : '';
   const xFor = (t: number) => PAD + (summary.durationMs > 0 ? t / summary.durationMs : 0) * (W - PAD * 2);
@@ -47,7 +49,7 @@ export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
   ];
 
   return (
-    <div className="recap" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+    <div className="recap" role="dialog" aria-modal="true" aria-labelledby="recap-title" ref={ref} tabIndex={-1}>
       <div className="recap-inner">
         <p className="eyebrow">Session complete</p>
         <h1 id="recap-title" className="display">Your tide.</h1>
