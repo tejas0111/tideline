@@ -24,6 +24,11 @@ export function formatClock(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/** One breath, one nudge: the low-effort alternative to continuous scrolling. */
+export function advanceStep(target: number, max: number, stepPx: number, lines = 3): number {
+  return Math.min(max, Math.max(0, target + stepPx * lines));
+}
+
 /** Split readable text into speakable chunks without cutting mid-sentence. */
 export function chunkText(text: string, max = 220): string[] {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -55,6 +60,8 @@ export interface ReaderSettings {
   dwellOnly: boolean;
   /** How long the ring must be held steady before a blink commits. */
   dwellMs: number;
+  /** Continuous breath scrolling, or one nudge per completed exhale. */
+  scrollMode: 'continuous' | 'step';
 }
 
 export const defaultSettings: ReaderSettings = {
@@ -66,6 +73,7 @@ export const defaultSettings: ReaderSettings = {
   undoGestures: true,
   dwellOnly: false,
   dwellMs: 900,
+  scrollMode: 'continuous',
 };
 
 const KEY = 'tideline.settings.v1';

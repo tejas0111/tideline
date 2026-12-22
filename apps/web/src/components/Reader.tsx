@@ -4,6 +4,7 @@ import { TideEngine, dwellCommitReady, dwellStep, pickFocusTarget, summarizeSess
 import { ARTICLES, articleById, type Article } from '../content/articles';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
 import {
+  advanceStep,
   chunkText,
   clamp,
   focusBand,
@@ -483,8 +484,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             }
           : frame;
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
+        const exhaleDone = prevPhase.current === 'exhale' && out.breathPhase !== 'exhale';
         // In a scan menu, one completed exhale moves the choice.
-        if (prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
+        if (exhaleDone) {
           if (menuOpenRef.current) {
             setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
             menuArmedAt.current = now;
@@ -533,7 +535,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             L.target = el.scrollTop;
             L.phase = 0;
           }
-          if (!out.paused && Math.abs(velocity) > 0.001) {
+          if (!out.paused && settingsRef.current.scrollMode === 'step' && keyVelocity.current === 0) {
+            // One nudge per completed exhale: rest between breaths.
+            if (exhaleDone) L.target = advanceStep(L.target, max, L.step);
+          } else if (!out.paused && Math.abs(velocity) > 0.001) {
             L.phase += velocity * (dt / 1000) * MAX_LINES_PER_SECOND;
             while (L.phase >= 1) {
               L.target += L.step;
@@ -709,7 +714,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   }, [toast]);
 
   useEffect(() => {
-    setToast('Breathe out to move. Blink (or Space) to open. Hold a full inhale to pull back.');
+    setToast('Breathe out to move · blink to open · deep inhale pulls back');
   }, []);
 
   const qualityHint = hud.present && hud.quality.level !== 'good' ? hud.quality.hint : null;

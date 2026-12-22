@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 38 - step mode for fatigue
+
+- **Round-11 judges:** veteran **6/7/7** (top third, accessibility shortlist); user **7/7/8** (top third); sponsor pending.
+- Added a **Scroll mode** setting: *Continuous* (default) or *Step* - one three-line nudge per completed exhale, so you can rest between breaths instead of sustaining an exhale. Pure helper `advanceStep` with unit tests; keyboard arrows keep continuous control in either mode.
+- Shortened the onboarding hint that was being truncated in the HUD.
+- **Verified:** 77 unit/integration tests (3 protocol, 53 engine, 7 web, 14 bridge) and **18 Playwright flows** pass; typecheck and build clean.
+
 ## Iteration 37 - undo only while settled
 
 - Judges keep flagging that double-blink and smile undo fire during motion, unlike the dwell-gated commit. Added the same settled gate: undo gestures require `|scroll velocity| < 0.12`, so a reflex pair of blinks mid-scroll cannot yank the page back. Keyboard shortcuts still work.

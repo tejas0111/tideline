@@ -43,6 +43,27 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Scroll</legend>
+          <div className="segmented">
+            <button
+              type="button"
+              aria-pressed={settings.scrollMode === 'continuous'}
+              onClick={() => onChange({ ...settings, scrollMode: 'continuous' })}
+            >
+              Continuous
+            </button>
+            <button
+              type="button"
+              aria-pressed={settings.scrollMode === 'step'}
+              onClick={() => onChange({ ...settings, scrollMode: 'step' })}
+            >
+              Step
+            </button>
+          </div>
+          <p className="fine">Step moves a few lines on each completed exhale - less tiring.</p>
+        </fieldset>
+
         <label className="field">
           <span>Ring dwell · {settings.dwellMs} ms (how long the ring must be held before a blink counts)</span>
           <input

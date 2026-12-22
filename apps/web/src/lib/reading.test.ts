@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chunkText, clamp, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
+import { advanceStep, chunkText, clamp, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
 
 describe('reading helpers', () => {
   it('clamps', () => {
@@ -31,8 +31,14 @@ describe('reading helpers', () => {
     expect(formatClock(-5)).toBe('0:00');
   });
 
-  it('chunks speech at sentence boundaries under the limit', () => {
-    expect(chunkText('')).toEqual([]);
+  it('advances a reading step and clamps to the page', () => {
+    expect(advanceStep(100, 1000, 30)).toBe(190);
+    expect(advanceStep(950, 1000, 30)).toBe(1000);
+    expect(advanceStep(10, 1000, 30, 1)).toBe(40);
+    expect(advanceStep(0, 0, 30)).toBe(0);
+  });
+
+  it('chunks speech at sentence boundaries under the limit', () => {    expect(chunkText('')).toEqual([]);
     expect(chunkText('One sentence.')).toEqual(['One sentence.']);
     const long = Array.from({ length: 40 }, (_, i) => `This is sentence number ${i}.`).join(' ');
     const chunks = chunkText(long, 120);
