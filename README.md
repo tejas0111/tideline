@@ -4,7 +4,7 @@
 
 <h1 align="center">Tideline</h1>
 
-<p align="center"><strong>A hands-free reading desk. Your breath scrolls, a blink opens, a smile goes back.</strong></p>
+<p align="center"><strong>A hands-free reading desk. Your breath scrolls, a blink opens, looking away waits.</strong></p>
 
 <p align="center">
   <a href="https://github.com/tejas0111/tideline/actions"><img alt="CI" src="https://github.com/tejas0111/tideline/actions/workflows/ci.yml/badge.svg" /></a>
@@ -28,7 +28,7 @@ Millions of people can read but cannot reliably use a mouse or keyboard - hand t
 ## What Tideline does
 
 - **Breath moves the page.** The SmartSpectra breathing waveform drives a line-locked scroll: a deeper exhale advances faster, a pause stops dead, a held full inhale rewinds. Calibration maps *your* range instead of a default.
-- **A blink commits.** The focus ring sits on the next link in reading order; one blink opens it. Two quick blinks (or a smile) go back. A long blink pauses.
+- **A blink commits.** The focus ring sits on the next link in reading order; one blink opens it. A long blink pauses. With undo gestures on, two quick blinks (or a smile) go back.
 - **Looking away pauses.** Face presence gates every action. Poor light or no face means no motion and no clicks - Tideline stops instead of guessing.
 - **Bring your own text.** Paste an article, drop in a `.txt`/`.md`, and read it hands-free.
 - **Show your work.** A Signal detail panel exposes the decision chain (breath level, slope, scroll target, blink duration, gate reason, fps), so you can see exactly why an action happened - or didn't.
@@ -100,7 +100,7 @@ flowchart LR
 | Chest/abdomen breathing trace | Continuous scroll velocity and direction |
 | Breathing rate | HUD + calibration baseline |
 | Blink detection | Select the focused target |
-| Expression classification | Smile = back |
+| Expression classification | Smile = back (undo gestures are opt-in) |
 | Validation status (face presence) | Look-away pause, quality hints |
 | Pulse rate | Shown in the HUD as context; HRV is decoded but not displayed in v1 |
 | `enableTelemetry: false` | Telemetry is off in code |

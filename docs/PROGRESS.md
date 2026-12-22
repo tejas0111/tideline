@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 52 - round-17 judges; artifacts brought current
+
+- **Round-17 judges:** sponsor **7/8/7** (Top, Accessibility advocate); veteran **8/7/6** (top third, shortlist); user **7/7/8** (Top 10%, "strongest accessibility submission").
+- **Strategy note:** scores have been flat at 7-8 for over ten rounds while the only score-moving objections (live SDK capture, target-user testing, a durable deploy URL) all need the user. Per the grind rules the focus shifts from new features to the judged artifacts: the video, the submission draft and copy consistency.
+- **Demonstrated, not simulated:** a new e2e arms the ring in demo mode and then lets a real demo blink commit the link with no input at all - the veteran's claim that the commit dies after the opening seconds came from simulating the dwell function alone, without the reader's armed latch.
+- **Copy now matches the opt-in undo default everywhere:** README hero and tables, the in-app essay, the design spec, the judging guide and the submission draft.
+- **Video refreshed from the current build** (four-item pause menu) with the same marker-driven pipeline.
+- **Live site verified current:** it serves the rebuilt bundle (`index-zBLikHEV.js` matches the deployed HTML), answering the sponsor's staleness note.
+- **Verified:** 79 unit/integration tests and **24 Playwright flows** pass.
+
 ## Iteration 51 - safer defaults, shorter menu, real commit test
 
 - **Round-16 judges:** sponsor **7/8/8** (top of field, Accessibility prize advocate); veteran **7/8/7** (top third of ~100, shortlist); user **7/6/7** (Top, likely top 3).

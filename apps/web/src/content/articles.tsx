@@ -50,7 +50,7 @@ export const ARTICLES: Article[] = [
         <blockquote>The best input is the one you already know how to do.</blockquote>
         <p>
           That is the whole idea behind Tideline. You read. Your breath moves the page. When a link drifts under the
-          ring, a blink opens it. A smile goes back. Nothing to hold, nothing to wear, nothing to charge.
+          ring, a blink opens it. A smile goes back, if you turn undo gestures on. Nothing to hold, nothing to wear, nothing to charge.
         </p>
         <h2>Quiet matters</h2>
         <p>
@@ -177,7 +177,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Breathe out</strong> to move forward. A deeper exhale moves faster. <strong>Breathe in</strong> to slow down, or pull back a little at the end of a deep inhale.</li>
           <li><strong>One blink</strong> opens the ringed target.</li>
           <li><strong>Two quick blinks</strong> go back.</li>
-          <li><strong>A smile</strong> does the same, for when blinking is tiring.</li>
+          <li><strong>A smile</strong> does the same when undo gestures are on, for when blinking is tiring.</li>
           <li><strong>Look away</strong> and everything pauses. Come back and it waits half a second before resuming.</li>
         </ul>
         <p>
