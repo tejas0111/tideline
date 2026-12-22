@@ -20,16 +20,16 @@
 
 What makes it different from a breath toy:
 
-- **Continuous, calibrated breath control.** The SmartSpectra breathing waveform drives velocity, not a binary trigger. A 20-second calibration maps your own inhale/exhale range; a deeper exhale moves faster and a pause stops dead.
+- **Continuous, calibrated breath control.** The SmartSpectra breathing waveform drives velocity, not a binary trigger. A short calibration (about 16 seconds) maps your own inhale/exhale range; a deeper exhale moves faster and a pause stops dead.
 - **Line-locked movement.** Breath accumulates into reading-line detents, so the page glides like a damped dial instead of drifting. It is the difference between a scrollbar and a steering wheel.
-- **A complete gesture grammar.** Breath moves, blink commits, double-blink or smile undoes, long blink pauses, look-away waits. The ring always shows exactly what a blink will open.
+- **A complete gesture grammar.** Breath moves, blink commits, double-blink or smile undoes, long blink pauses, look-away waits. The ring shows what a blink will open, and it visibly arms before a blink counts.
 - **Honest failure.** No face or bad light means no motion and no clicks. It never guesses.
 - **Show your work.** A Signal detail panel exposes the live decision chain - breath level, slope, scroll target, blink duration, gate reason, fps - so you can see exactly why an action happened or didn't.
 - **Bring your own text.** Paste an article or open a `.txt`/`.md` and read it hands-free.
 - **A session artifact, not a dashboard.** Ending a session draws your reading's tide chart from your own breath - time, breaths, links opened - and it is never saved unless you choose to keep it.
-- **Accessibility is tested, not claimed.** Automated axe audits cover the landing page, consent, calibration, reader, signal panel, recap, docs and privacy page with zero serious WCAG A/AA violations.
+- **Accessibility is tested, not claimed.** Automated axe audits cover the landing page, consent, calibration, reader, signal panel, recap, docs and privacy page with zero WCAG A/AA violations.
 - **Adjustable to the person.** Text size, breath sensitivity, direction, reduced motion, a real high-contrast mode, undo gestures on/off, and a **dwell-only commit** for people who cannot blink reliably.
-- **Never trapped.** The pause screen is itself a breath-scanned menu (Resume / End), every dialog traps focus and closes with Escape, and the session can always be ended without hands.
+- **Never trapped.** The pause screen is itself a breath-scanned menu (Resume / End), the sheets and menus trap focus and close with Escape, and the session can always be ended without hands.
 
 ## Demo
 
@@ -47,7 +47,7 @@ Monorepo: `packages/signal-engine` (pure TypeScript gesture engine with a compre
 
 - **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) → **Open the reader** → **Try with demo signals**.
 - **Local:** `pnpm install && pnpm dev` → http://localhost:5173 → **Try with demo signals**.
-- **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> goes back, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.
+- **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.
 - **With a camera and a Presage key:** `pnpm add @smartspectra/node-sdk --filter @tideline/bridge`, then `SMARTSPECTRA_API_KEY=... TIDE_SOURCE=camera pnpm dev`, and choose **Use my camera**.
 
 ## The interaction model
@@ -83,7 +83,7 @@ Integration: `apps/bridge/src/sources/smartspectra.ts` constructs `SmartSpectraS
 
 ## Consent and Data Handling
 
-Camera use is opt-in per session, behind a consent screen with a checkbox. Frames are processed in memory on-device by the SmartSpectra SDK. Tideline stores **no video, frames, landmarks, breathing traces or vitals**; only display settings persist in `localStorage`. Calibration lives in memory and is discarded at session end. Nothing is shared; there is no account, analytics, or AI service. **SDK telemetry is disabled in code** (`enableTelemetry: false`); for transparency, when enabled the SDK sends aggregate session summaries and device-readiness diagnostics (not raw video or vitals) to Presage over an authenticated channel, and authenticated requests can be correlated with an account/device. Full disclosure: `docs/privacy.md`. No diagnosis or treatment claims are made.
+Camera use is opt-in per session, behind a consent screen with a checkbox. Frames are processed in memory by the SmartSpectra SDK on your machine (the browser sends them only to the local bridge). Tideline stores **no video, frames, landmarks, breathing traces or vitals**; only display settings persist in `localStorage`. Calibration lives in memory and is discarded at session end. Nothing is shared; there is no account, analytics, or AI service. **SDK telemetry is disabled in code** (`enableTelemetry: false`); for transparency, when enabled the SDK sends aggregate session summaries and device-readiness diagnostics (not raw video or vitals) to Presage over an authenticated channel, and authenticated requests can be correlated with an account/device. Full disclosure: `docs/privacy.md`. No diagnosis or treatment claims are made.
 
 ## Agent Session
 

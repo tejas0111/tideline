@@ -65,7 +65,7 @@ Arrow keys simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> back, <kbd
 flowchart LR
     Cam["Camera / video file / replay"] --> SDK["SmartSpectra SDK<br/>breathing · blink · expression · pulse"]
     SDK --> Bridge["apps/bridge<br/>Node WebSocket service"]
-    Bridge -->|"SignalFrame JSON @ 30 Hz"| Web["apps/web<br/>React reader"]
+    Bridge -->|"SignalFrame JSON stream"| Web["apps/web<br/>React reader"]
     Web --> Engine["packages/signal-engine<br/>calibration · gestures · focus ladder"]
     Engine --> UI["Reader UI<br/>line-locked scroll · ring · actions"]
     UI --> Store["localStorage<br/>settings only"]
@@ -83,7 +83,7 @@ flowchart LR
 | Breathing rate | HUD + calibration baseline |
 | Blink detection | Select the focused target |
 | Expression classification | Smile = back |
-| Face landmarks / validation | Presence, look-away pause, quality hints |
+| Validation status (face presence) | Look-away pause, quality hints |
 | Pulse rate | Shown in the HUD as context; HRV is decoded but not displayed in v1 |
 | `enableTelemetry: false` | Telemetry is off in code |
 
