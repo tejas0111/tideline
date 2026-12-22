@@ -65,8 +65,21 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
         announced = true;
       };
 
+      const stopCamera = () => {
+        if (captureTimer) {
+          clearInterval(captureTimer);
+          captureTimer = undefined;
+        }
+        media?.getTracks().forEach((t) => t.stop());
+        media = null;
+        video = null;
+        canvas = null;
+        announced = false;
+      };
+
       const startCamera = async () => {
         if (!wantsCamera) return;
+        if (media) return;
         if (!ws || ws.readyState !== WebSocket.OPEN) {
           setStatus((s) => ({
             ...s,
@@ -81,7 +94,7 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
             audio: false,
           });
           if (cancelled) {
-            media.getTracks().forEach((t) => t.stop());
+            stopCamera();
             return;
           }
           video = document.createElement('video');
@@ -89,6 +102,10 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
           video.playsInline = true;
           video.srcObject = media;
           await video.play();
+          if (cancelled) {
+            stopCamera();
+            return;
+          }
 
           canvas = document.createElement('canvas');
           canvas.width = video.videoWidth || 640;
@@ -104,6 +121,7 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
             ws.send(encodeRgbaFrame(image.data, canvas.width, canvas.height, performance.now()));
           }, 1000 / CAPTURE_FPS);
         } catch (err) {
+          stopCamera();
           const name = (err as DOMException)?.name ?? '';
           const denied = name === 'NotAllowedError' || name === 'SecurityError';
           const missing = name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError';
@@ -152,6 +170,7 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
           }));
         ws.onclose = () => {
           announced = false;
+          stopCamera();
           if (!cancelled) retry = window.setTimeout(connect, 3000);
         };
       };
@@ -161,9 +180,8 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
       return () => {
         cancelled = true;
         if (retry) clearTimeout(retry);
-        if (captureTimer) clearInterval(captureTimer);
         if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'camera-stop' } satisfies ClientMessage));
-        media?.getTracks().forEach((t) => t.stop());
+        stopCamera();
         ws?.close();
       };
     }

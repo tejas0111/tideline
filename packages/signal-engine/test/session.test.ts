@@ -37,7 +37,7 @@ describe('session summary', () => {
     expect(s.pauses).toBe(1);
   });
 
-  it('counts actions, folding smiles into backs', () => {
+  it('counts actions, keeping smiles separate from backs', () => {
     const s = summarizeSession(sine(10), [
       { t: 1000, kind: 'open' },
       { t: 2000, kind: 'open' },
@@ -47,7 +47,7 @@ describe('session summary', () => {
       { t: 6000, kind: 'resume' },
     ]);
     expect(s.opens).toBe(2);
-    expect(s.backs).toBe(2);
+    expect(s.backs).toBe(1);
     expect(s.smiles).toBe(1);
     expect(s.pauses).toBe(1);
   });

@@ -166,6 +166,13 @@ describe('blink classification', () => {
     expect([...away.events, ...back.events].some((x) => x.type === 'blink')).toBe(false);
   });
 
+  it('does not misread a packet gap as a long blink', () => {
+    const e = makeEngine();
+    hold(e, 0, 0.5, 100, { blink: true });
+    const r = hold(e, 700, 0.5, 250, { blink: false });
+    expect(r.events.filter((x) => x.type === 'blink')).toHaveLength(0);
+  });
+
   it('ignores blinks in poor quality', () => {
     const e = makeEngine();
     const t = hold(e, 0, 0.5, 300, { blink: true, quality: 'poor' }).endMs;

@@ -14,6 +14,8 @@
   --foam: #dce9e4;
   --ember: #b4472c;
   --sand: #c9b99e;
+  --sand-deep: #7a6a4f;
+  --mark-soft: #8a7656;
   --line: rgba(25, 27, 30, 0.14);
   --line-strong: rgba(25, 27, 30, 0.32);
 
@@ -1330,21 +1332,32 @@ kbd {
   position: relative;
 }
 
-/* The arming ring: it wipes around the target over the 450 ms in which a
-   blink would be ignored, so a click never feels like it came from nowhere. */
+/* The arming ring: it fills with dwell while your breath is steady, drains
+   on an inhale, and only then does a blink commit. */
 .tide-target.is-focused::before {
   content: '';
   position: absolute;
   inset: -5px -6px;
-  border: 2px solid var(--tide);
+  border: 2px solid color-mix(in srgb, var(--sand), var(--tide) calc(var(--dwell, 0) * 100%));
   border-radius: 5px;
   pointer-events: none;
-  animation: arm-ring 450ms linear both;
 }
 
-@keyframes arm-ring {
-  from { clip-path: inset(0 100% 0 0); opacity: 0.5; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
+.tide-target.is-armed::before {
+  border-color: var(--tide);
+  box-shadow: 0 0 0 2px var(--foam);
+}
+
+.tide-target.is-focused::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  height: 2px;
+  width: calc(var(--dwell, 0) * 100%);
+  background: var(--tide);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 .article-body a.tide-target.is-focused {
@@ -1844,9 +1857,9 @@ kbd {
 
 .chart-mark { stroke-width: 1.5; stroke-dasharray: 3 3; }
 .mark-open { stroke: var(--tide); }
-.mark-back, .mark-smile { stroke: #8A7656; }
+.mark-back, .mark-smile { stroke: var(--mark-soft); }
 .legend-open { color: var(--tide); }
-.legend-back { color: #7A6A4F; }
+.legend-back { color: var(--sand-deep); }
 
 .recap-stats {
   display: grid;
@@ -2151,4 +2164,33 @@ kbd {
 .reduce-motion .ribbon-line,
 .reduce-motion .ribbon-fill {
   transition: none;
+}
+
+/* ---------- high contrast ---------- */
+
+.reader.high-contrast {
+  --paper: #ffffff;
+  --paper-light: #ffffff;
+  --paper-deep: #efefef;
+  --ink: #000000;
+  --ink-soft: #333333;
+  --tide: #073a44;
+  --tide-bright: #075563;
+  --foam: #e4f1ef;
+  --sand: #5c5c5c;
+  --line: rgba(0, 0, 0, 0.38);
+  --line-strong: rgba(0, 0, 0, 0.66);
+}
+
+.reader.high-contrast .tide-target.is-focused::before {
+  border-width: 3px;
+}
+
+.reader.high-contrast .hud,
+.reader.high-contrast .reader-top {
+  border-color: #000;
+}
+
+.reader.high-contrast .article-body a.tide-target {
+  text-decoration-thickness: 2px;
 }

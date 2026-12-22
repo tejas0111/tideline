@@ -9,7 +9,7 @@ interface Props {
 
 export function Consent({ onChoose, onBack }: Props) {
   const [agreed, setAgreed] = useState(false);
-  const canUseCamera = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+  const canUseCamera = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
   return (
     <div className="flow-shell">
       <header className="flow-nav">

@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const IMPACTS = new Set(['serious', 'critical']);
 
 async function audit(page: Page, name: string) {
   const results = await new AxeBuilder({ page })
@@ -9,8 +8,7 @@ async function audit(page: Page, name: string) {
     .analyze();
   const all = results.violations.map((v) => `${v.impact}:${v.id}(${v.nodes.length})`);
   if (all.length) console.log(`[a11y] ${name}: ${all.join(', ')}`);
-  const blocking = results.violations.filter((v) => IMPACTS.has(v.impact ?? ''));
-  expect(blocking.map((v) => v.id), `${name} has serious violations`).toEqual([]);
+  expect(all, `${name} has WCAG A/AA violations`).toEqual([]);
 }
 
 test('landing is accessible', async ({ page }) => {
@@ -42,6 +40,11 @@ test('reader is accessible', async ({ page }) => {
   await page.waitForTimeout(300);
   await audit(page, 'signals panel');
   await page.keyboard.press('KeyD');
+  await page.getByRole('button', { name: 'Settings' }).first().click();
+  await page.getByRole('checkbox', { name: /High contrast/ }).check();
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await page.waitForTimeout(200);
+  await audit(page, 'reader high contrast');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await audit(page, 'session recap');

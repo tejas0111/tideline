@@ -69,6 +69,24 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <span>Reduce motion</span>
         </label>
 
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.undoGestures}
+            onChange={(e) => onChange({ ...settings, undoGestures: e.target.checked })}
+          />
+          <span>Undo gestures (smile, double blink). Turn off if they fire by accident.</span>
+        </label>
+
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.highContrast}
+            onChange={(e) => onChange({ ...settings, highContrast: e.target.checked })}
+          />
+          <span>High contrast (black on white, heavier outlines)</span>
+        </label>
+
         <p className="fine">
           Settings are the only thing Tideline keeps. They stay in this browser's local storage - no account, no
           server.

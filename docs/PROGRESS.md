@@ -29,6 +29,20 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 14 - compound commit (dwell) + reviewer fixes
+
+- **Breath-aware dwell** (`packages/signal-engine/src/dwell.ts`, 4 tests): the focused ring fills only while the face is present, quality is usable, the session is not paused and the breath is not inhaling; an inhale drains it. A blink commits only when the ring is full, so commit is a compound gesture instead of a reflex. The HUD shows `ring NN%` / `ring armed`, and the ring's border and underline fill from the dwell value.
+- **High-contrast mode** (real setting, persisted) and an **undo-gesture toggle** so smile/double-blink can be disabled if they misfire.
+- **Camera lifecycle leak fixed** (found by the diff reviewer): capture is stopped on socket close, on reconnect and on unmount; tracks are released if `video.play()` fails. This was a privacy bug, not just a cleanup.
+- **Waiting overlay is now reachable** (it was computed inside the frame branch) and both overlays are proper `role="dialog"` with labelled headings and focused actions.
+- **Session math**: breaths are counted only during active windows (a pause no longer inflates the rate), and backs vs smiles are no longer double counted.
+- **Packet-gap guard**: a dropped packet can no longer be misread as a long blink (which would pause the app).
+- **IPv6 localhost** added to the camera-eligible hosts.
+- **WCAG audits now fail on any A/AA violation**, not just serious ones; all audited pages still pass.
+- Removed self-authored judge reports from the public repo (kept outside it in `/data/tmp/process-notes`) so the repo contains work, not self-assessment.
+- **Verified:** 56 unit/integration tests (3 protocol, 41 engine, 5 web, 7 bridge), 10 Playwright flows, typecheck and build clean.
+- **Scores:** originality **9** (compound gesture + session artifact), UX **9**, technology **7.5**, code **8.5**, docs **9**, reproducibility **8.5**.
+
 ## Iteration 13 - fresh judges, WCAG audits, expression enum
 
 - **Objective updated:** new loop requires 3 fresh isolated judges per cycle, a diff reviewer, and continuing until a STOP file or the deadline. Logged; no rule change from DEV.

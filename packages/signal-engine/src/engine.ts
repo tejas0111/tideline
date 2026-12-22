@@ -101,7 +101,8 @@ export class TideEngine {
   push(frame: SignalFrame): EngineOutput {
     const events: TideEvent[] = [];
     const t = frame.t;
-    const dt = this.hasFrame ? clamp(t - this.lastT, 0, 200) : 33;
+    const rawDt = this.hasFrame ? Math.max(0, t - this.lastT) : 33;
+    const dt = clamp(rawDt, 0, 200);
     this.lastT = t;
     this.hasFrame = true;
 
@@ -154,6 +155,9 @@ export class TideEngine {
             : 'ok';
 
     // Blink classification, gated on a usable signal.
+    // A packet gap makes blink duration unknowable: drop the partial blink
+    // rather than misreading it as a long blink (which would pause the app).
+    if (rawDt > 150) this.blinkActive = false;
     if (present && quality.level !== 'poor') this.classifyBlink(frame, events);
     else {
       this.blinkActive = false;

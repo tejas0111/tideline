@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
-import { TideEngine, pickFocusTarget, summarizeSession, type Calibration, type SessionAction, type SessionPoint, type SessionSummary, type TideEvent } from '@tideline/signal-engine';
+import { TideEngine, dwellStep, pickFocusTarget, summarizeSession, type Calibration, type SessionAction, type SessionPoint, type SessionSummary, type TideEvent } from '@tideline/signal-engine';
 import { ARTICLES, articleById, type Article } from '../content/articles';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
 import {
@@ -86,6 +86,7 @@ const initialHud: HudState = {
     gate: 'ok',
   },
   fps: 0,
+  dwell: 0,
   armed: false,
 };
 
@@ -101,7 +102,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const startRef = useRef(performance.now());
   const historyRef = useRef<number[]>([]);
   const focusedRef = useRef<string | null>(null);
-  const focusedAt = useRef(0);
+  const dwell = useRef(0);
+  const armed = useRef(false);
   const [paused, setPaused] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
@@ -187,14 +189,14 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     });
   }, [showToast]);
 
-  const activateFocused = useCallback(() => {
+  const activateFocused = useCallback((requireDwell = true) => {
     const id = focusedRef.current;
     if (!id) {
       showToast('No target yet - keep reading');
       return;
     }
-    if (performance.now() - focusedAt.current < 450) {
-      showToast('Ring is settling - blink again in a moment');
+    if (requireDwell && dwell.current < 1) {
+      showToast('Hold steady - the ring is still filling');
       return;
     }
     const el = document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(id)}"]`);
@@ -247,6 +249,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           // While paused, only the long blink (resume) is honored from face
           // signals. Keyboard shortcuts still work - they are deliberate.
           if (ev.kind !== 'long' && engineRef.current?.paused) break;
+          if (ev.kind === 'double' && !settingsRef.current.undoGestures) break;
           if (ev.kind === 'single') activateFocused();
           else if (ev.kind === 'double') {
             record('back');
@@ -254,6 +257,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           } else togglePause();
           break;
         case 'smile':
+          if (!settingsRef.current.undoGestures) break;
           record('smile');
           goBack();
           break;
@@ -299,6 +303,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       const engine = engineRef.current;
       const frame = latestRef.current;
       const el = scrollRef.current;
+      // Independent of whether a frame ever arrived: never leave a dead screen.
+      const noSignalYet = frame === null && now - startRef.current > 2500;
+      setWaiting((prev) => (prev === noSignalYet ? prev : noSignalYet));
       if (engine && frame) {
         const stale = now - lastFrameAt.current > 600;
         const safeFrame = stale
@@ -310,6 +317,21 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           : frame;
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
+        // Breath-aware dwell: the ring must be held steady before a blink counts.
+        const stable =
+          focusedRef.current !== null && !out.paused && out.facePresent && out.quality.level !== 'poor';
+        dwell.current = dwellStep(dwell.current, dt, { stable, phase: out.breathPhase });
+        const focusedEl = focusedRef.current
+          ? document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(focusedRef.current)}"]`)
+          : null;
+        if (focusedEl) {
+          focusedEl.style.setProperty('--dwell', dwell.current.toFixed(3));
+          const isArmed = dwell.current >= 1;
+          if (isArmed !== armed.current) {
+            armed.current = isArmed;
+            focusedEl.classList.toggle('is-armed', isArmed);
+          }
+        }
         if (el) {
           const L = line.current;
           const max = el.scrollHeight - el.clientHeight;
@@ -367,16 +389,19 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           });
           const next = pickFocusTarget(targets, band, focusedRef.current, 70);
           if (next !== focusedRef.current) {
-            els.forEach((node) => node.classList.toggle('is-focused', node.dataset.tideId === next));
+            els.forEach((node) => {
+              node.classList.toggle('is-focused', node.dataset.tideId === next);
+              node.classList.remove('is-armed');
+              node.style.setProperty('--dwell', '0');
+            });
+            armed.current = false;
+            dwell.current = 0;
             focusedRef.current = next;
-            focusedAt.current = now;
           }
         }
 
         if (now - lastHud.current > 120) {
           lastHud.current = now;
-          const noSignalYet = latestRef.current === null && now - startRef.current > 2500;
-          setWaiting(noSignalYet);
           setHud({
             level: out.breathLevel,
             phase: out.breathPhase,
@@ -391,7 +416,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             source: mode === 'live' && streamLive.current ? 'live' : 'demo',
             diagnostics: out.diagnostics,
             fps: fps.current,
-            armed: now - focusedAt.current >= 450,
+            dwell: dwell.current,
+            armed: focusedRef.current !== null && armed.current,
           });
           setPaused(out.paused);
         }
@@ -418,7 +444,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           e.preventDefault();
           break;
         case 'Space':
-          api.current.activateFocused();
+          api.current.activateFocused(false);
           e.preventDefault();
           break;
         case 'KeyB':
@@ -465,7 +491,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const qualityHint = hud.present && hud.quality.level !== 'good' ? hud.quality.hint : null;
 
   return (
-    <div className={`reader${settings.reduceMotion ? ' reduce-motion' : ''}`} style={{ ['--reader-scale' as string]: settings.textScale }}>
+    <div className={`reader${settings.reduceMotion ? ' reduce-motion' : ''}${settings.highContrast ? ' high-contrast' : ''}`} style={{ ['--reader-scale' as string]: settings.textScale }}>
       <header className="reader-top">
         <a className="reader-home" href="#/" aria-label="Tideline home">
           <Wordmark small />
@@ -544,15 +570,16 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       ) : null}
 
       {paused && !settingsOpen ? (
-        <div className="pause-veil" role="status" aria-live="polite">          <p className="eyebrow">{hud.present ? 'Paused' : 'Waiting for you'}</p>
-          <h2 className="display">{hud.present ? 'Take a breath.' : "I'll wait."}</h2>
-          <p>
+        <div className="pause-veil" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <p className="eyebrow">{hud.present ? 'Paused' : 'Waiting for you'}</p>
+          <h2 id="pause-title" className="display">{hud.present ? 'Take a breath.' : "I'll wait."}</h2>
+          <p aria-live="polite">
             {hud.present
               ? 'Reading resumes when you choose. Press P or the button below.'
               : 'Come back into the frame and I will pick up where you left off.'}
           </p>
           {hud.present ? (
-            <button type="button" className="btn primary" onClick={togglePause}>
+            <button type="button" className="btn primary" onClick={togglePause} autoFocus>
               Resume reading
             </button>
           ) : null}
@@ -560,16 +587,16 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       ) : null}
 
       {waiting && !paused && !recap ? (
-        <div className="pause-veil" role="status" aria-live="polite">
+        <div className="pause-veil" role="dialog" aria-modal="true" aria-labelledby="waiting-title">
           <p className="eyebrow">No signals yet</p>
-          <h2 className="display">Waiting for a signal.</h2>
-          <p>
+          <h2 id="waiting-title" className="display">Waiting for a signal.</h2>
+          <p aria-live="polite">
             {mode === 'live'
-              ? 'The camera or the signal bridge has not delivered a frame yet. Nothing is being captured in the meantime.'
+              ? 'The bridge is connected but no signal has arrived yet. The camera stays on only while the bridge is connected.'
               : 'The demo stream has not started.'}
           </p>
           <div className="button-row" style={{ justifyContent: 'center' }}>
-            <button type="button" className="btn primary" onClick={onSwitchToDemo}>
+            <button type="button" className="btn primary" onClick={onSwitchToDemo} autoFocus>
               Use demo signals
             </button>
             <button type="button" className="btn ghost" onClick={openRecap}>

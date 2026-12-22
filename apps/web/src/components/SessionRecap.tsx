@@ -42,6 +42,7 @@ export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
     ['Breath rate', summary.avgBreathRate ? `${summary.avgBreathRate}/min` : '--'],
     ['Opened', String(summary.opens)],
     ['Went back', String(summary.backs)],
+    ['Smiles', String(summary.smiles)],
     ['Pauses', String(summary.pauses)],
   ];
 
@@ -81,7 +82,7 @@ export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
           </svg>
           <figcaption className="mono-label">
             breath over time · <span className="legend-open">link opened</span> ·{' '}
-            <span className="legend-back">back</span>
+            <span className="legend-back">back / smile</span>
           </figcaption>
         </figure>
 

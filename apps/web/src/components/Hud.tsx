@@ -17,7 +17,9 @@ export interface HudState {
   source: 'demo' | 'live';
   diagnostics: EngineDiagnostics;
   fps: number;
-  /** True once the ring has been stable long enough for a blink to commit. */
+  /** Dwell fill 0..1 - a blink only commits at 1. */
+  dwell: number;
+  /** True once the ring has been held steady long enough for a blink to commit. */
   armed: boolean;
 }
 
@@ -63,7 +65,7 @@ export function Hud({ hud, onPause, onEnd, onSettings }: Props) {
         <span className={`source-chip ${hud.source}`}>{hud.source === 'live' ? 'live camera' : 'demo signals'}</span>
         <span className={`ring-state ${hud.armed ? 'is-armed' : ''}`} aria-live="polite">
           <i aria-hidden="true" />
-          {hud.armed ? 'ring armed' : 'ring settling'}
+          {hud.armed ? 'ring armed' : hud.dwell > 0 ? `ring ${Math.round(hud.dwell * 100)}%` : 'ring idle'}
         </span>
         <button type="button" className="icon-button" onClick={onPause} aria-label={hud.paused ? 'Resume reading' : 'Pause reading'}>
           {hud.paused ? 'Resume' : 'Pause'}
