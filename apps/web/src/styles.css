@@ -1397,7 +1397,9 @@ kbd {
 }
 
 .forward-chip {
-  position: relative;
+  position: sticky;
+  top: 8px;
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1406,7 +1408,7 @@ kbd {
   padding: 10px 14px;
   border: 1px dashed var(--line-strong);
   border-radius: 6px;
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.05rem;
