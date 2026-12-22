@@ -373,6 +373,18 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       label: `Dwell-only commit: ${settings.dwellOnly ? 'on' : 'off'}`,
       action: () => setSettings((s) => ({ ...s, dwellOnly: !s.dwellOnly })),
     },
+    {
+      label: `Text size: ${Math.round(settings.textScale * 100)}%`,
+      action: () =>
+        setSettings((s) => ({
+          ...s,
+          textScale: s.textScale >= 1.5 ? 1 : s.textScale >= 1.25 ? 1.5 : s.textScale >= 1 ? 1.25 : 1,
+        })),
+    },
+    {
+      label: `Scroll: ${settings.scrollMode}`,
+      action: () => setSettings((s) => ({ ...s, scrollMode: s.scrollMode === 'step' ? 'continuous' : 'step' })),
+    },
     { label: 'End session', action: openRecap },
   ];
   const menuItemsRef = useRef(menuItems);

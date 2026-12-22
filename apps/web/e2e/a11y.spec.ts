@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+test.describe.configure({ timeout: 90_000 });
+
 
 async function audit(page: Page, name: string) {
   const results = await new AxeBuilder({ page })

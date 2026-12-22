@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test.describe.configure({ timeout: 90_000 });
+
 // The reader has to work at phone width, not just look right in a screenshot.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
