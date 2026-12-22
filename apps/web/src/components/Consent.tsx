@@ -89,7 +89,8 @@ export function Consent({ onChoose, onBack }: Props) {
           )}
         </div>
         <p className="fine">
-          Tideline is a reading aid, not a medical device. It does not diagnose or treat anything.{' '}
+          Tideline is a reading aid, not a medical device. It does not diagnose or treat anything. Setup and consent
+          take a moment, and can be done with a helper - the reading session itself is hands-free.{' '}
           <a href="#/privacy">How data is handled</a>
         </p>
       </main>

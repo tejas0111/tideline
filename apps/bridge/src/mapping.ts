@@ -57,7 +57,9 @@ function expressionLabel(v: unknown): string | null {
       for (const raw of o.scores) {
         if (!raw || typeof raw !== 'object') continue;
         const score = raw as Record<string, unknown>;
-        const confidence = typeof score.confidence === 'number' ? score.confidence : 0;
+        const rawConfidence = typeof score.confidence === 'number' ? score.confidence : 0;
+        // The SDK documents confidence as a percentage (0-100); accept 0-1 too.
+        const confidence = rawConfidence > 1 ? rawConfidence / 100 : rawConfidence;
         if (confidence > bestConfidence) {
           bestConfidence = confidence;
           bestType = score.type;

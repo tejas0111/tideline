@@ -4,6 +4,7 @@ import { TideEngine, dwellCommitReady, dwellStep, pickFocusTarget, summarizeSess
 import { ARTICLES, articleById, type Article } from '../content/articles';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
 import {
+  chunkText,
   clamp,
   focusBand,
   loadSettings,
@@ -152,6 +153,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const [paused, setPaused] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<ReaderSettings>(() => loadSettings());
+  const [listening, setListening] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastRef = useRef<string | null>(null);
   toastRef.current = toast;
@@ -181,6 +183,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   }, []);
 
   const openRecap = useCallback(() => {
+    window.speechSynthesis?.cancel();
+    setListening(false);
     setRecap(summarizeSession(sessionPoints.current, sessionActions.current));
   }, []);
 
@@ -278,6 +282,41 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     if (!engine) return;
     engine.setPaused(!engine.paused);
   }, []);
+
+  // Local, browser-provided speech: no network, no model, no data leaves.
+  const toggleListen = useCallback(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) {
+      showToast('This browser cannot speak');
+      return;
+    }
+    if (listening) {
+      synth.cancel();
+      setListening(false);
+      return;
+    }
+    const body = scrollRef.current?.querySelector('.article-body')?.textContent ?? '';
+    const chunks = chunkText(body, 220);
+    if (chunks.length === 0) return;
+    synth.cancel();
+    for (const chunk of chunks) {
+      const utterance = new SpeechSynthesisUtterance(chunk);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      synth.speak(utterance);
+    }
+    setListening(true);
+    showToast('Reading aloud - Listen again to stop');
+  }, [listening, showToast]);
+
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    if (paused) synth.pause();
+    else synth.resume();
+  }, [paused]);
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   const addText = useCallback(
     (text: string) => {
@@ -634,6 +673,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           {mode === 'live' && stream.camera.state === 'active' ? <span className="source-chip live">camera on</span> : null}
           <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>
             {paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" className="icon-button" onClick={toggleListen} aria-pressed={listening}>
+            {listening ? 'Stop' : 'Listen'}
           </button>
           <button type="button" className="icon-button" onClick={() => setSignalsOpen(true)}>
             Signals

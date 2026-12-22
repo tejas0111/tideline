@@ -30,14 +30,14 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <fieldset>
           <legend>Text size</legend>
           <div className="segmented">
-            {[0.9, 1, 1.15].map((scale) => (
+            {[0.9, 1, 1.25, 1.5].map((scale) => (
               <button
                 key={scale}
                 type="button"
                 aria-pressed={settings.textScale === scale}
                 onClick={() => onChange({ ...settings, textScale: scale })}
               >
-                {scale === 0.9 ? 'A-' : scale === 1 ? 'A' : 'A+'}
+                {scale === 0.9 ? 'A-' : scale === 1 ? 'A' : scale === 1.25 ? 'A+' : 'A++'}
               </button>
             ))}
           </div>

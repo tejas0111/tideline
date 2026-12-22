@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
+import { chunkText, clamp, focusBand, formatClock, readingProgress, velocityToPixels } from './reading';
 
 describe('reading helpers', () => {
   it('clamps', () => {
@@ -29,5 +29,15 @@ describe('reading helpers', () => {
     expect(formatClock(0)).toBe('0:00');
     expect(formatClock(65_000)).toBe('1:05');
     expect(formatClock(-5)).toBe('0:00');
+  });
+
+  it('chunks speech at sentence boundaries under the limit', () => {
+    expect(chunkText('')).toEqual([]);
+    expect(chunkText('One sentence.')).toEqual(['One sentence.']);
+    const long = Array.from({ length: 40 }, (_, i) => `This is sentence number ${i}.`).join(' ');
+    const chunks = chunkText(long, 120);
+    expect(chunks.length).toBeGreaterThan(1);
+    for (const c of chunks) expect(c.length).toBeLessThanOrEqual(120);
+    expect(chunks.join(' ')).toBe(long);
   });
 });

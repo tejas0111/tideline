@@ -61,6 +61,25 @@ describe('SDK mapping', () => {
     expect(frame.face.expression).toBeNull();
   });
 
+  it('understands the SDK percentage confidence scale', () => {
+    const happy = mapMetrics(
+      { face: { expression: [{ scores: [{ type: 5, confidence: 80 }] }] } },
+      0,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(happy.face.expression).toBe('happy');
+    const unsure = mapMetrics(
+      { face: { expression: [{ scores: [{ type: 5, confidence: 40 }] }] } },
+      0,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(unsure.face.expression).toBeNull();
+  });
+
   it('is honest about missing data instead of inventing numbers', () => {
     const frame = mapMetrics({}, 0, 'camera', false, { level: 'poor', hint: 'no face' });
     expect(frame.breath.chest).toBeNull();
