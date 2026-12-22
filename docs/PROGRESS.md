@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 21 - demo video with the pause menu
+
+- Re-captured the current build and re-rendered both cuts: master 75.7 s / 5.0 MB, social cut 59.7 s / 3.7 MB.
+- Frame check: the pause menu ("Take a breath." with *Resume reading* highlighted and *End session*) is on screen at ~57 s, and the HUD carries status messages instead of an overlay.
+- No code changed this cycle; the video now matches the shipped UI (pause menu, HUD status, sticky Forward).
+- Next target: the round-4 judge pass or any new lowest score.
+
 ## Iteration 20 - a session you cannot get stuck in
 
 - **User judge round 3:** 5/5/7, top third, "I'd give up within a minute - nothing happens, and I can't reach settings or end without hands."
