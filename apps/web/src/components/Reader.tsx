@@ -382,6 +382,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         case 'KeyP':
           api.current.togglePause();
           break;
+        case 'KeyD':
+          setSignalsOpen((v) => !v);
+          break;
         case 'Escape':
           onEnd();
           break;
