@@ -92,6 +92,11 @@ const initialHud: HudState = {
 
 export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const [stack, setStack] = useState<string[]>(['quiet-channel']);
+  const [forward, setForward] = useState<Array<{ id: string; top: number }>>([]);
+  const forwardRef = useRef(forward);
+  forwardRef.current = forward;
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
   const [customArticles, setCustomArticles] = useState<Article[]>([]);
   const [addOpen, setAddOpen] = useState(false);
   const articleId = stack[stack.length - 1]!;
@@ -175,19 +180,34 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const navigateArticle = useCallback((id: string) => {
     record('open');
     if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
+    setForward([]);
     setStack((s) => [...s, id]);
   }, [record]);
 
   const goBack = useCallback(() => {
-    if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
-    setStack((s) => {
-      if (s.length <= 1) {
-        showToast('This is the first page');
-        return s;
-      }
-      return s.slice(0, -1);
-    });
+    if (stackRef.current.length <= 1) {
+      showToast('This is the first page');
+      return;
+    }
+    const top = scrollRef.current?.scrollTop ?? 0;
+    const cur = articleIdRef.current;
+    positions.current[cur] = top;
+    setForward((f) => [...f, { id: cur, top }]);
+    setStack((s) => s.slice(0, -1));
   }, [showToast]);
+
+  const goForward = useCallback(() => {
+    const next = forwardRef.current[forwardRef.current.length - 1];
+    if (!next) {
+      showToast('Nothing to go forward to');
+      return;
+    }
+    positions.current[next.id] = next.top;
+    setForward((f) => f.slice(0, -1));
+    setStack((s) => [...s, next.id]);
+  }, [showToast]);
+
+  const titleOf = (id: string) => [...ARTICLES, ...customArticles].find((a) => a.id === id)?.title ?? id;
 
   const activateFocused = useCallback((requireDwell = true) => {
     const id = focusedRef.current;
@@ -276,9 +296,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   );
 
   // Latest callbacks for the animation loop, without restarting it.
-  const api = useRef({ handleEvent, activateFocused, goBack, togglePause });
+  const api = useRef({ handleEvent, activateFocused, goBack, goForward, togglePause });
   useEffect(() => {
-    api.current = { handleEvent, activateFocused, goBack, togglePause };
+    api.current = { handleEvent, activateFocused, goBack, goForward, togglePause };
   });
 
   // Line-lock: measure the article's real line height and restore its place.
@@ -451,6 +471,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           record('back');
           api.current.goBack();
           break;
+        case 'KeyF':
+          api.current.goForward();
+          break;
         case 'KeyS':
           record('smile');
           api.current.goBack();
@@ -485,7 +508,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   }, [toast]);
 
   useEffect(() => {
-    setToast('Breathe out to move. Blink (or Space) to open.');
+    setToast('Breathe out to move. Blink (or Space) to open. Hold a full inhale to pull back.');
   }, []);
 
   const qualityHint = hud.present && hud.quality.level !== 'good' ? hud.quality.hint : null;
@@ -535,6 +558,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       <div className="reader-scroll" ref={scrollRef} tabIndex={0} aria-label={`Reading: ${article.title}`}>
         <NavContext.Provider value={navigateArticle}>
         <article className="reader-article">
+          {forward.length > 0 ? (
+            <button type="button" className="forward-chip tide-target" data-tide-target onClick={goForward}>
+              <span className="mono-label">Forward</span>
+              <span>{titleOf(forward[forward.length - 1]!.id)}</span>
+            </button>
+          ) : null}
           <header className="article-head">
             <p className="eyebrow">{article.kicker}</p>
             <h1>{article.title}</h1>

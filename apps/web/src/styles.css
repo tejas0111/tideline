@@ -1391,6 +1391,32 @@ kbd {
   align-items: flex-start;
 }
 
+.forward-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: var(--space-6);
+  padding: 10px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.forward-chip:hover {
+  background: var(--paper-deep);
+}
+
+.forward-chip .mono-label {
+  color: var(--tide);
+}
+
 .article-end a {
   font-family: var(--display);
   font-size: 1.2rem;

@@ -55,6 +55,14 @@ test.describe('hands-free reading flow', () => {
     // Space is the keyboard stand-in for a blink.
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'A field guide to your own tide' })).toBeVisible();
+
+    // Back, then forward again - the forward control is itself a blink target.
+    await page.keyboard.press('KeyB');
+    await expect(page.getByRole('heading', { name: 'The quiet channel' })).toBeVisible();
+    const forward = page.getByRole('button', { name: /Forward/ });
+    await expect(forward).toBeVisible();
+    await page.keyboard.press('KeyF');
+    await expect(page.getByRole('heading', { name: 'A field guide to your own tide' })).toBeVisible();
   });
 
   test('docs render markdown', async ({ page }) => {
