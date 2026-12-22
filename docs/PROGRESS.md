@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 49 - demo re-captured from the current build
+
+- Re-captured the app and re-rendered both cuts with a **marker-driven assemble script** (`assemble12.sh` computes every clip window from `markers.json`, so future refreshes follow the capture instead of hardcoded times).
+- The video now shows the current build, including the dwell ring on a sheet's Close button.
+- Master 75.7 s / 4.0 MB, social cut 59.7 s / 3.3 MB.
+- Known blemish: the closing caption slightly overlaps the recap's fine print for about a second.
+
 ## Iteration 48 - consent with one switch
 
 - Consent happens before the camera starts, so breath cannot drive it. Instead the consent screen now has an opt-in **Hands-free setup** scan: focus moves through the controls every 2.5 s with a filling ring, and the whole switch is Space or Enter (Escape stops). It is native focus, so screen readers announce each control and activation uses the browser's own button semantics.
