@@ -29,6 +29,12 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 31 - hands-free configuration
+
+- The pause menu is now a four-item breath-scanned command menu: **Resume reading**, **High contrast on/off**, **Dwell-only commit on/off**, **End session**. One exhale moves, a blink activates, double blink resumes - so the two most important accessibility settings no longer require hands.
+- Keyboard parity: arrow keys move, Space activates.
+- **Verified:** 13 Playwright flows pass, build clean.
+
 ## Iteration 30 - tunable dwell and honest blink display
 
 - Dispatched 3 fresh isolated judges (round 7).

@@ -21,22 +21,23 @@ import { useModal } from '../lib/useModal';
 import { Wordmark } from './Wordmark';
 
 /** The pause menu is a dialog too: focused on open, Tab trapped, Escape resumes. */
+interface MenuItem {
+  label: string;
+  action: () => void;
+}
+
 function PauseMenu({
   index,
   onIndex,
-  onResume,
-  onEnd,
+  items,
+  onClose,
 }: {
   index: number;
   onIndex: (i: number) => void;
-  onResume: () => void;
-  onEnd: () => void;
+  items: MenuItem[];
+  onClose: () => void;
 }) {
-  const ref = useModal<HTMLDivElement>(onResume);
-  const items = [
-    { label: 'Resume reading', action: onResume },
-    { label: 'End session', action: onEnd },
-  ];
+  const ref = useModal<HTMLDivElement>(onClose);
   return (
     <div ref={ref} tabIndex={-1} className="pause-menu" role="menu" aria-label="Session controls">
       {items.map((item, i) => (
@@ -355,10 +356,24 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const menuOpen = paused && hud.present && !settingsOpen && recap === null && !waiting;
   menuOpenRef.current = menuOpen;
 
+  const menuItems: MenuItem[] = [
+    { label: 'Resume reading', action: togglePause },
+    {
+      label: `High contrast: ${settings.highContrast ? 'on' : 'off'}`,
+      action: () => setSettings((s) => ({ ...s, highContrast: !s.highContrast })),
+    },
+    {
+      label: `Dwell-only commit: ${settings.dwellOnly ? 'on' : 'off'}`,
+      action: () => setSettings((s) => ({ ...s, dwellOnly: !s.dwellOnly })),
+    },
+    { label: 'End session', action: openRecap },
+  ];
+  const menuItemsRef = useRef(menuItems);
+  menuItemsRef.current = menuItems;
+
   const chooseMenu = useCallback(() => {
-    if (menuIndex === 0) togglePause();
-    else openRecap();
-  }, [menuIndex, openRecap, togglePause]);
+    menuItemsRef.current[menuIndex]?.action();
+  }, [menuIndex]);
 
   const handleEvent = useCallback(
     (ev: TideEvent) => {
@@ -451,7 +466,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
         // In a scan menu, one completed exhale moves the choice.
         if (prevPhase.current === 'exhale' && out.breathPhase !== 'exhale') {
-          if (menuOpenRef.current) setMenuIndex((i) => (i + 1) % 2);
+          if (menuOpenRef.current) setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
           else if (recapOpenRef.current) setRecapIndex((i) => (i + 1) % 2);
         }
         prevPhase.current = out.breathPhase;
@@ -594,7 +609,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       switch (e.code) {
         case 'ArrowDown':
           if (menuOpenRef.current) {
-            setMenuIndex((i) => (i + 1) % 2);
+            setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
             e.preventDefault();
             break;
           }
@@ -603,7 +618,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           break;
         case 'ArrowUp':
           if (menuOpenRef.current) {
-            setMenuIndex((i) => (i + 1) % 2);
+            setMenuIndex((i) => (i + 1) % menuItemsRef.current.length);
             e.preventDefault();
             break;
           }
@@ -772,7 +787,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               : 'Come back into the frame and I will pick up where you left off.'}
           </p>
           {hud.present ? (
-            <PauseMenu index={menuIndex} onIndex={setMenuIndex} onResume={togglePause} onEnd={openRecap} />
+            <PauseMenu index={menuIndex} onIndex={setMenuIndex} items={menuItems} onClose={togglePause} />
           ) : null}
         </div>
       ) : null}

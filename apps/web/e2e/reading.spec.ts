@@ -112,7 +112,7 @@ test.describe('hands-free reading flow', () => {
     const resume = page.getByRole('menuitem', { name: /Resume reading/ });
     const end = page.getByRole('menuitem', { name: /End session/ });
     await expect(resume).toHaveClass(/is-active/);
-    await page.keyboard.press('ArrowDown');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     await expect(end).toHaveClass(/is-active/);
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeVisible();
