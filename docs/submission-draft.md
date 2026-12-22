@@ -37,6 +37,8 @@ What makes it different from a breath toy:
 
 The video is a real screen capture of the running app. **This build environment has no camera and no Presage API key**, so the signals in the video come from Tideline's deterministic replay - clearly labeled "demo signals" in the UI - flowing through the exact same `SignalFrame` contract and gesture engine as the live SDK path. The live adapter is real code in the repo; with a camera and a key you can run it in three commands (README).
 
+Record once, replay forever: the bridge can record a real session to JSONL (`TIDE_RECORD`) and replay it later with no camera or key (`TIDE_REPLAY`), so one genuine capture becomes a genuine demo.
+
 ## Code
 
 https://github.com/tejas0111/tideline
