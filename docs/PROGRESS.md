@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 29 - round-6 judges: live-path bugs fixed
+
+- **Round-6 judges:** sponsor engineer **6/7/7** (top third, Accessibility prize advocate); veteran developer **7/8/7** (top third, conditional shortlist; independently ran axe on nine states with zero WCAG A/AA violations); user **6/7/7** (top third).
+- **Fixed two live-path bugs they found, both mine:**
+  - `framesSeen` was declared but never incremented, so a successful live calibration would always report "No signal measured". The camera e2e now waits for the "Your tide is set." summary, which fails if the counter is dead.
+  - metrics decoding now uses `@smartspectra/node-sdk/messages` `decodeMetrics` (falling back to `setMetricsClass` + the root decoder). The root decoder returns a raw Buffer unless a class is registered, and the adapter discarded Buffers - live frames could have vanished.
+- **Privacy mismatch fixed:** `TIDE_RECORD` is now disclosed in `docs/privacy.md` as an opt-in developer recorder (off by default, local file, never enabled by Tideline).
+- **HUD labels** now scale with the reader text size.
+- **Verified:** bridge 13 tests, 13 Playwright flows, typecheck and build clean.
+
 ## Iteration 27 - claims vs code pass
 
 - Audited every claim in `docs/submission-draft.md` and `README.md` against the source. Fixed 6 in the submission and 2 in the README:
