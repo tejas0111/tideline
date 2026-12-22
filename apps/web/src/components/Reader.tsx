@@ -85,6 +85,7 @@ const initialHud: HudState = {
     gate: 'ok',
   },
   fps: 0,
+  armed: false,
 };
 
 export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
@@ -213,6 +214,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     (ev: TideEvent) => {
       switch (ev.type) {
         case 'blink':
+          // While paused, only the long blink (resume) is honored from face
+          // signals. Keyboard shortcuts still work - they are deliberate.
+          if (ev.kind !== 'long' && engineRef.current?.paused) break;
           if (ev.kind === 'single') activateFocused();
           else if (ev.kind === 'double') goBack();
           else togglePause();
@@ -344,6 +348,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             source: mode === 'live' && streamLive.current ? 'live' : 'demo',
             diagnostics: out.diagnostics,
             fps: fps.current,
+            armed: now - focusedAt.current >= 450,
           });
           setPaused(out.paused);
         }

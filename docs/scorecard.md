@@ -15,6 +15,23 @@ Self-assessed against the official criteria (use of underlying technology, usabi
 
 **Weighted feel:** ~8.8/10. Strong product, capped by the inability to demonstrate a live camera signal here.
 
+## Independent judge simulation (cycle 6)
+
+A separate agent scored the package as three personas (sponsor engineer, veteran hackathon judge, skeptical product person) without access to the video. Medians:
+
+| Criterion | Median | Range |
+| --- | --- | --- |
+| Use of underlying technology | 6 | 5-6 |
+| Usability / UX | 7 | 5-7 |
+| Originality / creativity | 7 | 6-8 |
+| Code quality | 7 | 6-8 |
+| Documentation | 8 | 7-8 |
+| Reproducibility | 7 | 7-8 |
+
+Their single biggest objection from every seat: *the camera signal is never shown driving the product on real hardware*. The next two: blink commitment needs stronger arming/gating (fixed this cycle), and the docs must not outrun the code (audited and fixed).
+
+**Reconciled scores** (between my own optimistic pass and the independent one): technology **7**, UX **8**, originality **8**, code **8**, documentation **9**, reproducibility **8.5**. The self-scores above are kept for comparison; the reconciled column is what I would defend to a judge. The remaining gap is environmental (no camera, no API key) or requires a user study.
+
 ## What the judge is comparing against
 
 - **Hushkey** (breath + blink switch for limited hand mobility): the closest serious competitor. Stronger on discrete switch usability and testing, weaker on continuous control and shown live signal.

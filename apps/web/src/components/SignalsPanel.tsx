@@ -82,6 +82,10 @@ export function SignalsPanel({ hud, onClose }: { hud: HudState; onClose: () => v
             <dt>Gate</dt>
             <dd className={d.gate === 'ok' ? 'gate-ok' : 'gate-blocked'}>{d.gate}</dd>
           </div>
+          <div>
+            <dt>Focus armed</dt>
+            <dd className={hud.armed ? 'gate-ok' : 'gate-blocked'}>{hud.armed ? 'yes - blink commits' : 'settling'}</dd>
+          </div>
         </dl>
         <button
           type="button"

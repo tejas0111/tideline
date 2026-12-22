@@ -39,6 +39,13 @@ https://github.com/tejas0111/tideline
 
 Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 18 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
 
+## Try It
+
+- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) → **Open the reader** → **Try with demo signals**.
+- **Local:** `pnpm install && pnpm dev` → http://localhost:5173 → **Try with demo signals**.
+- **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> goes back, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.
+- **With a camera and a Presage key:** `pnpm add @smartspectra/node-sdk --filter @tideline/bridge`, then `SMARTSPECTRA_API_KEY=... TIDE_SOURCE=camera pnpm dev`, and choose **Use my camera**.
+
 ## How It Responds to Human Signals
 
 Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric bundles:

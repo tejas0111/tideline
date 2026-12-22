@@ -17,6 +17,8 @@ export interface HudState {
   source: 'demo' | 'live';
   diagnostics: EngineDiagnostics;
   fps: number;
+  /** True once the ring has been stable long enough for a blink to commit. */
+  armed: boolean;
 }
 
 interface Props {

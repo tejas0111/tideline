@@ -29,6 +29,19 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 6 - rules check, judge simulation, eval harness
+
+- **Rules check:** re-fetched the challenge page and rules. No change to deadline (Dec 27, 11:59 PM PT), criteria, categories or required elements.
+- **Research:** re-scanned the #presagechallenge tag. New entries since the last pass: Breath Map (singer breath), VitroBreath (glassblowing again), Vía Cóndor (smile-driven railway), STILL (breath stealth), PulseCadence (a breathing game with a WCAG AAA accessibility companion), Thump (heartbeat sharing), Hu-Tu-Tu (kabaddi on one breath). Games still dominate; the accessibility pool is getting stronger, not weaker.
+- **Judge simulation:** three personas scored the package (`docs/judge-simulation.md`). Medians: technology 6, UX 7, originality 7, code 7, docs 8, reproducibility 7. Unanimous biggest objection: no real camera capture. Second: blink arming/gating. Third: docs outrunning the code.
+- **Build:**
+  - `KeyD` toggles the Signal detail panel; the panel now shows whether the focus ring is armed.
+  - Face-driven single/double blinks are ignored while paused (keyboard shortcuts still work), closing the "commit while paused" gap.
+  - New evaluation harness `packages/signal-engine/eval/harness.ts`: nine scripted scenarios (steady, shallow/deep exhale, look-away, poor light + blink, talking, double blink, normal/held inhale) with measured metrics and asserted invariants. Report at `docs/eval.md`. Engine suite is now 29 tests.
+- **Video:** re-captured the current build (including the Signal detail panel) and re-rendered both the 75.7 s demo and the 59.7 s cut.
+- **Scores (reconciled):** technology 7, UX 8, originality 8, code 8, docs 9, reproducibility 8.5.
+- **Top open risk:** no live camera evidence. **Next cycle target:** demo/write-up polish and any further reliability evidence, unless hardware becomes available.
+
 ## Iteration 5 - independent review & CI
 
 - Dispatched an independent senior-review subagent (`docs/review-independent.md`). It found real defects, not style nits:
