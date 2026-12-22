@@ -10,13 +10,12 @@ For this tutorial choose **Try with demo signals** - it behaves like a live sess
 
 ## 2. Calibrate
 
-Choose **Start calibration** and follow five short steps:
+Choose **Start calibration** and follow four short steps:
 
 1. **Settle in** - look at the camera, blink normally.
 2. **Breathe all the way in** - fill your chest and hold at the top.
 3. **Let it all the way out** - slow and complete.
 4. **Blink twice** - slow, deliberate.
-5. **One smile** - a real one.
 
 You will see a breath gauge and a progress line. If a step is awkward, press **Skip calibration**; Tideline will auto-range instead. When the summary appears, press **Start reading**.
 

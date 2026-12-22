@@ -26,7 +26,10 @@ describe('bridge demo stream', () => {
       ws.on('open', () => resolve());
       ws.on('error', reject);
     });
-    await new Promise((r) => setTimeout(r, 500));
+    const deadline = Date.now() + 5000;
+    while (messages.filter((m) => m.type === 'frame').length < 5 && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
     ws.close();
 
     expect(messages[0]?.type).toBe('hello');

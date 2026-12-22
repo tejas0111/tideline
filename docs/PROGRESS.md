@@ -29,6 +29,12 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 40 - stale artifacts regenerated
+
+- **Round-12 judges so far:** sponsor **7/8/8** (ranked top, Accessibility prize advocate); user **7/6/7**; veteran pending.
+- Fixed what they caught: the committed eval table was out of date (regenerated from the harness), a stale test count was removed from the judging guide, the tutorial no longer lists a smile calibration step that no longer exists, the bridge stream test now waits for real frames instead of a fixed 500 ms, and the README screenshots were regenerated from the current build.
+- **Verified:** bridge 14 tests pass.
+
 ## Iteration 39 - demo video refreshed
 
 - Re-captured the current build. The capture script was updated because demo mode now skips calibration (the old script waited for a button that no longer exists).

@@ -12,7 +12,7 @@
 | Look away for 2 s | 10.0 | 2.688 | 0.896 | 0 | 0/0/0 | 1 | 1 |
 | Poor light while blinking | 8.0 | 0.757 | 0.624 | 0 | 0/0/0 | 0 | 0 |
 | Talking for 3 s | 8.0 | 0.821 | 0.624 | 0 | 0/0/0 | 0 | 0 |
-| Two blinks 250 ms apart | 6.0 | 1.45 | 0.896 | 0 | 0/1/0 | 0 | 0 |
+| Two blinks 250 ms apart (settled breath) | 6.0 | 0 | 0 | 0 | 0/1/0 | 0 | 0 |
 | Normal inhale (no rewind) | 4.0 | 0 | 0 | 0 | 0/0/0 | 0 | 0 |
 | Held full inhale (deliberate rewind) | 5.0 | -1.049 | 0.35 | -0.35 | 0/0/0 | 0 | 0 |
 
