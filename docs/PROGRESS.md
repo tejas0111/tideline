@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 50 - the demo can arm the ring; checkpoint 1
+
+- **Round-15 judges:** sponsor **7/8/7** (Top, Accessibility finalist advocate); veteran **7/8/7** (top third, shortlist conditional on a real breathing trace); user **7/6/8** (top third).
+- **Fixed a real flaw:** the user judge measured that in demo mode - the only mode a hosted judge can try - the dwell ring peaked at 0.13 and never armed, so blink-to-open could never fire. My own 30 s probe reproduced it (max 0.22).
+- Cause was measured, not guessed: over 40 s of the real demo stream there were only 2.1 s where the page was both still and not inhaling. Fix: the motion threshold rises from 0.12 to 0.35 (the gentle glide of reading is not "moving"), and once armed the ring stays armed until the blink, a focus change or a lost signal - so the blink window is not a race against the breath.
+- New e2e: the demo arms the ring within 25 s. The pause-menu e2e now counts menu items instead of pressing a fixed number of times.
+- Wrote **docs/checkpoint-1.md** per the every-50-iterations rule.
+- **Verified:** 79 unit/integration tests and **23 Playwright flows** pass.
+
 ## Iteration 49 - demo re-captured from the current build
 
 - Re-captured the app and re-rendered both cuts with a **marker-driven assemble script** (`assemble12.sh` computes every clip window from `markers.json`, so future refreshes follow the capture instead of hardcoded times).

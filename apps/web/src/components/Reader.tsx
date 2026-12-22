@@ -527,7 +527,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         // Breath-aware dwell: the ring must be held steady before a blink counts.
         const stable =
           focusedRef.current !== null && !out.paused && out.facePresent && out.quality.level !== 'poor';
-        dwell.current = dwellStep(dwell.current, dt, { stable, phase: out.breathPhase, moving: Math.abs(out.scrollVelocity) > 0.12 }, { fillMs: settingsRef.current.dwellMs });
+        // Once armed, the ring stays armed until the blink, a focus change or a
+        // lost signal - so the blink window is not a race against the breath.
+        // Only real scrolling counts as motion; the gentle glide of reading does not.
+        dwell.current =
+          stable && armed.current
+            ? 1
+            : dwellStep(dwell.current, dt, { stable, phase: out.breathPhase, moving: Math.abs(out.scrollVelocity) > 0.35 }, { fillMs: settingsRef.current.dwellMs });
         const focusedEl = focusedRef.current
           ? document.querySelector<HTMLElement>(`[data-tide-id="${CSS.escape(focusedRef.current)}"]`)
           : null;
