@@ -53,6 +53,10 @@
 
 Endpoints: `GET /health`, `WS /signals`. Messages are `hello`, `status` or `frame`.
 
+## Signal detail panel
+
+The **Signals** button in the reader opens a live table of the decision chain: source, render fps, normalized breath level, phase, slope, smoothed scroll target, blink state and last blink duration, smile hold, quality/hint, and the current **gate**. The gate is one of `ok`, `no-face`, `poor-quality`, `paused` or `talking` - exactly why an action was or was not allowed. It can be copied as JSON for a bug report. Pulse and HRV are context only and never gate anything.
+
 ## Keyboard controls
 
 Arrow down/up scroll, Space opens, B goes back, S goes back, P pauses, Esc ends the session.

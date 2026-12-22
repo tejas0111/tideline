@@ -178,6 +178,26 @@ describe('presence', () => {
   });
 });
 
+describe('diagnostics', () => {
+  it('reports the gate that stopped an action', () => {
+    const e = makeEngine();
+    expect(e.push(f(0, { present: false })).diagnostics.gate).toBe('no-face');
+    expect(e.push(f(40, { quality: 'poor' })).diagnostics.gate).toBe('poor-quality');
+    expect(e.push(f(80, { talking: true })).diagnostics.gate).toBe('talking');
+    expect(e.push(f(120)).diagnostics.gate).toBe('ok');
+    e.setPaused(true);
+    expect(e.push(f(160)).diagnostics.gate).toBe('paused');
+  });
+
+  it('exposes the decision chain for a frame', () => {
+    const e = makeEngine();
+    const { out } = ramp(e, 0, 0.95, 0.4, 600);
+    expect(out.diagnostics.slope).toBeLessThan(0);
+    expect(out.diagnostics.targetVelocity).toBeGreaterThan(0);
+    expect(out.diagnostics.lastBlinkMs).toBeNull();
+  });
+});
+
 describe('focus ladder', () => {
   const targets = [
     { id: 'a', top: 100, height: 40 },

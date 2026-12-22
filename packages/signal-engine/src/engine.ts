@@ -5,6 +5,7 @@ import {
   type Calibration,
   type EngineOptions,
   type EngineOutput,
+  type GateReason,
   type TideEvent,
 } from './types';
 
@@ -46,6 +47,9 @@ export class TideEngine {
   private pausedManual = false;
   private breakSuggested = false;
   private deepInhaleMs = 0;
+  private targetVelocity = 0;
+  private lastBlinkMs: number | null = null;
+  private lastGate: GateReason = 'ok';
 
   constructor(options: EngineOptions = {}) {
     this.opts = {
@@ -136,8 +140,18 @@ export class TideEngine {
     const alpha = 1 - Math.exp(-dt / 120);
     this.velocity += (target - this.velocity) * alpha;
     if (Math.abs(this.velocity) < 0.003) this.velocity = 0;
+    this.targetVelocity = target;
     // Safety: if we cannot see a usable face, or the user paused, stop now.
     if (!present || quality.level === 'poor' || this.paused) this.velocity = 0;
+    this.lastGate = !present
+      ? 'no-face'
+      : quality.level === 'poor'
+        ? 'poor-quality'
+        : this.paused
+          ? 'paused'
+          : frame.face.talking
+            ? 'talking'
+            : 'ok';
 
     // Blink classification, gated on a usable signal.
     if (present && quality.level !== 'poor') this.classifyBlink(frame, events);
@@ -163,6 +177,15 @@ export class TideEngine {
       events,
       quality,
       facePresent: present,
+      diagnostics: {
+        slope,
+        targetVelocity: this.targetVelocity,
+        deepInhaleMs: this.deepInhaleMs,
+        blinkActive: this.blinkActive,
+        lastBlinkMs: this.lastBlinkMs,
+        smileFrames: this.smileFrames,
+        gate: this.lastGate,
+      },
     };
   }
 
@@ -193,6 +216,7 @@ export class TideEngine {
       this.blinkActive = false;
       const dur = t - this.blinkStart;
       if (dur >= this.opts.minBlinkMs && dur <= this.opts.maxBlinkMs) {
+        this.lastBlinkMs = dur;
         if (dur >= this.opts.longBlinkMs) {
           this.pendingSingleAt = null;
           events.push({ type: 'blink', kind: 'long', t });

@@ -29,6 +29,7 @@ Millions of people can read but cannot reliably use a mouse or keyboard - hand t
 - **A blink commits.** The focus ring sits on the next link in reading order; one blink opens it. Two quick blinks (or a smile) go back. A long blink pauses.
 - **Looking away pauses.** Face presence gates every action. Poor light or no face means no motion and no clicks - Tideline stops instead of guessing.
 - **Bring your own text.** Paste an article, drop in a `.txt`/`.md`, and read it hands-free.
+- **Show your work.** A Signal detail panel exposes the decision chain (breath level, slope, scroll target, blink duration, gate reason, fps), so you can see exactly why an action happened - or didn't.
 
 Pulse and HRV are shown for context only. They never decide anything - they are slower and noisier than breath, and pretending otherwise would be dishonest.
 

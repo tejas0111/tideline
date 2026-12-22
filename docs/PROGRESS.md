@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 4 - depth
+
+- Added `EngineDiagnostics` (slope, target velocity, deep-inhale timer, blink state/duration, smile frames, gate reason) with 2 new tests; 18 engine tests total.
+- Added the Signal detail panel to the reader (fps, breath level, phase, slope, scroll target, blink, smile hold, quality, gate) with a copy-as-JSON action.
+- Bridge now performs camera discovery and an authenticated device-readiness check when the SDK is present, and surfaces both in the status stream.
+- Full suite after the change: 27 unit/integration tests + 3 Playwright e2e flows, typecheck and build all pass.
+- Scorecard: technology 8.0 (was 7.5). The live-capture gap is environmental.
+
 ## Iteration 3 - verify
 
 - Fresh clone from https://github.com/tejas0111/tideline into `/data/workspace/tideline`: `pnpm install`, `pnpm -r test` (25/25), `pnpm -r typecheck`, `pnpm --filter @tideline/web build` all pass from the README alone.

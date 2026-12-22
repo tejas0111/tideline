@@ -1,4 +1,5 @@
 import type { QualitySample } from '@tideline/protocol';
+import type { EngineDiagnostics } from '@tideline/signal-engine';
 import { BreathRibbon } from './BreathRibbon';
 import { formatClock } from '../lib/reading';
 
@@ -14,6 +15,8 @@ export interface HudState {
   elapsedMs: number;
   progress: number;
   source: 'demo' | 'live';
+  diagnostics: EngineDiagnostics;
+  fps: number;
 }
 
 interface Props {

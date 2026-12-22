@@ -1,0 +1,12 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+await page.goto('http://localhost:5173/#/read');
+await page.getByRole('button', { name: 'Try with demo signals' }).click();
+await page.getByRole('button', { name: /Skip calibration/ }).click();
+await page.waitForTimeout(2500);
+await page.getByRole('button', { name: 'Signals' }).click();
+await page.waitForTimeout(600);
+await page.screenshot({ path: '/var/tmp/tideline/shots/09-signals.png' });
+console.log('ok');
+await browser.close();

@@ -1674,6 +1674,63 @@ kbd {
   outline-offset: 1px;
 }
 
+.signals-sheet {
+  width: min(460px, 100%);
+}
+
+.signal-rows {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.signal-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.signal-rows dt {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  flex: none;
+}
+
+.signal-rows dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meter {
+  display: inline-block;
+  width: 84px;
+  height: 6px;
+  background: var(--paper-deep);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--tide);
+  transition: width 120ms linear;
+}
+
+.gate-ok { color: var(--tide); }
+.gate-blocked { color: var(--ember); }
+
 /* ============================================================
    Responsive
    ============================================================ */

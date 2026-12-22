@@ -38,6 +38,22 @@ export interface EngineOutput {
   events: TideEvent[];
   quality: import('@tideline/protocol').QualitySample;
   facePresent: boolean;
+  diagnostics: EngineDiagnostics;
+}
+
+export type GateReason = 'ok' | 'no-face' | 'poor-quality' | 'paused' | 'talking';
+
+/** The decision chain behind the current frame, exposed for the UI and tests. */
+export interface EngineDiagnostics {
+  /** Normalized breath slope, level per second. */
+  slope: number;
+  /** Velocity before smoothing, -1..1. */
+  targetVelocity: number;
+  deepInhaleMs: number;
+  blinkActive: boolean;
+  lastBlinkMs: number | null;
+  smileFrames: number;
+  gate: GateReason;
 }
 
 export interface FocusTarget {

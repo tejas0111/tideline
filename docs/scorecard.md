@@ -6,7 +6,7 @@ Self-assessed against the official criteria (use of underlying technology, usabi
 
 | Criterion | Score | Why |
 | --- | --- | --- |
-| **Use of underlying technology** | **7.5** | Real `@smartspectra/node-sdk` adapter: breathing + cardio + face bundles, `decodeMetrics`, validation-status mapping, telemetry off, presence gating, a pure engine that consumes every signal. Loses points because this sandbox has no camera or API key, so the submission cannot show a live captured signal - only a labeled replay through the same contract. |
+| **Use of underlying technology** | **8** | Real `@smartspectra/node-sdk` adapter: breathing + cardio + face bundles, `decodeMetrics`, validation-status mapping, camera discovery, authenticated device-readiness check, telemetry off, presence gating, and a pure engine that consumes every signal. A live Signal detail panel exposes the decision chain. Still not 9: this sandbox has no camera or API key, so the submission cannot show a live captured signal - only a labeled replay through the same contract. |
 | **Usability / UX** | **9** | One screen, one job: consent → calibrate → read. Focus ring always shows what a blink will do; 450 ms arming prevents accidental activation; line-locked motion stops dead; look-away pauses; keyboard fallback; 375 px layouts; reduced motion; high-contrast palette (AA); empty/loading/error states; visible pause and end. No user study is the only real gap. |
 | **Originality / creativity** | **8.5** | The continuous breath-as-joystick + blink-to-commit + line-lock grammar is not present in the verified field; the framing (no hardware, no tube, no gaze) is fresh. Docked because "breath + reading" is adjacent to a Round One winner (Breathmarks) and blink interactions are popular this round. |
 | **Code quality** | **9** | Strict TypeScript across four packages, pure engine with no DOM/camera coupling, 25 tests (engine, protobuf mapping, real WebSocket integration, UI helpers), stable React link components, no dead debug code, small modules. |
@@ -29,6 +29,7 @@ Tideline's edge: a full control grammar aimed at a disability use case, with cal
 1. **Iteration 1 (concept):** a breath-scroll reader with blink select. Weakness: no reason a judge would remember it; no distinction from "another breath app".
 2. **Iteration 2 (sharpen):** added line-locked scrolling, blink arming with a visible dwell dot, deliberate-only rewind, look-away pause, focus hysteresis, end-of-article focus fallback, paste-your-own-text, and an honest multi-signal grammar. Competitor recon and a hostile red-team review drove the changes.
 3. **Iteration 3 (evidence):** built the demo video from a real screen capture, verified the bridge end-to-end over WebSocket, and verified a fresh clone. Technology stays the lowest score because the environment has no camera; documented rather than faked.
+4. **Iteration 4 (depth):** added a live Signal detail panel (slope, target, blink duration, gate reason, fps), engine diagnostics with 2 new tests, camera discovery and an authenticated device-readiness check in the bridge. Technology 7.5 → 8. The live-capture gap remains environmental, not a code gap.
 
 ## Known weaknesses (not fixed)
 

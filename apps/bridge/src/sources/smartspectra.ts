@@ -8,12 +8,16 @@ import { mapMetrics, mapValidation, type RawMetrics } from '../mapping';
  * installs it. The dynamic import keeps this file compiling without it.
  */
 interface SmartSpectraModule {
-  SmartSpectraSDK: new (options: {
-    apiKey: string;
-    requestedMetrics: number[];
-    enableTelemetry: boolean;
-    logLevel?: number;
-  }) => SmartSpectraSdk;
+  SmartSpectraSDK: {
+    new (options: {
+      apiKey: string;
+      requestedMetrics: number[];
+      enableTelemetry: boolean;
+      logLevel?: number;
+    }): SmartSpectraSdk;
+    /** Static discovery helper documented in the Node.js guide. */
+    availableCameras?: () => Array<{ id: string; name: string | null }>;
+  };
   breathingMetrics: readonly number[];
   cardioMetrics: readonly number[];
   faceMetrics: readonly number[];
@@ -28,6 +32,8 @@ interface SmartSpectraSdk {
   on(event: 'error', cb: (code: number, message: string, retryable: boolean) => void): unknown;
   useCamera(selection: unknown, options?: { width?: number; height?: number }): unknown;
   useFile(path: string, options?: { interframeDelayMs?: number }): unknown;
+  /** Authenticated readiness verdict; absent on older SDK builds. */
+  checkDeviceReadiness?: () => Promise<{ verdict: string; reason: string }>;
   start(): void;
   stopAsync(): Promise<void>;
   destroy(): Promise<void>;
@@ -101,7 +107,22 @@ export async function startSmartSpectraSource(opts: CameraSourceOptions): Promis
   });
 
   if (opts.videoPath) sdk.useFile(opts.videoPath, { interframeDelayMs: 33 });
-  else sdk.useCamera(mod.CameraSelection.default, { width: 1280, height: 720 });
+  else {
+    try {
+      const cameras = mod.SmartSpectraSDK.availableCameras?.() ?? [];
+      opts.onStatus?.('starting', `cameras found: ${cameras.length}`);
+    } catch (err) {
+      opts.onStatus?.('starting', `camera discovery unavailable: ${(err as Error).message}`);
+    }
+    sdk.useCamera(mod.CameraSelection.default, { width: 1280, height: 720 });
+  }
+
+  try {
+    const readiness = await sdk.checkDeviceReadiness?.();
+    if (readiness) opts.onStatus?.('running', `device readiness: ${readiness.verdict} - ${readiness.reason}`);
+  } catch (err) {
+    opts.onStatus?.('running', `device readiness check failed: ${(err as Error).message}`);
+  }
 
   sdk.start();
   opts.onStatus?.('running', opts.videoPath ? `reading ${opts.videoPath}` : 'camera started');

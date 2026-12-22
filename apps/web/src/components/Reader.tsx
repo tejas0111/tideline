@@ -15,6 +15,7 @@ import {
 import { Hud, type HudState } from './Hud';
 import { SettingsSheet } from './SettingsSheet';
 import { AddTextSheet } from './AddTextSheet';
+import { SignalsPanel } from './SignalsPanel';
 import { Wordmark } from './Wordmark';
 
 const MAX_PX_PER_SECOND = 280;
@@ -74,6 +75,16 @@ const initialHud: HudState = {
   elapsedMs: 0,
   progress: 0,
   source: 'demo',
+  diagnostics: {
+    slope: 0,
+    targetVelocity: 0,
+    deepInhaleMs: 0,
+    blinkActive: false,
+    lastBlinkMs: null,
+    smileFrames: 0,
+    gate: 'ok',
+  },
+  fps: 0,
 };
 
 export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
@@ -98,6 +109,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const lastHud = useRef(0);
   const lastFocus = useRef(0);
   const line = useRef<LineLock>({ step: 30, target: 0, current: 0, phase: 0 });
+  const fps = useRef(0);
+  const fpsFrames = useRef(0);
+  const fpsAt = useRef(0);
+  const [signalsOpen, setSignalsOpen] = useState(false);
 
   const stream = useSignalStream(mode, (f) => {
     latestRef.current = f;
@@ -274,6 +289,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         }
         historyRef.current.push(out.breathLevel);
         if (historyRef.current.length > 90) historyRef.current.shift();
+        fpsFrames.current += 1;
+        if (now - fpsAt.current >= 1000) {
+          fps.current = Math.round((fpsFrames.current * 1000) / (now - fpsAt.current));
+          fpsFrames.current = 0;
+          fpsAt.current = now;
+        }
         for (const ev of out.events) api.current.handleEvent(ev);
 
         if (now - lastFocus.current > 120 && el) {
@@ -309,6 +330,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             elapsedMs: now - startRef.current,
             progress: el ? readingProgress(el.scrollTop, el.scrollHeight, el.clientHeight) : 0,
             source: mode === 'live' && streamLive.current ? 'live' : 'demo',
+            diagnostics: out.diagnostics,
+            fps: fps.current,
           });
           setPaused(out.paused);
         }
@@ -385,6 +408,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         <div className="reader-top-actions">
           <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>
             {paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" className="icon-button" onClick={() => setSignalsOpen(true)}>
+            Signals
           </button>
           <button type="button" className="icon-button" onClick={() => setAddOpen(true)}>
             Add text
@@ -483,6 +509,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       ) : null}
 
       {addOpen ? <AddTextSheet onSubmit={addText} onClose={() => setAddOpen(false)} /> : null}
+      {signalsOpen ? <SignalsPanel hud={hud} onClose={() => setSignalsOpen(false)} /> : null}
     </div>
   );
 }
