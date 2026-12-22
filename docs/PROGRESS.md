@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 7 - ring arming and gesture collisions
+
+- Added a visible **arming ring** around the focused target: a rounded ring wipes around the link over the 450 ms window in which a blink is ignored, so commitment is never a surprise. The HUD shows `ring armed` / `ring settling`.
+- Removed the redundant outline (one ring, not two).
+- Collision fix: a smile no longer undoes the page while talking (a smile is part of speech) or while paused. New test; engine suite is 30 tests.
+- The "what the ring means" article now explains the arming window.
+- Verified: web typecheck and build pass, 3 e2e flows pass, engine suite 30/30. Screenshot of the armed ring reviewed.
+- Scores: UX 8 → 8.5 (reconciled). Top open risk is still the missing live capture.
+
 ## Iteration 6 - rules check, judge simulation, eval harness
 
 - **Rules check:** re-fetched the challenge page and rules. No change to deadline (Dec 27, 11:59 PM PT), criteria, categories or required elements.

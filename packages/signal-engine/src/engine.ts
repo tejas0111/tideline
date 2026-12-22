@@ -241,7 +241,9 @@ export class TideEngine {
 
   private classifySmile(frame: SignalFrame, t: number, usable: boolean, events: TideEvent[]): void {
     const expr = (frame.face.expression ?? '').toLowerCase();
-    const isSmile = usable && /smil|happy|joy|grin/.test(expr);
+    // A smile is part of speech and should not undo a page mid-sentence, and a
+    // paused session ignores face-driven actions (keyboard still works).
+    const isSmile = usable && !frame.face.talking && !this.paused && /smil|happy|joy|grin/.test(expr);
     if (isSmile) {
       this.neutralFrames = 0;
       this.smileFrames++;

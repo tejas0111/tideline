@@ -125,7 +125,8 @@ export const ARTICLES: Article[] = [
       <>
         <p>
           The thin ring is the next thing you can act on. It moves down the page in reading order as you scroll, and
-          it only ever sits on something that can actually be opened.
+          it only ever sits on something that can actually be opened. When it lands, the ring draws itself once -
+          that half second is the arming window, so an ordinary blink cannot fire a link by accident.
         </p>
         <ul>
           <li><strong>Breathe out</strong> to move forward. A deeper exhale moves faster. <strong>Breathe in</strong> to slow down, or pull back a little at the end of a deep inhale.</li>

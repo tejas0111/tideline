@@ -182,6 +182,18 @@ describe('smile → back', () => {
     const r = hold(e, first.endMs + 30, 0.5, 300, { expression: 'smile' });
     expect(r.events.filter((x) => x.type === 'smile')).toHaveLength(0);
   });
+
+  it('does not fire while talking (a smile is part of speech) or paused', () => {
+    const e = makeEngine();
+    const talking = hold(e, 0, 0.5, 300, { expression: 'smile', talking: true });
+    expect(talking.events.filter((x) => x.type === 'smile')).toHaveLength(0);
+    const paused = makeEngine();
+    paused.setPaused(true);
+    const p = hold(paused, 0, 0.5, 300, { expression: 'smile' });
+    expect(p.events.filter((x) => x.type === 'smile')).toHaveLength(0);
+    const ok = hold(e, talking.endMs + 2200, 0.5, 300, { expression: 'smile' });
+    expect(ok.events.filter((x) => x.type === 'smile')).toHaveLength(1);
+  });
 });
 
 describe('presence', () => {

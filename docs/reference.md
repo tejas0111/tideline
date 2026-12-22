@@ -20,6 +20,8 @@
 | Double blink | Back | Two closures within 650 ms |
 | Long blink | Pause / resume | Closure longer than 800 ms |
 | Smile | Back | 2 s refractory period |
+
+The focus ring arms: a target must stay under the ring for 450 ms before a blink commits. The ring draws itself during that window, and the HUD says `ring armed` when a blink will count. Face-driven single/double blinks are ignored while paused (a long blink still resumes); keyboard shortcuts always work.
 | Look away | Pause | Resumes 500 ms after you return |
 
 ## `TideEngine` options

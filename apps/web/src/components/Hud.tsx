@@ -61,6 +61,10 @@ export function Hud({ hud, onPause, onEnd, onSettings }: Props) {
       </dl>
       <div className="hud-actions">
         <span className={`source-chip ${hud.source}`}>{hud.source === 'live' ? 'live camera' : 'demo signals'}</span>
+        <span className={`ring-state ${hud.armed ? 'is-armed' : ''}`} aria-live="polite">
+          <i aria-hidden="true" />
+          {hud.armed ? 'ring armed' : 'ring settling'}
+        </span>
         <button type="button" className="icon-button" onClick={onPause} aria-label={hud.paused ? 'Resume reading' : 'Pause reading'}>
           {hud.paused ? 'Resume' : 'Pause'}
         </button>

@@ -1273,6 +1273,7 @@ kbd {
 }
 
 .article-body a.tide-target {
+  position: relative;
   color: var(--tide);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1282,9 +1283,28 @@ kbd {
   transition: background 160ms var(--ease), outline-color 160ms var(--ease);
 }
 
+.article-end a {
+  position: relative;
+}
+
+/* The arming ring: it wipes around the target over the 450 ms in which a
+   blink would be ignored, so a click never feels like it came from nowhere. */
+.tide-target.is-focused::before {
+  content: '';
+  position: absolute;
+  inset: -5px -6px;
+  border: 2px solid var(--tide);
+  border-radius: 5px;
+  pointer-events: none;
+  animation: arm-ring 450ms linear both;
+}
+
+@keyframes arm-ring {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.5; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
 .article-body a.tide-target.is-focused {
-  outline: 2px solid var(--tide);
-  outline-offset: 4px;
   background: var(--foam);
 }
 
@@ -1322,8 +1342,7 @@ kbd {
 }
 
 .article-end a.is-focused {
-  outline: 2px solid var(--tide);
-  outline-offset: 4px;
+  background: var(--foam);
 }
 
 /* HUD */
@@ -1730,6 +1749,35 @@ kbd {
 
 .gate-ok { color: var(--tide); }
 .gate-blocked { color: var(--ember); }
+
+.ring-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.ring-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-soft);
+  background: transparent;
+}
+
+.ring-state.is-armed {
+  color: var(--tide);
+}
+
+.ring-state.is-armed i {
+  border-color: var(--tide);
+  background: var(--tide);
+}
 
 /* ============================================================
    Responsive
