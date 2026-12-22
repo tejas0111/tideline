@@ -130,7 +130,7 @@ pnpm -r typecheck
 pnpm --filter @tideline/web e2e   # Playwright: consent → read → blink → pause → end
 ```
 
-25 unit/integration tests and 3 browser end-to-end tests at the time of writing.
+27 unit/integration tests and 3 browser end-to-end tests at the time of writing.
 
 ## Known limitations (honest list)
 

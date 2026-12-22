@@ -36,7 +36,7 @@ The video is a real screen capture of the running app. **This build environment 
 
 https://github.com/tejas0111/tideline
 
-Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 16 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
+Monorepo: `packages/signal-engine` (pure TypeScript gesture engine, 18 unit tests), `apps/bridge` (SmartSpectra adapter + WebSocket service), `apps/web` (React reader, landing, docs). Setup instructions are in the README; the demo runs with `pnpm install && pnpm dev` and needs no hardware.
 
 ## How It Responds to Human Signals
 
