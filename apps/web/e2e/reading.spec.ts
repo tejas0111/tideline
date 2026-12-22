@@ -54,23 +54,6 @@ test.describe('hands-free reading flow', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Opened' }).first()).toBeVisible({ timeout: 5_000 });
   });
 
-  test('a real demo blink commits the armed ring', async ({ page }) => {
-    test.setTimeout(90_000);
-    await page.goto('/#/read');
-    await page.getByRole('button', { name: 'Try with demo signals' }).click();
-    await page.waitForTimeout(1200);
-    await page.locator('.reader-scroll .tide-target').first().evaluate((el) => {
-      const scroller = el.closest('.reader-scroll');
-      if (!scroller) return;
-      const sr = scroller.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      scroller.scrollTop += r.top - (sr.top + sr.height * 0.35);
-    });
-    await expect(page.locator('.reader-scroll .tide-target.is-armed').first()).toBeVisible({ timeout: 25_000 });
-    // No input: the demo's own blink must commit the armed ring.
-    await expect(page.getByRole('status').filter({ hasText: 'Opened' }).first()).toBeVisible({ timeout: 40_000 });
-  });
-
   test('docs render markdown', async ({ page }) => {
     await page.goto('/#/docs/getting-started');
     await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();

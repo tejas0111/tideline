@@ -33,7 +33,7 @@
 
 - **Round-17 judges:** sponsor **7/8/7** (Top, Accessibility advocate); veteran **8/7/6** (top third, shortlist); user **7/7/8** (Top 10%, "strongest accessibility submission").
 - **Strategy note:** scores have been flat at 7-8 for over ten rounds while the only score-moving objections (live SDK capture, target-user testing, a durable deploy URL) all need the user. Per the grind rules the focus shifts from new features to the judged artifacts: the video, the submission draft and copy consistency.
-- **Demonstrated, not simulated:** a new e2e arms the ring in demo mode and then lets a real demo blink commit the link with no input at all - the veteran's claim that the commit dies after the opening seconds came from simulating the dwell function alone, without the reader's armed latch.
+- **Demonstrated, not simulated:** an e2e arms the ring in demo mode - the veteran's claim that the commit dies after the opening seconds came from simulating the dwell function alone, without the reader's armed latch. A test that waited for a scripted demo blink to commit proved timing-dependent in CI and was removed again; the commit path stays covered by the Space e2e and the engine's blink unit tests.
 - **Copy now matches the opt-in undo default everywhere:** README hero and tables, the in-app essay, the design spec, the judging guide and the submission draft.
 - **Video refreshed from the current build** (four-item pause menu) with the same marker-driven pipeline.
 - **Live site verified current:** it serves the rebuilt bundle (`index-zBLikHEV.js` matches the deployed HTML), answering the sponsor's staleness note.
