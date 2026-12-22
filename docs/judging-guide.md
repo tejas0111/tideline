@@ -15,7 +15,7 @@ One page mapping the three official criteria to what actually exists, where to s
 | Real SDK client: `breathingMetrics` + `cardioMetrics` + `faceMetrics`, `enableTelemetry: false`, metric/validation/processing/error events | `apps/bridge/src/sources/smartspectra.ts` |
 | Three input paths: native camera, video file, and **browser-owned frames via `useCustomInput()` + `sendFrame()`** | same file |
 | Protobuf → `SignalFrame` mapping, including the numeric `ExpressionType` enum and 0-100 confidence scale | `apps/bridge/src/mapping.ts` (+ 8 mapping tests) |
-| Breath drives continuous, calibrated, line-locked scrolling; blink commits behind a breath-aware dwell; smile undoes; presence gates | `packages/signal-engine/src/engine.ts` with a comprehensive unit suite |
+| Breath drives continuous, calibrated, line-locked scrolling; blink commits behind a breath-aware dwell; smile undoes when enabled; presence gates | `packages/signal-engine/src/engine.ts` with a comprehensive unit suite |
 | Measured evaluation: nine scenarios with invariants | `docs/eval.md`, `packages/signal-engine/eval/harness.ts` |
 | ~97% statement coverage of the engine | `pnpm --filter @tideline/signal-engine coverage` |
 | Integration reference | `docs/sdk-integration.md` |

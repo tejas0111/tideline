@@ -14,7 +14,7 @@ Millions of people can read but cannot reliably use a mouse or keyboard: hand tr
 2. **Calibrate** (~20 s) → inhale, exhale, blink naturally, smile once. Tideline learns *your* ranges.
 3. **Read** → an article fills the screen. Breath scrolls it continuously: a deeper exhale moves faster, a pause stops it, inhaling pulls back.
 4. **Act** → the next link/button in reading order gets a focus ring. A blink opens it.
-5. **Undo** → a smile goes back. Look away and everything pauses.
+5. **Undo** → a smile goes back (opt-in, off by default). Look away and everything pauses.
 
 ## The "aha" moment
 

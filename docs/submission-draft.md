@@ -22,14 +22,15 @@ What makes it different from a breath toy:
 
 - **Continuous, calibrated breath control.** The SmartSpectra breathing waveform drives velocity, not a binary trigger. A short calibration (about 16 seconds) maps your own inhale/exhale range; a deeper exhale moves faster and a pause stops dead.
 - **Line-locked movement.** Breath accumulates into reading-line detents, so the page glides like a damped dial instead of drifting. It is the difference between a scrollbar and a steering wheel.
-- **A complete gesture grammar.** Breath moves, blink commits, double-blink or smile undoes, long blink pauses, look-away waits. The ring shows what a blink will open, and it visibly arms before a blink counts.
+- **A complete gesture grammar.** Breath moves, blink commits, long blink pauses, look-away waits; smile or double-blink can undo (off by default, since ordinary expressions can fire them). The ring shows what a blink will open, and it visibly arms before a blink counts.
 - **Honest failure.** No face or bad light means no motion and no clicks. It never guesses.
 - **Show your work.** A Signal detail panel exposes the live decision chain - breath level, slope, scroll target, blink duration, gate reason, fps - so you can see exactly why an action happened or didn't.
 - **Bring your own text.** Paste an article or open a `.txt`/`.md` and read it hands-free.
 - **A session artifact, not a dashboard.** Ending a session draws your reading's tide chart from your own breath - time, breaths, links opened - and it is never saved unless you choose to keep it.
 - **Accessibility is tested, not claimed.** Automated axe audits cover the landing page, consent, calibration, reader, signal panel, recap, docs and privacy page with zero WCAG A/AA violations.
 - **Adjustable to the person.** Text size, breath sensitivity, direction, reduced motion, a real high-contrast mode, undo gestures on/off, and a **dwell-only commit** for people who cannot blink reliably.
-- **Never trapped.** The pause screen is itself a breath-scanned menu (Resume / End), the sheets and menus trap focus and close with Escape, and the session can always be ended without hands.
+- **Hands-free from the first screen.** Consent runs on a single-switch scan (Space or Enter is the whole switch), calibration's actions and every sheet use the same dwell grammar as the reader, and the pause screen is itself a breath-scanned menu - so the session can be started and ended without hands.
+- **Never trapped.** The sheets and menus trap focus and close with Escape, and there is always a keyboard fallback.
 
 ## Demo
 
@@ -61,7 +62,7 @@ Tideline is built on a four-verb grammar, and each verb is mapped to the signal 
 | --- | --- | --- |
 | **Move** | breath | Continuous, analog, quiet, and available to almost everyone |
 | **Commit** | blink | Discrete, fast, hard to mistake for anything else |
-| **Undo** | smile or double blink | Deliberately different from commit, and low effort |
+| **Undo** | smile or double blink (opt-in) | Deliberately different from commit, and low effort |
 | **Wait** | looking away | Presence is the safety channel: nothing commits without a face |
 
 The ring fills with breath-aware dwell before a blink counts, the page advances in reading-line detents rather than pixels, and nothing commits while the face is gone, the light is bad, or the session is paused. That is the whole product, and it is why the camera is load-bearing rather than decorative.
@@ -74,7 +75,7 @@ Tideline requests the SmartSpectra **breathing**, **cardio** and **face** metric
 | --- | --- |
 | Chest/abdomen breathing trace | Continuous scroll velocity and direction, accumulated into line steps |
 | Blink detection | Commits the focused reading target (with a breath-aware dwell ring so an involuntary blink cannot click) |
-| Expression classification | A smile undoes the last navigation |
+| Expression classification | A smile undoes the last navigation when undo gestures are enabled |
 | Face presence / validation status | Look-away pauses; poor quality freezes actions; hints are shown |
 | Breathing rate, pulse | Shown in the HUD for context only - never used to decide anything. HRV is decoded but not displayed in v1. |
 
