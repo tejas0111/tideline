@@ -29,7 +29,7 @@ What makes it different from a breath toy:
 
 ## Demo
 
-[Demo video (75 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) · [Source](https://github.com/tejas0111/tideline)
+[Demo video (75 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [60 s cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) · [Source](https://github.com/tejas0111/tideline)
 
 The video is a real screen capture of the running app. **This build environment has no camera and no Presage API key**, so the signals in the video come from Tideline's deterministic replay - clearly labeled "demo signals" in the UI - flowing through the exact same `SignalFrame` contract and gesture engine as the live SDK path. The live adapter is real code in the repo; with a camera and a key you can run it in three commands (README).
 

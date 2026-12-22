@@ -29,6 +29,21 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 5 - independent review & CI
+
+- Dispatched an independent senior-review subagent (`docs/review-independent.md`). It found real defects, not style nits:
+  - single-blink timer could fire while a second blink was still closed, and pending singles survived look-away;
+  - the SDK's documented expression shape is `{ scores: [{ type, confidence }] }`, which the mapper did not read - smile would never fire live;
+  - the bridge opened the camera at boot, before consent, and bound all interfaces without an Origin check;
+  - a replay fallback could still be labeled "live camera";
+  - stale frames were replayed forever if the socket stalled;
+  - going back reset the article to the top;
+  - icon buttons were 36 px despite the 44 px claim, and reduced motion only affected CSS.
+- Fixed all of them: blink confirmation now waits for open eyes and is cleared when gated; expression scores are read by max confidence; the bridge binds 127.0.0.1, rejects non-local Origins, starts the camera only when a consented client connects, and stops it when the last client leaves; the server re-announces the real source; frames older than 600 ms are downgraded to "signal lost"; per-article scroll positions are restored; icon buttons are 44 px and the mobile top bar wraps; reduced motion removes scroll easing.
+- GitHub Actions CI now passes both jobs (unit/typecheck/build and Playwright) after fixing the pnpm version conflict, lockfile drift, build-script approval, and Playwright resolution. See the `CI` badge on the repo.
+- Suite: 30 unit/integration tests (20 engine, 5 bridge, 5 web) + 3 Playwright flows.
+- Disk: moved the `explainer-video` engine to `/data/tools/explainer-video` because the root disk filled up.
+
 ## Iteration 4 - depth
 
 - Added `EngineDiagnostics` (slope, target velocity, deep-inhale timer, blink state/duration, smile frames, gate reason) with 2 new tests; 18 engine tests total.

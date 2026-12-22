@@ -38,4 +38,4 @@ Tideline's edge: a full control grammar aimed at a disability use case, with cal
 - Breath control is tiring over long sessions; only a break nudge and pause exist.
 - Expression classification is person-dependent; the smile has a blink alternative.
 - The live site URL runs on the sandbox and is not permanent; the GitHub repo is.
-- The optional 60-second social cut was superseded by the 75-second main cut in the time available.
+- The 60-second social cut exists (`docs/demo/tideline-social-60s.mp4`) but drops the privacy section to hit the time limit.
