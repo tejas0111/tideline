@@ -177,6 +177,13 @@ describe('blink classification', () => {
     expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(true);
   });
 
+  it('honors blink options when no calibration is set', () => {
+    const e = new TideEngine({ longBlinkMs: 1200 });
+    const t = hold(e, 0, 0.5, 900, { blink: true }).endMs;
+    const r = hold(e, t + 30, 0.5, 100, { blink: false });
+    expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(false);
+  });
+
   it('adapts blink thresholds to the calibrated blink', () => {
     const e = makeEngine();
     e.setCalibration({ ...calibration, blinkMs: 500 });

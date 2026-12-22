@@ -9,7 +9,6 @@ import {
   loadSettings,
   readingProgress,
   saveSettings,
-  velocityToPixels,
   type ReaderSettings,
 } from '../lib/reading';
 import { Hud, type HudState } from './Hud';
@@ -19,7 +18,6 @@ import { SignalsPanel } from './SignalsPanel';
 import { SessionRecap } from './SessionRecap';
 import { Wordmark } from './Wordmark';
 
-const MAX_PX_PER_SECOND = 280;
 const MAX_LINES_PER_SECOND = 4;
 
 interface LineLock {

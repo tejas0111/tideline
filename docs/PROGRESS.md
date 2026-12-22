@@ -16,7 +16,7 @@
 - Rebuild/deploy the site with the final video.
 - Submission draft final pass + scorecard (Phase 6).
 - Optional 60 s social cut.
-- Sync the repo to `/data/workspace/tideline` (persistent) and keep it updated.
+- Keep the persistent copy of the repo in sync with the working tree.
 
 **Decisions**
 - Keep Tideline; do not pivot to a game. Accessibility pool is smaller, the curator publicly wants blink-to-click, and the multi-signal grammar is unique in the verified field.
@@ -209,7 +209,7 @@
 
 ## Iteration 3 - verify
 
-- Fresh clone from https://github.com/tejas0111/tideline into `/data/workspace/tideline`: `pnpm install`, `pnpm -r test` (25/25), `pnpm -r typecheck`, `pnpm --filter @tideline/web build` all pass from the README alone.
+- Fresh clone from https://github.com/tejas0111/tideline into a clean directory: `pnpm install`, `pnpm -r test` (25/25), `pnpm -r typecheck`, `pnpm --filter @tideline/web build` all pass from the README alone.
 - Live site QA at 4173: video element wired to the real MP4 + poster, docs and privacy routes render, consent flow opens, **zero console errors**.
 - Scorecard written at `docs/scorecard.md`: technology 7.5 (no live capture possible here), UX 9, originality 8.5, code 9, docs 9.5, reproducibility 9.5.
 - Deployed build rebuilt with the final video; URL unchanged.

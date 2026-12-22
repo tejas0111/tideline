@@ -67,6 +67,12 @@ export class TideEngine {
       resumeAfterPresentMs: options.resumeAfterPresentMs ?? 500,
       breakAfterMs: options.breakAfterMs ?? 20 * 60 * 1000,
     };
+    this.blinkProfile = {
+      minBlinkMs: this.opts.minBlinkMs,
+      maxBlinkMs: this.opts.maxBlinkMs,
+      longBlinkMs: this.opts.longBlinkMs,
+      doubleGapMs: this.opts.doubleBlinkGapMs,
+    };
   }
 
   setCalibration(calibration: Calibration): void {

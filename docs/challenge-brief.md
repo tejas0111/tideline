@@ -57,7 +57,7 @@ Disclose: how camera consent is obtained; any storage, sharing, retention, delet
 
 ## Assumptions made where the page is ambiguous
 
-1. **Paths**: this project's `/docs/...` means `/data/workspace/tideline/docs/...` (project-relative), not the filesystem root.
+1. **Paths**: `/docs/...` in this brief means the project's own `docs/` directory (project-relative), not the filesystem root.
 2. **Deadline**: 2026-12-27 23:59 PT; I plan for the earlier PT reading of 23:59 PST-8 as a safety margin.
 3. **Live signals in this build environment**: this sandbox has no camera and no Presage API key. The app therefore ships a first-class real SDK path plus a clearly labeled replay/demo mode, and the submission states this honestly. Judges with a camera + key can run the live path from the README.
 4. **Hosting**: "public hosting optional" per the rules; this submission still ships a live docs/demo URL and a public repo as required.
