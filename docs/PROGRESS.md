@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 10 - session artifact (originality)
+
+- **Rules check:** re-fetched the challenge page. No change (same deadline, criteria, categories, required elements).
+- **Research:** revisited the Round One winners for the "keepsake" pattern (`docs/research/keepsakes.md`): winning entries end with an artifact that transduces the signal into something personal (a glass vessel, annotated margins, a physical display). Applied that pattern.
+- Built `packages/signal-engine/src/session.ts`: pure session summary (active time excluding pauses, breath count with hysteresis, average rate, opens/backs/smiles/pauses, deepest breath, downsampled chart path, SVG path helper) with 6 new tests.
+- Built the **session recap**: ending a session shows "Your tide." - the breath chart with action markers, six stats, and explicit options: Done, Read again, Keep the chart (downloads the SVG, user-initiated only). Nothing is stored.
+- E2E updated: End/Escape now opens the recap and Done returns to consent - 4/4 flows pass.
+- Scores: originality **8.5** (was 8); UX stays **9**.
+- **Top open risk:** the demo video does not yet include the recap beat. **Next cycle target:** refresh the video with the recap (or verify it is not worth the churn), then continue on reliability.
+
 ## Iteration 9 - browser-owned camera
 
 - **User feedback:** the web UI never asked for camera permission and had no real camera path.

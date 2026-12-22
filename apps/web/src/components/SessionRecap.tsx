@@ -1,0 +1,112 @@
+import { useRef } from 'react';
+import { chartPath, type SessionSummary } from '@tideline/signal-engine';
+import { formatClock } from '../lib/reading';
+
+interface Props {
+  summary: SessionSummary;
+  onDone: () => void;
+  onReadAgain: () => void;
+}
+
+const W = 720;
+const H = 170;
+const PAD = 10;
+
+/**
+ * The end-of-session artifact: your breath drew this. It is never stored -
+ * only the breath levels and action times already in memory are used - and
+ * downloading it is an explicit choice.
+ */
+export function SessionRecap({ summary, onDone, onReadAgain }: Props) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const d = chartPath(summary.path, W, H, PAD);
+  const area = d ? `${d} L ${W - PAD} ${H - PAD} L ${PAD} ${H - PAD} Z` : '';
+  const xFor = (t: number) => PAD + (summary.durationMs > 0 ? t / summary.durationMs : 0) * (W - PAD * 2);
+  const marks = summary.actions.filter((a) => a.kind === 'open' || a.kind === 'back' || a.kind === 'smile');
+
+  const download = () => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tideline-session.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const stats: Array<[string, string]> = [
+    ['Reading', formatClock(summary.activeMs)],
+    ['Breaths', String(summary.breaths)],
+    ['Breath rate', summary.avgBreathRate ? `${summary.avgBreathRate}/min` : '--'],
+    ['Opened', String(summary.opens)],
+    ['Went back', String(summary.backs)],
+    ['Pauses', String(summary.pauses)],
+  ];
+
+  return (
+    <div className="recap" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+      <div className="recap-inner">
+        <p className="eyebrow">Session complete</p>
+        <h1 id="recap-title" className="display">Your tide.</h1>
+        <p className="lede">
+          Every breath you took while reading left this line. Nothing was saved - the chart lives in this tab until you
+          close it.
+        </p>
+
+        <figure className="recap-figure">
+          <svg
+            ref={svgRef}
+            viewBox={`0 0 ${W} ${H}`}
+            className="recap-chart"
+            role="img"
+            aria-label={`Breath chart: ${summary.breaths} breaths over ${formatClock(summary.activeMs)}, ${summary.opens} links opened, ${summary.backs} times back.`}
+            preserveAspectRatio="none"
+          >
+            <title>Your reading tide</title>
+            <line x1={PAD} x2={W - PAD} y1={H / 2} y2={H / 2} className="chart-baseline" />
+            {area ? <path d={area} className="chart-fill" /> : null}
+            {d ? <path d={d} className="chart-line" /> : null}
+            {marks.map((m, i) => (
+              <line
+                key={`${m.kind}-${i}`}
+                x1={xFor(m.t)}
+                x2={xFor(m.t)}
+                y1={PAD}
+                y2={H - PAD}
+                className={`chart-mark mark-${m.kind}`}
+              />
+            ))}
+          </svg>
+          <figcaption className="mono-label">
+            breath over time · <span className="legend-open">link opened</span> ·{' '}
+            <span className="legend-back">back</span>
+          </figcaption>
+        </figure>
+
+        <dl className="recap-stats">
+          {stats.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="button-row">
+          <button type="button" className="btn primary" onClick={onDone}>
+            Done
+          </button>
+          <button type="button" className="btn ghost" onClick={onReadAgain}>
+            Read again
+          </button>
+          <button type="button" className="btn ghost" onClick={download}>
+            Keep the chart
+          </button>
+        </div>
+        <p className="fine">The chart is generated from this session only. Saving it is your choice.</p>
+      </div>
+    </div>
+  );
+}

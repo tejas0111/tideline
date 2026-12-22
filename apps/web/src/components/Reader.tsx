@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
-import { TideEngine, pickFocusTarget, type Calibration, type TideEvent } from '@tideline/signal-engine';
+import { TideEngine, pickFocusTarget, summarizeSession, type Calibration, type SessionAction, type SessionPoint, type SessionSummary, type TideEvent } from '@tideline/signal-engine';
 import { ARTICLES, articleById, type Article } from '../content/articles';
 import { useSignalStream, type SourceMode } from '../lib/useSignalStream';
 import {
@@ -16,6 +16,7 @@ import { Hud, type HudState } from './Hud';
 import { SettingsSheet } from './SettingsSheet';
 import { AddTextSheet } from './AddTextSheet';
 import { SignalsPanel } from './SignalsPanel';
+import { SessionRecap } from './SessionRecap';
 import { Wordmark } from './Wordmark';
 
 const MAX_PX_PER_SECOND = 280;
@@ -114,6 +115,33 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const fpsFrames = useRef(0);
   const fpsAt = useRef(0);
   const [signalsOpen, setSignalsOpen] = useState(false);
+  const sessionPoints = useRef<SessionPoint[]>([]);
+  const sessionActions = useRef<SessionAction[]>([]);
+  const lastPointAt = useRef(0);
+  const prevPaused = useRef(false);
+  const [recap, setRecap] = useState<SessionSummary | null>(null);
+  const recapRef = useRef(false);
+  recapRef.current = recap !== null;
+
+  const record = useCallback((kind: SessionAction['kind']) => {
+    sessionActions.current.push({ t: performance.now() - startRef.current, kind });
+  }, []);
+
+  const openRecap = useCallback(() => {
+    setRecap(summarizeSession(sessionPoints.current, sessionActions.current));
+  }, []);
+
+  const resetSession = useCallback(() => {
+    sessionPoints.current = [];
+    sessionActions.current = [];
+    prevPaused.current = false;
+    lastPointAt.current = 0;
+    startRef.current = performance.now();
+    setRecap(null);
+    setStack(['quiet-channel']);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    line.current = { ...line.current, target: 0, current: 0, phase: 0 };
+  }, []);
 
   const stream = useSignalStream(mode, (f) => {
     latestRef.current = f;
@@ -142,9 +170,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const showToast = useCallback((message: string) => setToast(message), []);
 
   const navigateArticle = useCallback((id: string) => {
+    record('open');
     if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
     setStack((s) => [...s, id]);
-  }, []);
+  }, [record]);
 
   const goBack = useCallback(() => {
     if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
@@ -218,10 +247,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           // signals. Keyboard shortcuts still work - they are deliberate.
           if (ev.kind !== 'long' && engineRef.current?.paused) break;
           if (ev.kind === 'single') activateFocused();
-          else if (ev.kind === 'double') goBack();
-          else togglePause();
+          else if (ev.kind === 'double') {
+            record('back');
+            goBack();
+          } else togglePause();
           break;
         case 'smile':
+          record('smile');
           goBack();
           break;
         case 'pause':
@@ -305,6 +337,14 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         }
         historyRef.current.push(out.breathLevel);
         if (historyRef.current.length > 90) historyRef.current.shift();
+        if (now - lastPointAt.current > 200) {
+          lastPointAt.current = now;
+          sessionPoints.current.push({ t: out.t, level: out.breathLevel });
+        }
+        if (out.paused !== prevPaused.current) {
+          prevPaused.current = out.paused;
+          sessionActions.current.push({ t: out.t, kind: out.paused ? 'pause' : 'resume' });
+        }
         fpsFrames.current += 1;
         if (now - fpsAt.current >= 1000) {
           fps.current = Math.round((fpsFrames.current * 1000) / (now - fpsAt.current));
@@ -379,9 +419,11 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           e.preventDefault();
           break;
         case 'KeyB':
+          record('back');
           api.current.goBack();
           break;
         case 'KeyS':
+          record('smile');
           api.current.goBack();
           break;
         case 'KeyP':
@@ -391,7 +433,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           setSignalsOpen((v) => !v);
           break;
         case 'Escape':
-          onEnd();
+          if (recapRef.current) onEnd();
+          else openRecap();
           break;
       }
     };
@@ -404,7 +447,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
     };
-  }, [onEnd]);
+  }, [onEnd, openRecap, record]);
 
   useEffect(() => {
     if (!toast) return;
@@ -439,7 +482,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           <button type="button" className="icon-button" onClick={() => setSettingsOpen(true)}>
             Settings
           </button>
-          <button type="button" className="icon-button quiet" onClick={onEnd}>
+          <button type="button" className="icon-button quiet" onClick={openRecap}>
             End
           </button>
         </div>
@@ -537,6 +580,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
       {addOpen ? <AddTextSheet onSubmit={addText} onClose={() => setAddOpen(false)} /> : null}
       {signalsOpen ? <SignalsPanel hud={hud} onClose={() => setSignalsOpen(false)} /> : null}
+      {recap ? <SessionRecap summary={recap} onDone={onEnd} onReadAgain={resetSession} /> : null}
     </div>
   );
 }

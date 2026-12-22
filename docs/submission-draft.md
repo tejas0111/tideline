@@ -26,6 +26,7 @@ What makes it different from a breath toy:
 - **Honest failure.** No face or bad light means no motion and no clicks. It never guesses.
 - **Show your work.** A Signal detail panel exposes the live decision chain - breath level, slope, scroll target, blink duration, gate reason, fps - so you can see exactly why an action happened or didn't.
 - **Bring your own text.** Paste an article or open a `.txt`/`.md` and read it hands-free.
+- **A session artifact, not a dashboard.** Ending a session draws your reading's tide chart from your own breath - time, breaths, links opened - and it is never saved unless you choose to keep it.
 
 ## Demo
 

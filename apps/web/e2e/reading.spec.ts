@@ -27,8 +27,11 @@ test.describe('hands-free reading flow', () => {
     await page.keyboard.press('KeyP');
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeHidden();
 
-    // End returns to consent.
+    // End returns to consent through the session recap.
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: 'Your tide.' })).toBeVisible();
+    await expect(page.getByText('Breaths')).toBeVisible();
+    await page.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('heading', { name: 'Before we look at you.' })).toBeVisible();
   });
 
