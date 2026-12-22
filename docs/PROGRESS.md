@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 32 - strategy shift: evidence over features
+
+- **Why the strategy changes (grind rule):** across the last ~10 judge cycles the medians have stayed flat at roughly technology 7, UX 8, originality 7. The product is at its hardware ceiling, and feature churn has recently introduced regressions (three live-path bugs found by judges in one cycle). So the focus moves from new features to **verified evidence and submission quality**.
+- Measured coverage for the engine package (`pnpm --filter @tideline/signal-engine coverage`, v8): **97.46% statements, 93.46% branches, 96.15% functions**. The demo signal generator was the gap at 6.8%; new tests for determinism, range, scheduled blinks/smiles, look-away and light warnings bring it to 100% statements. Engine suite is now **52 tests**.
+- `docker build --check .` (BuildKit 29.8.2): **"Check complete, no warnings found"** - the Dockerfile is validated even though the image cannot be built in this disk budget.
+- Full workspace: **75 unit/integration tests** (3 protocol, 52 engine, 6 web, 14 bridge), `hygiene: clean`.
+- Round-8 judges dispatched.
+
 ## Iteration 31 - hands-free configuration
 
 - The pause menu is now a four-item breath-scanned command menu: **Resume reading**, **High contrast on/off**, **Dwell-only commit on/off**, **End session**. One exhale moves, a blink activates, double blink resumes - so the two most important accessibility settings no longer require hands.

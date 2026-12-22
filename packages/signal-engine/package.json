@@ -12,12 +12,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "lint": "echo 'no lint configured'",
-    "eval": "vitest run test/eval.test.ts"
+    "eval": "vitest run test/eval.test.ts",
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@tideline/protocol": "workspace:*"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "2.1.9",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

@@ -28,3 +28,19 @@
 ## What it does not prove
 
 It models the decision rules, not the sensor: no camera noise, no anatomy variation, no fatigue, no real user. It cannot compensate for the missing live capture in this environment. It is evidence that the engine behaves as specified - not that a person with limited hand mobility will find it comfortable. That needs a user study.
+
+## Coverage
+
+`pnpm --filter @tideline/signal-engine coverage` (v8), snapshot at the time of writing:
+
+| File | Statements | Branches | Functions |
+| --- | --- | --- | --- |
+| All files | 97.46 | 93.46 | 96.15 |
+| engine.ts | 96.76 | 93.45 | 92.30 |
+| dwell.ts | 100 | 100 | 100 |
+| focus.ts | 100 | 86.66 | 100 |
+| session.ts | 96.42 | 95 | 100 |
+| demo.ts | 100 | 90.90 | 100 |
+| types.ts | 100 | 100 | 100 |
+
+The command is the source of truth; these numbers move with every commit.
