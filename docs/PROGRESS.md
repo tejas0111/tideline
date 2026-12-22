@@ -29,6 +29,12 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 48 - consent with one switch
+
+- Consent happens before the camera starts, so breath cannot drive it. Instead the consent screen now has an opt-in **Hands-free setup** scan: focus moves through the controls every 2.5 s with a filling ring, and the whole switch is Space or Enter (Escape stops). It is native focus, so screen readers announce each control and activation uses the browser's own button semantics.
+- Dwellable/scan targets: the camera-consent checkbox, both source choices, the docs link and the scan toggle itself.
+- **Verified:** 79 unit/integration tests and **22 Playwright flows**, including a new e2e that enables the scan, activates the checkbox with Space, and watches it advance to the next control.
+
 ## Iteration 47 - settings from the pause menu
 
 - The breath-scanned pause menu gained a **Reading settings** item (it closes the menu before opening the sheet, so two dialogs never stack). Every setting is now reachable without hands: pause, scan, choose.

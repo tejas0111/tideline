@@ -97,6 +97,20 @@ test.describe('hands-free reading flow', () => {
     await expect(page.getByRole('dialog', { name: 'Reading settings' })).toBeVisible();
   });
 
+  test('consent can be scanned with a single switch', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Hands-free setup' }).click();
+    // The scan moves focus itself; Space is the whole switch.
+    const box = page.getByRole('checkbox');
+    await expect(box).toBeFocused({ timeout: 5_000 });
+    await page.keyboard.press('Space');
+    await expect(box).toBeChecked();
+    // It keeps advancing on its own to the next control.
+    await expect(page.getByRole('button', { name: 'Use my camera' })).toBeFocused({ timeout: 6_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Hands-free setup' })).toBeVisible();
+  });
+
   test('dialogs trap focus and close on Escape', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();
