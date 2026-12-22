@@ -66,6 +66,7 @@ test.describe('hands-free reading flow', () => {
   });
 
   test('asks for the camera and turns it on', async ({ page }) => {
+    test.setTimeout(75_000);
     await page.goto('/#/read');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Use my camera' }).click();

@@ -110,11 +110,18 @@ describe('bridge demo stream', () => {
 
     const recorder = await createBridgeServer({ source: 'demo', recordPath: file });
     const ws = new WebSocket(`ws://127.0.0.1:${recorder.port}/signals`);
+    let received = 0;
+    ws.on('message', () => {
+      received += 1;
+    });
     await new Promise<void>((resolve, reject) => {
       ws.on('open', () => resolve());
       ws.on('error', reject);
     });
-    await new Promise((r) => setTimeout(r, 450));
+    // Wait for actual frames, not wall-clock time: a loaded machine may only
+    // deliver a handful of frames in any fixed window.
+    const deadline = Date.now() + 5000;
+    while (received < 10 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
     ws.close();
     await recorder.close();
 
@@ -134,7 +141,8 @@ describe('bridge demo stream', () => {
       ws2.on('open', () => resolve());
       ws2.on('error', reject);
     });
-    await new Promise((r) => setTimeout(r, 300));
+    const replayDeadline = Date.now() + 5000;
+    while (frames.length < 3 && Date.now() < replayDeadline) await new Promise((r) => setTimeout(r, 50));
     ws2.close();
 
     expect(frames.length).toBeGreaterThan(2);
