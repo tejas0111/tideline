@@ -84,6 +84,19 @@ test.describe('hands-free reading flow', () => {
     await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
   });
 
+  test('the pause menu reaches reading settings hands-free', async ({ page }) => {
+    await page.goto('/#/read');
+    await page.getByRole('button', { name: 'Try with demo signals' }).click();
+    await page.waitForTimeout(1200);
+    await page.keyboard.press('KeyP');
+    await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
+    // Resume, contrast, dwell-only, text size, scroll, then settings.
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(900);
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('dialog', { name: 'Reading settings' })).toBeVisible();
+  });
+
   test('dialogs trap focus and close on Escape', async ({ page }) => {
     await page.goto('/#/read');
     await page.getByRole('button', { name: 'Try with demo signals' }).click();

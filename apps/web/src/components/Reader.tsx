@@ -390,6 +390,14 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       label: `Scroll: ${settings.scrollMode}`,
       action: () => setSettings((s) => ({ ...s, scrollMode: s.scrollMode === 'step' ? 'continuous' : 'step' })),
     },
+    {
+      // Close the menu first so two dialogs never stack; settings opens alone.
+      label: 'Reading settings',
+      action: () => {
+        togglePause();
+        setSettingsOpen(true);
+      },
+    },
     { label: 'End session', action: openRecap },
   ];
   const menuItemsRef = useRef(menuItems);

@@ -29,6 +29,11 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 47 - settings from the pause menu
+
+- The breath-scanned pause menu gained a **Reading settings** item (it closes the menu before opening the sheet, so two dialogs never stack). Every setting is now reachable without hands: pause, scan, choose.
+- **Verified:** 79 unit/integration tests and **21 Playwright flows**, including an e2e that scans the menu to the new item and opens the settings dialog.
+
 ## Iteration 46 - calibration is hands-free
 
 - Calibration already receives real breath frames, so it now uses the reader's dwell grammar: a small `useDwellTargets` hook fills the ring on the nearest control during a steady breath, drains on an inhale, and a blink activates it once armed.
