@@ -148,6 +148,24 @@ describe('blink classification', () => {
     expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(true);
   });
 
+  it('does not confirm a single while a second blink is still closed', () => {
+    const e = makeEngine();
+    let t = hold(e, 0, 0.5, 200, { blink: true }).endMs;
+    t = hold(e, t + 30, 0.5, 120, { blink: false }).endMs;
+    t = hold(e, t + 30, 0.5, 900, { blink: true }).endMs;
+    const r = hold(e, t + 30, 0.5, 200, { blink: false });
+    expect(r.events.some((x) => x.type === 'blink' && x.kind === 'single')).toBe(false);
+    expect(r.events.some((x) => x.type === 'blink' && x.kind === 'long')).toBe(true);
+  });
+
+  it('drops a pending single when the user looks away', () => {
+    const e = makeEngine();
+    const t = hold(e, 0, 0.5, 200, { blink: true }).endMs;
+    const away = hold(e, t + 30, 0.5, 1200, { present: false });
+    const back = hold(e, away.endMs + 30, 0.5, 600);
+    expect([...away.events, ...back.events].some((x) => x.type === 'blink')).toBe(false);
+  });
+
   it('ignores blinks in poor quality', () => {
     const e = makeEngine();
     const t = hold(e, 0, 0.5, 300, { blink: true, quality: 'poor' }).endMs;

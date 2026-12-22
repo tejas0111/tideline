@@ -31,7 +31,7 @@ Millions of people can read but cannot reliably use a mouse or keyboard - hand t
 - **Bring your own text.** Paste an article, drop in a `.txt`/`.md`, and read it hands-free.
 - **Show your work.** A Signal detail panel exposes the decision chain (breath level, slope, scroll target, blink duration, gate reason, fps), so you can see exactly why an action happened - or didn't.
 
-Pulse and HRV are shown for context only. They never decide anything - they are slower and noisier than breath, and pretending otherwise would be dishonest.
+Pulse is shown for context only (HRV is decoded but not displayed in v1). It never decides anything - it is slower and noisier than breath, and pretending otherwise would be dishonest.
 
 ## 60-second quick start
 
@@ -84,7 +84,7 @@ flowchart LR
 | Blink detection | Select the focused target |
 | Expression classification | Smile = back |
 | Face landmarks / validation | Presence, look-away pause, quality hints |
-| Pulse rate, HRV | Displayed as context, never in the control path |
+| Pulse rate | Shown in the HUD as context; HRV is decoded but not displayed in v1 |
 | `enableTelemetry: false` | Telemetry is off in code |
 
 The integration lives in [`apps/bridge/src/sources/smartspectra.ts`](apps/bridge/src/sources/smartspectra.ts):

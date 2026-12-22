@@ -20,7 +20,7 @@ Camera frames are passed to the SmartSpectra SDK, which runs **in memory on your
 
 ## What is shared
 
-Nothing. Tideline has no account, no analytics, no ads, and no server-side storage. There is no optional AI service in the loop.
+Nothing. Tideline has no account, no analytics, no ads, and no server-side storage. Signals travel only from the SDK bridge on your own machine to the reader in your browser over localhost. There is no optional AI service in the loop.
 
 ## SDK telemetry
 

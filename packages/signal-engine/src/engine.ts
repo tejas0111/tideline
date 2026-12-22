@@ -155,7 +155,10 @@ export class TideEngine {
 
     // Blink classification, gated on a usable signal.
     if (present && quality.level !== 'poor') this.classifyBlink(frame, events);
-    else this.blinkActive = false;
+    else {
+      this.blinkActive = false;
+      this.pendingSingleAt = null;
+    }
 
     // Smile latch.
     this.classifySmile(frame, t, present && quality.level !== 'poor', events);
@@ -228,7 +231,9 @@ export class TideEngine {
         }
       }
     }
-    if (this.pendingSingleAt !== null && t - this.pendingSingleAt >= this.opts.singleBlinkDelayMs) {
+    // Never confirm a single while the eyes are closed: that closure may still
+    // turn out to be the second blink of a double, or a long blink.
+    if (!this.blinkActive && this.pendingSingleAt !== null && t - this.pendingSingleAt >= this.opts.singleBlinkDelayMs) {
       this.pendingSingleAt = null;
       events.push({ type: 'blink', kind: 'single', t });
     }

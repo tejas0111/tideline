@@ -38,6 +38,23 @@ function expressionLabel(v: unknown): string | null {
   if (typeof v === 'string') return v.toLowerCase();
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
+    // Documented SDK shape: { stable, timestamp, scores: [{ type, confidence }] }
+    if (Array.isArray(o.scores)) {
+      let bestType: unknown = null;
+      let bestConfidence = -1;
+      for (const raw of o.scores) {
+        if (!raw || typeof raw !== 'object') continue;
+        const score = raw as Record<string, unknown>;
+        const confidence = typeof score.confidence === 'number' ? score.confidence : 0;
+        if (confidence > bestConfidence) {
+          bestConfidence = confidence;
+          bestType = score.type;
+        }
+      }
+      if (typeof bestType === 'string') return bestType.toLowerCase();
+      if (typeof bestType === 'number') return `expression-${bestType}`;
+    }
+    // Tolerate simpler shapes from older builds or tests.
     for (const key of ['expression', 'label', 'value', 'name']) {
       const found = o[key];
       if (typeof found === 'string') return found.toLowerCase();

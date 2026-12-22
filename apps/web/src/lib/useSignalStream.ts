@@ -27,7 +27,8 @@ export function useSignalStream(mode: SourceMode, onFrame: (frame: SignalFrame) 
       let retry: number | undefined;
       const connect = () => {
         const host = window.location.hostname || 'localhost';
-        ws = new WebSocket(`ws://${host}:8787/signals`);
+      const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${host}:8787/signals`);
         ws.onopen = () => setStatus({ mode, connected: true, live: true, message: null });
         ws.onmessage = (ev) => {
           try {

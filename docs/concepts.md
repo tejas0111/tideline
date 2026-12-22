@@ -30,13 +30,13 @@ interface SignalFrame {
 }
 ```
 
-Every source - live camera, video file, replay - produces the same `SignalFrame`. The browser never knows which one it is, which is why the demo exercises the real engine.
+Every source - live camera, video file, replay - produces the same `SignalFrame`. The gesture engine never branches on the source; the UI labels it, which is why the demo exercises the real engine.
 
 ## The gesture engine
 
 `packages/signal-engine` is a pure state machine with no DOM and no camera:
 
-1. **Normalize** the raw chest trace. With calibration, against your recorded floor and ceiling; without it, against a rolling auto-range.
+1. **Normalize** the raw chest trace. With calibration, against your recorded floor and ceiling; without it, against a running auto-range.
 2. **Measure slope** over a short window. Rising = inhale, falling = exhale, flat = hold.
 3. **Velocity** is proportional to depth on an exhale, zero on a hold, and a small deliberate rewind only at the end of a deep inhale. Exponential smoothing keeps it from twitching.
 4. **Classify blinks** by duration: a normal closure is a click, two quick ones are back, a long one is pause. Singles wait out a short confirmation window so a double never fires two clicks.

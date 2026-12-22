@@ -13,7 +13,7 @@ describe('SDK mapping', () => {
       face: {
         blinking: [{ detected: false }, { detected: true }],
         talking: [{ detected: false }],
-        expression: [{ expression: 'Happy' }],
+        expression: [{ stable: true, timestamp: 10, scores: [{ type: 'neutral', confidence: 0.2 }, { type: 'Smile', confidence: 0.91 }] }],
       },
     };
     const frame = mapMetrics(raw, 1234, 'camera', true, { level: 'good', hint: null });
@@ -26,6 +26,14 @@ describe('SDK mapping', () => {
     expect(frame.cardio.hrvRmssd).toBeCloseTo(42.1);
     expect(frame.cardio.hrvStable).toBe(true);
     expect(frame.face.blink).toBe(true);
+    expect(frame.face.expression).toBe('smile');
+  });
+
+  it('reads the legacy single-label expression shape too', () => {
+    const frame = mapMetrics({ face: { expression: [{ expression: 'Happy' }] } }, 0, 'camera', true, {
+      level: 'good',
+      hint: null,
+    });
     expect(frame.face.expression).toBe('happy');
   });
 

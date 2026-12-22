@@ -116,9 +116,16 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
   const stream = useSignalStream(mode, (f) => {
     latestRef.current = f;
+    lastFrameAt.current = performance.now();
   });
   const streamLive = useRef(false);
   streamLive.current = stream.live;
+  const lastFrameAt = useRef(0);
+  const positions = useRef<Record<string, number>>({});
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const articleIdRef = useRef(articleId);
+  articleIdRef.current = articleId;
 
   // (Re)build the engine when calibration or input settings change.
   useEffect(() => {
@@ -134,24 +141,18 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const showToast = useCallback((message: string) => setToast(message), []);
 
   const navigateArticle = useCallback((id: string) => {
+    if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
     setStack((s) => [...s, id]);
-    focusedRef.current = null;
-    requestAnimationFrame(() => {
-      if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    });
   }, []);
 
   const goBack = useCallback(() => {
+    if (scrollRef.current) positions.current[articleIdRef.current] = scrollRef.current.scrollTop;
     setStack((s) => {
       if (s.length <= 1) {
         showToast('This is the first page');
         return s;
       }
       return s.slice(0, -1);
-    });
-    focusedRef.current = null;
-    requestAnimationFrame(() => {
-      if (scrollRef.current) scrollRef.current.scrollTop = 0;
     });
   }, [showToast]);
 
@@ -239,14 +240,16 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     api.current = { handleEvent, activateFocused, goBack, togglePause };
   });
 
-  // Line-lock: measure the article's real line height whenever it changes.
+  // Line-lock: measure the article's real line height and restore its place.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollTop = 0;
+    const y = positions.current[articleId] ?? 0;
+    el.scrollTop = y;
     const p = el.querySelector('.article-body p');
     const lh = p ? parseFloat(getComputedStyle(p).lineHeight) : 30;
-    line.current = { step: Number.isFinite(lh) && lh > 4 ? lh : 30, target: 0, current: 0, phase: 0 };
+    line.current = { step: Number.isFinite(lh) && lh > 4 ? lh : 30, target: y, current: y, phase: 0 };
+    focusedRef.current = null;
   }, [articleId]);
 
   // The loop: one engine step per animation frame, scroll applied to the DOM.
@@ -260,7 +263,15 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       const frame = latestRef.current;
       const el = scrollRef.current;
       if (engine && frame) {
-        const out = engine.push({ ...frame, t: now - startRef.current });
+        const stale = now - lastFrameAt.current > 600;
+        const safeFrame = stale
+          ? {
+              ...frame,
+              face: { ...frame.face, present: false, blink: false, talking: false },
+              quality: { level: 'unknown' as const, hint: 'Signal lost - check the camera or bridge' },
+            }
+          : frame;
+        const out = engine.push({ ...safeFrame, t: now - startRef.current });
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
         if (el) {
           const L = line.current;
@@ -283,7 +294,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             }
             L.target = clamp(L.target, 0, max);
           }
-          L.current += (L.target - L.current) * (1 - Math.exp(-dt / 110));
+          const ease = settingsRef.current.reduceMotion ? 1 : 1 - Math.exp(-dt / 110);
+          L.current += (L.target - L.current) * ease;
           if (Math.abs(L.target - L.current) < 0.5) L.current = L.target;
           el.scrollTop = L.current;
         }
