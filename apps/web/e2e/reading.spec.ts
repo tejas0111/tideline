@@ -190,9 +190,10 @@ test.describe('hands-free reading flow', () => {
     await page.keyboard.press('KeyD');
     const close = page.getByRole('button', { name: 'Close signal detail' });
     await expect(close).toBeVisible();
-    // The article links behind the sheet must not be dwell targets any more.
-    await expect(close).toHaveAttribute('data-tide-id', 'sheet-0', { timeout: 5000 });
+    // The sheet owns focus now: its first control takes the ring, and the
+    // article links behind it are no longer focused.
     await expect(close).toHaveClass(/is-focused/, { timeout: 5000 });
+    await expect(page.locator('.reader-scroll .tide-target.is-focused')).toHaveCount(0);
     await page.keyboard.press('KeyD');
     await expect(close).toBeHidden();
   });

@@ -20,6 +20,7 @@ export function SignalsPanel({ hud, onClose }: { hud: HudState; onClose: () => v
         ref={ref}
         tabIndex={-1}
         className="settings-sheet signals-sheet"
+        data-sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby="signals-title"

@@ -14,6 +14,7 @@ import {
   saveSettings,
   type ReaderSettings,
 } from '../lib/reading';
+import { useSheetScan } from '../lib/useSheetScan';
 import { Hud, type HudState } from './Hud';
 import { SettingsSheet } from './SettingsSheet';
 import { AddTextSheet } from './AddTextSheet';
@@ -182,6 +183,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   recapOpenRef.current = recap !== null;
   const signalsOpenRef = useRef(false);
   signalsOpenRef.current = signalsOpen;
+  const sheetOpenRef = useRef(false);
+  sheetOpenRef.current = settingsOpen || addOpen || signalsOpen;
   const [waiting, setWaiting] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const menuOpenRef = useRef(false);
@@ -390,6 +393,15 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   const menuItemsRef = useRef(menuItems);
   menuItemsRef.current = menuItems;
 
+  // When a sheet is open, breath drives its own scan: exhale moves, blink picks.
+  useSheetScan({
+    active: sheetOpenRef.current && !paused && !recap && !menuOpen,
+    frameRef: latestRef,
+    dwellMs: settings.dwellMs,
+    dwellOnly: settings.dwellOnly,
+    reduceMotion: settings.reduceMotion,
+  });
+
   const menuArmedAt = useRef(0);
   useEffect(() => {
     if (menuOpen) menuArmedAt.current = performance.now();
@@ -595,24 +607,25 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         }
         for (const ev of out.events) api.current.handleEvent(ev);
 
-        if (now - lastFocus.current > 120 && el) {
+        if (sheetOpenRef.current) {
+          // The open sheet has its own breath scan (useSheetScan); the article
+          // ring must not compete with it.
+          if (focusedRef.current !== null) {
+            el?.querySelectorAll<HTMLElement>('.is-focused').forEach((node) => {
+              node.classList.remove('is-focused', 'is-armed');
+              node.style.setProperty('--dwell', '0');
+            });
+            focusedRef.current = null;
+            focusedElRef.current = null;
+            armed.current = false;
+            dwell.current = 0;
+          }
+        } else if (now - lastFocus.current > 120 && el) {
           lastFocus.current = now;
-          // A sheet owns the screen while it is open: its controls replace the
-          // article as dwell targets, so every sheet can be closed hands-free.
-          // The pause menu and the recap have their own breath-driven scans.
-          const sheet =
-            !out.paused && !recapOpenRef.current && !menuOpenRef.current
-              ? (Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).pop() ?? null)
-              : null;
-          const band = sheet
-            ? (() => {
-                const r = sheet.getBoundingClientRect();
-                return { top: r.top, bottom: r.bottom };
-              })()
-            : focusBand(el.getBoundingClientRect());
-          const els = Array.from((sheet ?? el).querySelectorAll<HTMLElement>('[data-tide-target]'));
+          const band = focusBand(el.getBoundingClientRect());
+          const els = Array.from(el.querySelectorAll<HTMLElement>('[data-tide-target]'));
           els.forEach((node, index) => {
-            node.dataset.tideId = sheet ? `sheet-${index}` : `${articleId}-${index}`;
+            node.dataset.tideId = `${articleId}-${index}`;
           });
           const targets = els.map((node) => {
             const r = node.getBoundingClientRect();

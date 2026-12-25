@@ -15,6 +15,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         ref={ref}
         tabIndex={-1}
         className="settings-sheet"
+        data-sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
@@ -34,6 +35,8 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
               <button
                 key={scale}
                 type="button"
+                className="tide-target"
+                data-tide-target
                 aria-pressed={settings.textScale === scale}
                 onClick={() => onChange({ ...settings, textScale: scale })}
               >
@@ -48,6 +51,8 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <div className="segmented">
             <button
               type="button"
+              className="tide-target"
+              data-tide-target
               aria-pressed={settings.scrollMode === 'continuous'}
               onClick={() => onChange({ ...settings, scrollMode: 'continuous' })}
             >
@@ -55,6 +60,8 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
             </button>
             <button
               type="button"
+              className="tide-target"
+              data-tide-target
               aria-pressed={settings.scrollMode === 'step'}
               onClick={() => onChange({ ...settings, scrollMode: 'step' })}
             >
@@ -68,6 +75,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <span>Ring dwell · {settings.dwellMs} ms (how long the ring must be held before a blink counts)</span>
           <input
             type="range"
+            data-tide-target
             min={600}
             max={1600}
             step={100}
@@ -80,6 +88,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <span>Breath sensitivity · {settings.sensitivity.toFixed(1)}</span>
           <input
             type="range"
+            data-tide-target
             min={0.5}
             max={2}
             step={0.1}
@@ -91,6 +100,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            data-tide-target
             checked={settings.invert}
             onChange={(e) => onChange({ ...settings, invert: e.target.checked })}
           />
@@ -100,6 +110,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            data-tide-target
             checked={settings.reduceMotion}
             onChange={(e) => onChange({ ...settings, reduceMotion: e.target.checked })}
           />
@@ -109,6 +120,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            data-tide-target
             checked={settings.undoGestures}
             onChange={(e) => onChange({ ...settings, undoGestures: e.target.checked })}
           />
@@ -118,6 +130,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            data-tide-target
             checked={settings.dwellOnly}
             onChange={(e) => onChange({ ...settings, dwellOnly: e.target.checked })}
           />
@@ -127,6 +140,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            data-tide-target
             checked={settings.highContrast}
             onChange={(e) => onChange({ ...settings, highContrast: e.target.checked })}
           />

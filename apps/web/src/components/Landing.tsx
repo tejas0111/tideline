@@ -128,9 +128,9 @@ export function Landing() {
             </p>
           </div>
           <figure className="video-frame">
-            <video controls preload="metadata" poster="/demo/poster.webp" width="1280" height="720">
-              <source src="/demo/tideline-demo.mp4" type="video/mp4" />
-              Your browser can't play this video. <a href="/demo/tideline-demo.mp4">Download it</a>.
+            <video controls preload="metadata" poster={`${import.meta.env.BASE_URL}demo/poster.webp`} width="1280" height="720">
+              <source src={`${import.meta.env.BASE_URL}demo/tideline-demo.mp4`} type="video/mp4" />
+              Your browser can't play this video. <a href={`${import.meta.env.BASE_URL}demo/tideline-demo.mp4`}>Download it</a>.
             </video>
             <figcaption className="mono-label">Tideline · demo cut · 16:9</figcaption>
           </figure>

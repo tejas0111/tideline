@@ -38,6 +38,7 @@ export function AddTextSheet({ onSubmit, onClose }: Props) {
         ref={ref}
         tabIndex={-1}
         className="settings-sheet add-sheet"
+        data-sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-title"
