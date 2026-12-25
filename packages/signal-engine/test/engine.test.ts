@@ -312,3 +312,18 @@ describe('focus ladder', () => {
     expect(pickFocusTarget([{ id: 'last', top: 398, height: 20 }], { top: 204, bottom: 391 })).toBe('last');
   });
 });
+
+describe('missing breath traces', () => {
+  it('does not manufacture an exhale or motion from a dropped trace', () => {
+    const e = new TideEngine();
+    e.setCalibration(calibration);
+    let out = e.push(f(0, { level: 0.6 }));
+    for (let i = 1; i <= 6; i++) out = e.push(f(i * 100, { level: 0.6 }));
+    // Both traces missing for several frames: the level must hold, not collapse.
+    const blank: SignalFrame = { ...f(700), breath: { chest: null, abdomen: null, rate: 14, confidence: 0 } };
+    for (let i = 0; i < 6; i++) out = e.push({ ...blank, t: 700 + i * 100 });
+    expect(out.breathPhase).not.toBe('exhale');
+    expect(out.scrollVelocity).toBeLessThanOrEqual(0.05);
+    expect(out.breathLevel).toBeGreaterThan(0.4);
+  });
+});

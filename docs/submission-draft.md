@@ -34,7 +34,7 @@ What makes it different from a breath toy:
 
 ## Demo
 
-[Demo video (75 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [60 s cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4) · [Live site](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) · [Source](https://github.com/tejas0111/tideline)
+[Demo video (75 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [60 s cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4) · [Live site](https://tejas0111.github.io/tideline) · [Source](https://github.com/tejas0111/tideline)
 
 The video is a real screen capture of the running app. **This build environment has no camera and no Presage API key**, so the signals in the video come from Tideline's deterministic replay - clearly labeled "demo signals" in the UI - flowing through the exact same `SignalFrame` contract and gesture engine as the live SDK path. The live adapter is real code in the repo; with a camera and a key you can run it in three commands (README).
 
@@ -48,7 +48,7 @@ Monorepo: `packages/signal-engine` (pure TypeScript gesture engine with a compre
 
 ## Try It
 
-- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) → **Open the reader** → **Try with demo signals**.
+- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://tejas0111.github.io/tideline) → **Open the reader** → **Try with demo signals**.
 - **Judges' map:** [`docs/judging-guide.md`](https://github.com/tejas0111/tideline/blob/main/docs/judging-guide.md) ties each criterion to evidence in the repo.
 - **Local:** `pnpm install && pnpm dev` → http://localhost:5173 → **Try with demo signals**.
 - **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.

@@ -126,11 +126,14 @@ export class TideEngine {
 
     const present = frame.face.present;
     const quality: QualitySample = frame.quality;
-    const raw = frame.breath.chest ?? frame.breath.abdomen ?? this.lastLevel;
-    const level = this.normalize(raw);
+    // A dropped trace is not a breath. Re-normalizing the already-normalized
+    // last level would collapse it toward 0 and fabricate an exhale, so hold
+    // the last level and let the slope window age out to 'hold'.
+    const raw = frame.breath.chest ?? frame.breath.abdomen;
+    const level = raw === null || raw === undefined ? this.lastLevel : this.normalize(raw);
     this.lastLevel = level;
 
-    this.breath.push({ t, level });
+    if (raw !== null && raw !== undefined) this.breath.push({ t, level });
     while (this.breath.length > 2 && t - this.breath[0]!.t > 600) this.breath.shift();
 
     const slope = this.slope(); // level per second

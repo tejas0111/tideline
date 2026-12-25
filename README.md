@@ -13,7 +13,7 @@
   <img alt="Presage SmartSpectra" src="https://img.shields.io/badge/signal-Presage%20SmartSpectra-B4472C" />
 </p>
 
-**Live site:** https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech · **Docs:** same URL, `#/docs/getting-started`
+**Live site:** https://tejas0111.github.io/tideline · **Docs:** https://tejas0111.github.io/tideline/#/docs/getting-started · **Sandbox mirror:** https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech (temporary)
 
 [![Watch the 75-second demo](docs/demo/poster.webp)](docs/demo/tideline-demo.mp4) · [Demo video (MP4, captioned)](docs/demo/tideline-demo.mp4)
 

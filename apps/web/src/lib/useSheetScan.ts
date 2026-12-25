@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { SignalFrame } from '@tideline/protocol';
 import { initialSheetScan, sheetScanStep } from './sheetScan';
 
 interface Options {
-  /** True while one of the reader's sheets (settings, add text, signal detail) is open. */
+  /** True while one of the reader's sheets (settings, signal detail) is open. */
   active: boolean;
   frameRef: React.RefObject<SignalFrame | null>;
   dwellMs: number;
   dwellOnly: boolean;
   reduceMotion: boolean;
+  /** Called after a blink or dwell committed a sheet control. */
+  onCommit?: () => void;
 }
 
 /**
@@ -17,7 +19,19 @@ interface Options {
  * The focused control scrolls into view, so a long settings sheet is usable
  * hands-free instead of only exposing whatever sits nearest the middle.
  */
-export function useSheetScan({ active, frameRef, dwellMs, dwellOnly, reduceMotion }: Options): void {
+export function useSheetScan({
+  active,
+  frameRef,
+  dwellMs,
+  dwellOnly,
+  reduceMotion,
+  onCommit,
+}: Options): void {
+  // Read the settings through refs: changing a setting must not restart the
+  // scan at the first control.
+  const config = useRef({ dwellMs, dwellOnly, reduceMotion, onCommit });
+  config.current = { dwellMs, dwellOnly, reduceMotion, onCommit };
+
   useEffect(() => {
     if (!active) return;
     const dialog = document.querySelector<HTMLElement>('[data-sheet]');
@@ -50,26 +64,31 @@ export function useSheetScan({ active, frameRef, dwellMs, dwellOnly, reduceMotio
         (n) => n.getClientRects().length > 0,
       );
       const frame = frameRef.current;
-      const level = frame?.breath.chest ?? state.prevLevel;
-      const blink = !!frame?.face.blink;
+      const usable = !!frame && frame.face.present && frame.quality.level !== 'poor';
+      const level = usable ? (frame?.breath.chest ?? state.prevLevel) : state.prevLevel;
+      const blink = usable && !!frame?.face.blink;
+      const { dwellMs: fillMs, dwellOnly: only, reduceMotion: calm, onCommit: committed } = config.current;
       const next = sheetScanStep(state, dt, now, {
         count: targets.length,
         level,
         blink,
-        dwellOnly,
-        fillMs: dwellMs,
+        dwellOnly: only,
+        usable,
+        fillMs,
       });
       const moved = next.moved;
       const commit = next.commit;
+      const wasBlink = commit && blink;
       state = next;
       current = targets[state.index] ?? null;
       if (moved && current) {
-        current.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+        current.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
       }
       if (commit && current) {
         const target = current;
         state = { ...state, dwell: 0, armed: false, armedSince: null, movedAt: now };
         target.click();
+        if (wasBlink) committed?.();
       }
       paint();
       raf = requestAnimationFrame(loop);
@@ -83,5 +102,5 @@ export function useSheetScan({ active, frameRef, dwellMs, dwellOnly, reduceMotio
         t.style.setProperty('--dwell', '0');
       }
     };
-  }, [active, frameRef, dwellMs, dwellOnly, reduceMotion]);
+  }, [active, frameRef]);
 }

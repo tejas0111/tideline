@@ -75,6 +75,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <span>Ring dwell · {settings.dwellMs} ms (how long the ring must be held before a blink counts)</span>
           <input
             type="range"
+            className="tide-target"
             data-tide-target
             min={600}
             max={1600}
@@ -88,6 +89,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           <span>Breath sensitivity · {settings.sensitivity.toFixed(1)}</span>
           <input
             type="range"
+            className="tide-target"
             data-tide-target
             min={0.5}
             max={2}
@@ -100,6 +102,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            className="tide-target"
             data-tide-target
             checked={settings.invert}
             onChange={(e) => onChange({ ...settings, invert: e.target.checked })}
@@ -110,6 +113,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            className="tide-target"
             data-tide-target
             checked={settings.reduceMotion}
             onChange={(e) => onChange({ ...settings, reduceMotion: e.target.checked })}
@@ -120,6 +124,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            className="tide-target"
             data-tide-target
             checked={settings.undoGestures}
             onChange={(e) => onChange({ ...settings, undoGestures: e.target.checked })}
@@ -130,6 +135,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            className="tide-target"
             data-tide-target
             checked={settings.dwellOnly}
             onChange={(e) => onChange({ ...settings, dwellOnly: e.target.checked })}
@@ -140,6 +146,7 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         <label className="check">
           <input
             type="checkbox"
+            className="tide-target"
             data-tide-target
             checked={settings.highContrast}
             onChange={(e) => onChange({ ...settings, highContrast: e.target.checked })}

@@ -185,6 +185,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   signalsOpenRef.current = signalsOpen;
   const sheetOpenRef = useRef(false);
   sheetOpenRef.current = settingsOpen || addOpen || signalsOpen;
+  const suppressBlinkUntil = useRef(0);
   const [waiting, setWaiting] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const menuOpenRef = useRef(false);
@@ -400,6 +401,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     dwellMs: settings.dwellMs,
     dwellOnly: settings.dwellOnly,
     reduceMotion: settings.reduceMotion,
+    onCommit: () => {
+      suppressBlinkUntil.current = performance.now() + 900;
+    },
   });
 
   const menuArmedAt = useRef(0);
@@ -426,6 +430,9 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
     (ev: TideEvent) => {
       switch (ev.type) {
         case 'blink':
+          // A blink that just committed a sheet control must not also act on
+          // the article a moment later.
+          if (performance.now() < suppressBlinkUntil.current) break;
           if (recapOpenRef.current) {
             if (ev.kind === 'single') chooseRecap();
             else if (ev.kind === 'double') resetSession();
@@ -524,8 +531,10 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
         prevPhase.current = out.breathPhase;
         const velocity = keyVelocity.current !== 0 ? keyVelocity.current : out.scrollVelocity;
         // Breath-aware dwell: the ring must be held steady before a blink counts.
+        // While a sheet is open it owns the gestures - the article stays inert.
+        const sheetOpen = sheetOpenRef.current;
         const stable =
-          focusedRef.current !== null && !out.paused && out.facePresent && out.quality.level !== 'poor';
+          !sheetOpen && focusedRef.current !== null && !out.paused && out.facePresent && out.quality.level !== 'poor';
         // Once armed, the ring stays armed until the blink, a focus change or a
         // lost signal - so the blink window is not a race against the breath.
         // Only real scrolling counts as motion; the gentle glide of reading does not.
@@ -550,6 +559,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           armedSince.current = null;
         }
         if (
+          !sheetOpen &&
           focusedRef.current !== null &&
           dwellCommitReady(dwell.current, armedSince.current ? now - armedSince.current : 0, settingsRef.current.dwellOnly)
         ) {
@@ -560,7 +570,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           focusedEl?.style.setProperty('--dwell', '0');
           activateFocused(false);
         }
-        if (el) {
+        if (el && !sheetOpen) {
           const L = line.current;
           const max = el.scrollHeight - el.clientHeight;
           // A manual scroll (wheel, trackpad, scrollbar) takes over.

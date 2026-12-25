@@ -4,7 +4,7 @@ One page mapping the three official criteria to what actually exists, where to s
 
 ## Try it in 60 seconds
 
-- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech) → **Open the reader** → **Try with demo signals**.
+- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://tejas0111.github.io/tideline) → **Open the reader** → **Try with demo signals**.
 - **Keyboard:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd>/<kbd>F</kbd> back/forward, <kbd>P</kbd> pause menu, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> session recap.
 - **With a camera + Presage key:** `pnpm install && pnpm dev`, then choose **Use my camera** (see the README). The browser asks for permission and streams frames to the local bridge.
 
