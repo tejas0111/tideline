@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
 
+## Iteration 54 - durable live URL; round-19/20 judges; engine and sheet-scan bugs fixed
+
+- **Durable live site:** GitHub Pages now deploys the web build at **https://tejas0111.github.io/tideline/** (workflow `.github/workflows/pages.yml`, `VITE_BASE=/tideline/`, verified 200 with assets and demo poster). README, submission draft and judging guide point to it; the sandbox URL is kept as a mirror.
+- **Round-19 judges (standard panel):** sponsor 7/6/6, veteran 7/6/6, user 6/4/7 - a sharp drop driven by the same hardware-bound objection (no live capture) plus hands-free gaps in sheets.
+- **Round-20 judges (GPT-6.3 Astra):** sponsor 5/6/8, veteran 5/6/8, user 6/4/8 - all middle tier, no prize advocacy without a live SmartSpectra capture.
+- **Fixed the bug the user judge reported:** a reader sheet had only its Close button as a dwell target, so dwell-only mode self-closed Settings. Sheets (settings, signal detail) now have their own breath scan: one completed exhale moves to the next control in DOM order, the ring arms on a steady breath, a blink (or a 2.5 s deliberate hold in dwell-only mode) commits it, and the focused control scrolls into view. The typing sheet (Add text) is excluded, so a draft cannot be dismissed mid-typing.
+- **Fixed the engine bug the sponsor found:** when both breath traces were missing, the already-normalized last level was re-normalized, collapsing it toward 0 and manufacturing an exhale. It now holds the last level until a trace returns; unit test added.
+- **Hardened from the Astra code review:** an exhale must last 250 ms before it moves the scan (noise guard), the ring drains without a usable signal and on any inhale, a 2.5 s cooldown stops a dwell-only checkbox toggling itself repeatedly, a blink that commits a sheet is suppressed from also acting on the article, the article neither scrolls nor commits while a sheet is open, and changing a setting no longer restarts the scan at the first control.
+- **Verified:** engine 54 tests, web unit 15 tests; lint and typecheck clean.
+
 ## Iteration 53 - round-18 judges; artifacts and SDK surface
 
 - **Round-18 judges:** sponsor **7/8/7** (top of field, Accessibility advocate); veteran **7/7/8** (top third, shortlist); user **7/6/7** (top third).
