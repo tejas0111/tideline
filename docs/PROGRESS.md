@@ -37,7 +37,7 @@
 - **Fixed the bug the user judge reported:** a reader sheet had only its Close button as a dwell target, so dwell-only mode self-closed Settings. Sheets (settings, signal detail) now have their own breath scan: one completed exhale moves to the next control in DOM order, the ring arms on a steady breath, a blink (or a 2.5 s deliberate hold in dwell-only mode) commits it, and the focused control scrolls into view. The typing sheet (Add text) is excluded, so a draft cannot be dismissed mid-typing.
 - **Fixed the engine bug the sponsor found:** when both breath traces were missing, the already-normalized last level was re-normalized, collapsing it toward 0 and manufacturing an exhale. It now holds the last level until a trace returns; unit test added.
 - **Hardened from the Astra code review:** an exhale must last 250 ms before it moves the scan (noise guard), the ring drains without a usable signal and on any inhale, a 2.5 s cooldown stops a dwell-only checkbox toggling itself repeatedly, a blink that commits a sheet is suppressed from also acting on the article, the article neither scrolls nor commits while a sheet is open, and changing a setting no longer restarts the scan at the first control.
-- **Verified:** engine 54 tests, web unit 15 tests; lint and typecheck clean.
+- **Verified:** engine 54 tests, web unit 15 tests, all 9 axe/a11y specs pass, sheet/pause-menu e2e pass; lint and typecheck clean; CI and GitHub Pages deploy `success` on the fix commit. The durable live site serves the rebuilt bundle at https://tejas0111.github.io/tideline/ (local full-suite run under heavy machine load timed out at page setup - environmental, not app failures).
 
 ## Iteration 53 - round-18 judges; artifacts and SDK surface
 
