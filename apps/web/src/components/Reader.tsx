@@ -16,6 +16,7 @@ import {
 } from '../lib/reading';
 import { useSheetScan } from '../lib/useSheetScan';
 import { Hud, type HudState } from './Hud';
+import { CameraPreview } from './CameraPreview';
 import { SettingsSheet } from './SettingsSheet';
 import { AddTextSheet } from './AddTextSheet';
 import { SignalsPanel } from './SignalsPanel';
@@ -237,7 +238,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
   // (Re)build the engine when calibration or input settings change.
   useEffect(() => {
-    const engine = new TideEngine({ sensitivity: settings.sensitivity, invert: settings.invert });
+    const engine = new TideEngine({ sensitivity: settings.sensitivity, invert: settings.invert, pauseAfterAwayMs: 2500, resumeAfterPresentMs: 300 });
     engine.setCalibration(calibration);
     engineRef.current = engine;
     historyRef.current = [];
@@ -513,11 +514,14 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       setWaiting((prev) => (prev === noSignalYet ? prev : noSignalYet));
       if (engine && frame) {
         const stale = now - lastFrameAt.current > 600;
+        // A gap in frames (camera still starting, bridge reconnecting) is an
+        // unknown signal, not proof the reader looked away: gate actions with
+        // a poor quality reading instead of starting the "I'll wait" pause.
         const safeFrame = stale
           ? {
               ...frame,
-              face: { ...frame.face, present: false, blink: false, talking: false },
-              quality: { level: 'unknown' as const, hint: 'Signal lost - check the camera or bridge' },
+              face: { ...frame.face, blink: false, talking: false },
+              quality: { level: 'poor' as const, hint: 'Signal lost - check the camera or bridge' },
             }
           : frame;
         const out = engine.push({ ...safeFrame, t: now - startRef.current });
@@ -807,6 +811,13 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   }, []);
 
   const qualityHint = hud.present && hud.quality.level !== 'good' ? hud.quality.hint : null;
+  const [howtoOpen, setHowtoOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('tideline.howto.v1') !== 'seen';
+    } catch {
+      return true;
+    }
+  });
 
   return (
     <div className={`reader${settings.reduceMotion ? ' reduce-motion' : ''}${settings.highContrast ? ' high-contrast' : ''}`} style={{ ['--reader-scale' as string]: settings.textScale }}>
@@ -847,6 +858,30 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           </button>
         </div>
       </header>
+
+      <details
+        className="reader-howto"
+        open={howtoOpen}
+        onToggle={(e) => {
+          const open = (e.currentTarget as HTMLDetailsElement).open;
+          setHowtoOpen(open);
+          if (!open) {
+            try {
+              localStorage.setItem('tideline.howto.v1', 'seen');
+            } catch {
+              // storage is optional
+            }
+          }
+        }}
+      >
+        <summary>How to control the page</summary>
+        <ul>
+          <li><strong>Scroll down:</strong> breathe out - deeper is faster. Breathe in or hold and the page stops. A deep breath held in pulls back.</li>
+          <li><strong>Open a link:</strong> the link nearest the middle of the page gets the ring. Keep your breath steady until the ring is full, then blink.</li>
+          <li><strong>Pause:</strong> look away from the camera, or press <kbd>P</kbd>.</li>
+          <li><strong>Keyboard:</strong> <kbd>&darr;</kbd>/<kbd>&uarr;</kbd> breath, <kbd>Space</kbd> open, <kbd>B</kbd>/<kbd>F</kbd> back/forward, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> end session.</li>
+        </ul>
+      </details>
 
       {mode === 'live' && stream.message && !stream.live ? (
         <div className="signal-banner" role="status">
@@ -942,6 +977,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
       ) : null}
 
       {toast ? <span className="sr-only" role="status">{toast}</span> : null}
+
+      {mode === 'live' && stream.preview ? (
+        <div className="reader-selfview">
+          <CameraPreview stream={stream.preview} />
+        </div>
+      ) : null}
 
       <Hud hud={hud} />
 

@@ -13,10 +13,10 @@ import { STEP_LIMITS, stepReady, type CalStepId } from '../lib/calibration';
 import { CameraPreview } from './CameraPreview';
 
 const STEPS: ReadonlyArray<{ id: CalStepId; title: string; copy: string }> = [
-  { id: 'settle', title: 'Settle in', copy: 'Look toward the camera. Blink normally.' },
-  { id: 'inhale', title: 'Breathe all the way in', copy: 'Fill your chest, then hold it at the top.' },
-  { id: 'exhale', title: 'Now let it all the way out', copy: 'Slow and complete, like fogging a window.' },
-  { id: 'blink', title: 'Blink twice', copy: 'Slow, deliberate blinks - not a squint.' },
+  { id: 'settle', title: 'Settle in', copy: 'Look toward the camera and sit back so your chest is in view. This step ticks after a moment.' },
+  { id: 'inhale', title: 'Breathe all the way in', copy: 'Breathe in slowly and follow the bar up. The step ticks the moment your breath turns around to leave.' },
+  { id: 'exhale', title: 'Now let it all the way out', copy: 'Let it out slowly and completely. The step ticks when the out-breath ends.' },
+  { id: 'blink', title: 'Blink twice', copy: 'Blink twice, slowly and deliberately. The counter goes up with each blink.' },
 ];
 
 const DEMO_COPY: Record<CalStepId, string> = {

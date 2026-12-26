@@ -127,8 +127,10 @@ async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> 
   const decode = await loadMetricsDecoder(mod);
 
   const startedAt = Date.now();
+  // Until the first validationStatus arrives, do not claim the reader is
+  // away: that turned SDK warm-up into an immediate "I'll wait" pause.
   const state: { present: boolean; quality: QualitySample } = {
-    present: false,
+    present: true,
     quality: { level: 'unknown', hint: 'Waiting for the camera' },
   };
 
