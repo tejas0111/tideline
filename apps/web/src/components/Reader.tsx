@@ -15,6 +15,7 @@ import {
   type ReaderSettings,
 } from '../lib/reading';
 import { useSheetScan } from '../lib/useSheetScan';
+import { inlineSegments, parseCustomText } from '../lib/customDoc';
 import { Hud, type HudState } from './Hud';
 import { CameraPreview } from './CameraPreview';
 import { SettingsSheet } from './SettingsSheet';
@@ -344,24 +345,36 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
 
   const addText = useCallback(
     (text: string) => {
-      const paragraphs = text
-        .split(/\n{2,}/)
-        .map((p) => p.trim())
-        .filter(Boolean);
-      if (paragraphs.length === 0) return;
+      const { title, blocks } = parseCustomText(text);
+      if (blocks.length === 0) return;
       const words = text.trim().split(/\s+/).length;
       const id = `custom-${Date.now()}`;
       const article: Article = {
         id,
         kicker: 'Your text',
-        title: 'Your text',
-        dek: `${paragraphs[0]!.slice(0, 90)}${paragraphs[0]!.length > 90 ? '…' : ''}`,
+        title,
+        dek: `${blocks[1]?.text ?? blocks[0]!.text}`.slice(0, 90),
         minutes: Math.max(1, Math.round(words / 200)),
         Body: () => (
           <>
-            {paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {blocks.map((block, i) =>
+              block.kind === 'h2' ? (
+                <h2 key={i}>{block.text}</h2>
+              ) : (
+                <p key={i}>
+                  {inlineSegments(block.text).map((seg, j) =>
+                    seg.href ? (
+                      // Links stay real reading targets: the ring can focus them and a blink opens them.
+                      <a key={j} className="tide-target" data-tide-target href={seg.href} target="_blank" rel="noopener noreferrer">
+                        {seg.text}
+                      </a>
+                    ) : (
+                      <span key={j}>{seg.text}</span>
+                    ),
+                  )}
+                </p>
+              ),
+            )}
           </>
         ),
       };

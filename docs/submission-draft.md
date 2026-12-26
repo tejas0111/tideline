@@ -69,7 +69,7 @@ The recorded session is committed as [`docs/demo/real-session.jsonl`](https://gi
 
 ## What is verified - and what is not
 
-**Verified in the repo:** 99 Vitest tests across the protocol, gesture engine, bridge and web app; 23 Playwright flows including axe WCAG A/AA audits on nine surfaces and a 390 px mobile pass; CI (lint, typecheck, tests, build, Playwright) and a GitHub Pages deploy; an SDK surface check that verifies all 11 assumed symbols against the installed 3.5.0 declarations.
+**Verified in the repo:** 102 Vitest tests across the protocol, gesture engine, bridge and web app; 23 Playwright flows including axe WCAG A/AA audits on nine surfaces and a 390 px mobile pass; CI (lint, typecheck, tests, build, Playwright) and a GitHub Pages deploy; an SDK surface check that verifies all 11 assumed symbols against the installed 3.5.0 declarations.
 
 **Not yet demonstrated:** a live webcam session in real time - the build VM has no camera. The video therefore shows the labelled demo replay; the real SDK run above is from a recorded clip.
 

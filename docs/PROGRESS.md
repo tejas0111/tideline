@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 63 - round-22 judges; imported text keeps links and headings
+
+- **Round-22 judges:** sponsor **7/5/6** (upper-middle, would not advocate a win); veteran **6/7/7** (top third, shortlist conditional on a live webcam blink-commit); user **7/5/8** (Top, roughly top 10-15 of ~100).
+- **Fixed the flaw all three named:** pasted/imported text was turned into plain paragraphs with a generic "Your text" title and no links. `lib/customDoc.ts` now parses markdown headings into headings, takes the title from the first heading, and turns `[label](https://...)` into real dwell targets (`tide-target` + `data-tide-target`) so the ring can focus them and a blink opens them. Three new unit tests.
+- **Consent copy made exact:** "Nothing is stored, and Tideline sends nothing" now also says the SDK authenticates the key with Presage to run a session (telemetry off) - the overclaim a judge flagged.
+- **Tests:** 102 Vitest tests (protocol 3, engine 54, bridge 17, web 28); build and lint clean.
+
 ## Iteration 62 - competitor refresh and post polish
 
 - **Field refresh (26 Dec 22:40 UTC):** new direct rival **GazeCadence** (loopback Node reading workspace, double-blink chapter turns, adaptive line spacing, 70 s live-webcam YouTube demo, 7/7 tests, WCAG 2.2 AA claims). It reports the same bug we fixed from its finding: reading only the last `face.blinking` sample misses quick blinks inside a packet - our `mapping.ts` now counts any detected sample in the packet (unit test added).

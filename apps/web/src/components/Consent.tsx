@@ -82,8 +82,9 @@ export function Consent({ onChoose, onBack }: Props) {
               pause or end the session at any moment.
             </li>
             <li>
-              <strong>Nothing is stored or sent.</strong> No video, frames, landmarks or vitals are written anywhere.
-              Only your display settings stay in this browser.
+              <strong>Nothing is stored, and Tideline sends nothing.</strong> No video, frames, landmarks or vitals
+              are written anywhere - only your display settings stay in this browser. The SmartSpectra SDK authenticates
+              your API key with Presage to run a session, with telemetry off.
             </li>
             <li>
               <strong>SDK telemetry is off.</strong> The SmartSpectra SDK is configured with <code>enableTelemetry: false</code>.
