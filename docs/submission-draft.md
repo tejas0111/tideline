@@ -10,6 +10,8 @@ tags: devchallenge, presagechallenge, accessibility, typescript
 
 Tideline is a hands-free reading desk for people who find a mouse or keyboard hard to use reliably - hand tremors, RSI, spinal-cord injury, ALS, muscular dystrophy. Paste an article or open a `.txt` or `.md` file, exhale to move down the page, then blink to open the link in the ring.
 
+![Tideline cover: your hands are the bottleneck](https://raw.githubusercontent.com/tejas0111/tideline/main/docs/assets/cover.png)
+
 **What makes it different from a page-turner:** your breath sets the pace, but the page moves in whole lines. A deeper exhale advances faster, a pause stops dead, and a held full inhale rewinds. The page behaves like a damped dial, not a scrollbar, so you always know where you are. A blink only counts after a breath-aware dwell ring has filled and latched - an ordinary attentional blink can't click a link.
 
 ## Demo
@@ -67,13 +69,13 @@ The recorded session is committed as [`docs/demo/real-session.jsonl`](https://gi
 
 ## What is verified - and what is not
 
-**Verified in the repo:** 88 Vitest tests across the protocol, gesture engine, bridge and web app; 23 Playwright flows including axe WCAG A/AA audits on nine surfaces and a 390 px mobile pass; CI (lint, typecheck, tests, build, Playwright) and a GitHub Pages deploy; an SDK surface check that verifies all 11 assumed symbols against the installed 3.5.0 declarations.
+**Verified in the repo:** 99 Vitest tests across the protocol, gesture engine, bridge and web app; 23 Playwright flows including axe WCAG A/AA audits on nine surfaces and a 390 px mobile pass; CI (lint, typecheck, tests, build, Playwright) and a GitHub Pages deploy; an SDK surface check that verifies all 11 assumed symbols against the installed 3.5.0 declarations.
 
 **Not yet demonstrated:** a live webcam session in real time - the build VM has no camera. The video therefore shows the labelled demo replay; the real SDK run above is from a recorded clip.
 
 ## Prize Categories
 
-**Best Accessibility or Wellbeing Use.** Turning a page hands-free only helps if you can also change settings or stop. Before the camera starts, consent offers single-switch scanning with **Space** or **Enter**. Calibration actions and every sheet use the same breath-dwell grammar as the reader. The pause menu has four dwell targets: **Resume reading**, **Reading settings**, **Signal detail**, **End session**. Text size, scroll mode (continuous or one step per exhale), dwell-only commit, reduced motion, high contrast and undo gestures are adjustable - and a keyboard fallback exists for every gesture.
+**Best Accessibility or Wellbeing Use.** Turning a page hands-free only helps if you can also change settings or stop. Before the camera starts, consent offers single-switch scanning with **Space** or **Enter**. Calibration steps are measured from your own signal - the inhale step ticks when your breath turns around, the exhale step when the out-breath ends, the blink step counts real blinks - with a visible checklist and a live breathing-in / breathing-out readout. **Try with demo signals** runs the same measured calibration on the demo stream, so the whole flow can be seen without a camera. Calibration actions and every sheet use the same breath-dwell grammar as the reader. The pause menu has four dwell targets: **Resume reading**, **Reading settings**, **Signal detail**, **End session**. A small self-view shows your framing while the camera is live, and a **How to control the page** panel explains the gestures on first visit. Text size, scroll mode (continuous or one step per exhale), dwell-only commit, reduced motion, high contrast and undo gestures are adjustable - and a keyboard fallback exists for every gesture.
 
 ## Consent and Data Handling
 

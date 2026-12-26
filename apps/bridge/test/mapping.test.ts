@@ -116,4 +116,17 @@ describe('SDK mapping', () => {
     expect(mapValidation(14).quality.level).toBe('fair');
     expect(mapValidation(99, 'SDK said something odd').quality.hint).toBe('SDK said something odd');
   });
+  it('keeps a blink that falls inside a multi-sample packet, not only the last sample', () => {
+    const frame = mapMetrics(
+      {
+        face: { blinking: [{ detected: false }, { detected: true, stable: true }, { detected: false }] },
+      },
+      1000,
+      'camera',
+      true,
+      { level: 'good', hint: null },
+    );
+    expect(frame.face.blink).toBe(true);
+    expect(frame.face.confidence).toBeGreaterThan(0.5);
+  });
 });

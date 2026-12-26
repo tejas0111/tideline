@@ -95,8 +95,12 @@ export function mapMetrics(
   const pulseSample = lastOf(raw.cardio?.pulseRate);
   const pulse = num(pulseSample?.value);
   const hrv = lastOf(raw.cardio?.hrv);
-  const blinkSample = lastOf(raw.face?.blinking);
-  const blink = blinkSample?.detected === true;
+  // A packet can carry several blink samples; a quick blink that starts and
+  // ends between packets would be lost if only the last sample were read.
+  const blinkSamples = raw.face?.blinking ?? [];
+  const blinkSample = lastOf(blinkSamples);
+  const blinkHit = blinkSamples.find((sample) => sample?.detected === true);
+  const blink = blinkHit !== undefined;
   const talking = lastOf(raw.face?.talking)?.detected === true;
   const expression = expressionLabel(lastOf(raw.face?.expression));
 
@@ -113,7 +117,7 @@ export function mapMetrics(
     blink,
     talking,
     expression,
-    confidence: !present ? 0 : blinkSample?.stable === true ? 0.9 : 0.5,
+    confidence: !present ? 0 : blinkHit?.stable === true || blinkSample?.stable === true ? 0.9 : 0.5,
   };
   const cardio: CardioSample = {
     pulse,

@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 62 - competitor refresh and post polish
+
+- **Field refresh (26 Dec 22:40 UTC):** new direct rival **GazeCadence** (loopback Node reading workspace, double-blink chapter turns, adaptive line spacing, 70 s live-webcam YouTube demo, 7/7 tests, WCAG 2.2 AA claims). It reports the same bug we fixed from its finding: reading only the last `face.blinking` sample misses quick blinks inside a packet - our `mapping.ts` now counts any detected sample in the packet (unit test added).
+- **Post polished:** cover image embedded, test count corrected to 99 Vitest tests (protocol 3, engine 54, bridge 17, web 25), calibration/self-view/how-to panel described in the Accessibility section, demo calibration noted.
+- **Competitor doc updated** with GazeCadence and the remaining gap: the top rivals all show a real webcam/clip walkthrough video; our public video is still the labelled demo replay (our real SDK numbers + phone live bridge are in the post/README).
+- **Verified:** 99 unit/integration tests pass sequentially; lint, typecheck clean.
+
 ## Iteration 61 - private bridge link for phone testing (same-origin HTTP transport)
 
 - The temporary working copy was wiped by a tmp cleaner mid-cycle; recovered from the persistent clone (now the working repo) plus origin, re-applying the uncommitted work.

@@ -68,3 +68,26 @@ Across the strong entries the judges can check three things:
 4. **A sheet blink could act twice and the article kept scrolling behind sheets.** Fix: 250 ms
    minimum exhale, 2.5 s post-commit cooldown, blink suppression after a sheet commit, and the
    article neither scrolls nor commits while a sheet is open.
+
+
+## Update - 26 Dec 22:40 UTC
+
+The field kept moving. Newest direct rival: **GazeCadence** (adminnull0, 26 Dec) - a loopback Node
+reading workspace with hands-free **double-blink chapter turns**, adaptive line spacing (1.65x to
+1.95x), a 20-20-20 rest cue, all three bundles behind `ValidationCode.kOk` + per-metric stable
+gating, a 70 s "100% live webcam" YouTube walkthrough, 7/7 unit tests, WCAG 2.2 AA/Playwright QA
+claims, Apache-2.0. Its post names one real finding we shared: reading only the last sample of
+`face.blinking` misses quick blinks inside a packet - we fixed our `mapBytes`/`mapMetrics` mapping
+the same way (any detected sample in the packet counts). GazeCadence is a page-turn reader with a
+strain-comfort angle; Tideline is deeper on the reading interaction (line-locked breath detents,
+breath-aware dwell latch, calibration measured from your breath and blinks, dwell-only commit,
+hands-free setup everywhere, keyboard fallback, 99 unit tests, 23 Playwright flows, 9 axe surfaces).
+
+Other 26 Dec entries: StudyGuard (eye-strain companion, 5 reactions), a vitals monitor (8 reactions,
+4 comments - the most-engaged post on the tag), Night Desk, BreathCraft ocean cove, BREATHWEAVE,
+PulseDrift, Midnight Freeze. Most are games or single-purpose toys.
+
+**What still separates Tideline from the top:** a live-camera walkthrough video. GazeCadence,
+Hands-Free Page Turner, BlinkPhrase and Placekeeper all show their own webcam or a recorded clip.
+Tideline has real SDK numbers from a recorded clip and a live bridge that now works on a phone via
+a private link, but its 64 s public video is still the labelled demo replay.
