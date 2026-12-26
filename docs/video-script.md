@@ -1,6 +1,6 @@
 # Demo video script
 
-Target: 75 seconds, 1920x1080, conversational. No buzzwords.
+Target: about 64 seconds, 1920x1080, conversational. No buzzwords.
 
 ## Voiceover
 
@@ -12,7 +12,7 @@ But there is one signal almost every laptop can already see, and almost every pe
 
 This is Tideline. Breathe out, and the page moves. In lines, not pixels, so it glides instead of drifting. Breathe deeper and it goes faster. Stop, and it stops dead.
 
-When a link reaches the ring, one blink opens it. With undo enabled, a smile goes back. Look away, and it waits.
+When a link reaches the ring, one blink opens it. A smile can take you back, if you turn it on. Look away, and it waits.
 
 It calibrates to your breath, it runs on your laptop, and the camera never leaves the machine. No video is stored. No account. No diagnosis. Just a page that keeps pace with you.
 

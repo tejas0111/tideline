@@ -14,7 +14,7 @@ Tideline is a hands-free reader for people who find a mouse or keyboard hard to 
 
 ## Demo
 
-[Watch the full demo](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [Watch the 60-second cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4)
+[Watch the full demo](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [Watch the 52-second cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4)
 
 **Both videos show synthetic replay, not live camera capture.** The build environment had neither a camera nor a Presage API key. The reader labels the replay **demo signals**. It uses the same gesture engine as the SmartSpectra adapter linked below.
 

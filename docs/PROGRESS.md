@@ -29,6 +29,13 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 56 - natural voiceover, re-timed video
+
+- **New voiceover (Astra + edge-tts):** replaced the default robotic `en-US-ChristopherNeural` read with **`en-US-AndrewMultilingualNeural` at -5%**, synthesized line by line (23 cues, 0.35 s gaps, proper punctuation in captions). One narration line now matches the product: "A smile can take you back, if you turn it on."
+- **Re-timed video to the new cues:** every card and UI clip is sized to its cue window; master **63.6 s** (was 75.7 s), 52-second cut, 1080p30, captions clear of the HUD. Originals kept in `/data/tmp/tideline-video/backup2/`.
+- README, submission draft and video script durations updated (64 s / 52 s cut).
+- **Verified:** frames inspected at 1.5/12/30/40/45/55/62 s (reader, smile caption, close card); repo and public copies identical.
+
 ## Iteration 55 - repo maturity sweep and video fixes (Astra)
 
 - **One canonical live URL everywhere:** all public docs now point to https://tejas0111.github.io/tideline; the sandbox hostname is gone from README, judging guide, submission draft and checkpoint notes. GitHub repo description and homepage updated; unused wiki disabled.

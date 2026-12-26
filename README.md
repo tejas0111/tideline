@@ -15,7 +15,7 @@
 
 **Live site:** https://tejas0111.github.io/tideline · **Docs:** https://tejas0111.github.io/tideline/#/docs/getting-started
 
-[![Watch the 75-second demo](docs/demo/poster.webp)](docs/demo/tideline-demo.mp4) · [Demo video (MP4, captioned)](docs/demo/tideline-demo.mp4)
+[![Watch the 64-second demo](docs/demo/poster.webp)](docs/demo/tideline-demo.mp4) · [Demo video (MP4, captioned)](docs/demo/tideline-demo.mp4)
 
 **Judging this?** Start with [`docs/judging-guide.md`](docs/judging-guide.md) - one page mapping each official criterion to evidence in the repo.
 
