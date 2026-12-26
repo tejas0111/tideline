@@ -71,6 +71,33 @@ SMARTSPECTRA_API_KEY=... pnpm dev
 
 Open the reader, consent, and choose **Use my camera**. The HUD source chip should read `live camera`; the Signal detail panel shows the raw decision chain.
 
+### Capture from a recorded clip (no webcam needed)
+
+The SDK's `useFile()` path plays a video through the same pipeline as a camera, which is useful on
+headless machines and for reproducible captures. With a key and a consented clip:
+
+```bash
+SMARTSPECTRA_API_KEY=... SMARTSPECTRA_VIDEO=/path/clip.mp4 TIDE_SOURCE=camera \
+  TIDE_RECORD=session.jsonl pnpm --filter @tideline/bridge start
+```
+
+On exit the bridge prints what it measured, so a run can be reported with numbers rather than
+estimates:
+
+```
+[bridge] capture summary: {"frames":612,"seconds":20.4,"presentRatio":0.98,"blinks":7,"smiles":1,"breathRateMedian":14,"pulseMedian":68}
+```
+
+Replay that real session in the reader with no camera or key:
+
+```bash
+TIDE_SOURCE=replay TIDE_REPLAY=session.jsonl pnpm --filter @tideline/bridge start
+```
+
+If face metrics stay empty on a headless Linux machine while breathing works, the SDK's face
+models may need a Vulkan device; installing `mesa-vulkan-drivers` provides software rendering.
+(Reported by another team in this challenge; not verified here.)
+
 ## The assumed SDK surface, checked
 
 The adapter is written against the documented API, so `pnpm --filter @tideline/bridge check:sdk` verifies every symbol it relies on (`SmartSpectraSDK`, the three metric bundles, `decodeMetrics`, `setMetricsClass`, `CameraSelection`, `useCamera`, `useFile`, `useCustomInput`, `sendFrame`) against the installed SDK's own type declarations. It is static by design - importing the SDK at runtime initializes native code - and it reports all 11 symbols present on 3.5.0.

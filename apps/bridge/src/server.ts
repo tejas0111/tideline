@@ -1,4 +1,5 @@
 import { createServer, type Server } from 'node:http';
+import { CaptureStats } from './stats';
 import type { AddressInfo } from 'node:net';
 import { createWriteStream, readFileSync, type WriteStream } from 'node:fs';
 import express from 'express';
@@ -95,7 +96,9 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     for (const client of wss.clients) if (client.readyState === WebSocket.OPEN) client.send(data);
   };
 
+  const stats = new CaptureStats();
   const sendFrame = (frame: SignalFrame) => {
+    if (currentSource === 'camera') stats.add(frame);
     send({ type: 'frame', frame });
     if (recorder) recorder.write(`${JSON.stringify(frame)}\n`);
   };
@@ -252,6 +255,9 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     port,
     source: () => currentSource,
     close: async () => {
+      if (stats.summary().frames > 0) {
+        console.log(`[bridge] capture summary: ${JSON.stringify(stats.summary())}`);
+      }
       stopDemo();
       if (recorder) await new Promise<void>((resolve) => recorder?.end(resolve));
       if (activeSource) await activeSource.stop();

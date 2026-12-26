@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 57 - competitor research and evidence upgrade
+
+- **Field review (26 Dec, DEV pages 1-6, ~90 posts):** most entries are breath/pulse games. The accessibility contenders are **Hands-Free Page Turner** (real SDK run via `useFile` on a 55 s recording: 505 breathing / 1,292 blink / 1,030 expression / 262 cardio packets; 24 blinks, 4 page turns, 0 false; smile peak 99.7), **BlinkPhrase** (real SDK run on a CC BY 4.0 clip via custom input: 2,528 events; 7 long closures + 2 double blinks), **Placekeeper** (real webcam, 20/20 changes, "what went wrong first"), **BlinkRest**, and **Talk to Me** (13 reactions, 9/9, 12/12, 10/10 measured). Notes in `docs/research/round2-competitors-2026-12-26.md`.
+- **What winners have:** a real SmartSpectra run with numbers, a measured "what went wrong" engineering story, and honest limitations. Tideline is deeper on interaction, tests and a11y, but has no live-SDK run yet.
+- **Post upgraded:** added "What went wrong while building it" (four measured bugs: demo ring never armed - 2.1 s of 40 s; dropped trace collapsed the level and faked an exhale; dwell-only closed its own Settings sheet; sheet blink double-fire and background scroll) and "What is verified - and what is not" (88 Vitest tests, 23 Playwright flows, 9 axe surfaces, 11/11 SDK symbols; live capture still not demonstrated).
+- **Bridge capture summary:** `CaptureStats` (tested) counts frames, seconds, present ratio, blinks, smiles and median breathing rate/pulse during live or file capture and prints one JSON line on close - so a key-backed run reports measured numbers. Documented in `docs/sdk-integration.md` with the one-command recorded-clip recipe (`SMARTSPECTRA_VIDEO` + `TIDE_RECORD`) and the `TIDE_REPLAY` route.
+- **Next:** a free Presage API key (or a consented recording) is the only missing input for a real run; see the request to the user.
+
 ## Iteration 56 - natural voiceover, re-timed video
 
 - **New voiceover (Astra + edge-tts):** replaced the default robotic `en-US-ChristopherNeural` read with **`en-US-AndrewMultilingualNeural` at -5%**, synthesized line by line (23 cues, 0.35 s gaps, proper punctuation in captions). One narration line now matches the product: "A smile can take you back, if you turn it on."
