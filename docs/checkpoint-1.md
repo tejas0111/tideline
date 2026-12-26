@@ -22,7 +22,7 @@ A hands-free reading desk for people who cannot use a mouse or keyboard reliably
 
 ## Where things live
 
-- Repo: https://github.com/tejas0111/tideline - live demo: https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech
+- Repo: https://github.com/tejas0111/tideline - live demo: https://tejas0111.github.io/tideline
 - `docs/PROGRESS.md` - every iteration, with judge scores
 - `docs/submission-draft.md` - the DEV post, intentionally unpublished
 - `docs/scorecard.md` - reconciled scores across judge rounds

@@ -48,7 +48,7 @@ Monorepo: `packages/signal-engine` (pure TypeScript gesture engine with a compre
 
 ## Try It
 
-- **Live demo, no camera:** [4173-agrij76ilu7td2ow75y7y46w24.instabox.tech](https://tejas0111.github.io/tideline) → **Open the reader** → **Try with demo signals**.
+- **Live demo, no camera:** [tejas0111.github.io/tideline](https://tejas0111.github.io/tideline) → **Open the reader** → **Try with demo signals**.
 - **Judges' map:** [`docs/judging-guide.md`](https://github.com/tejas0111/tideline/blob/main/docs/judging-guide.md) ties each criterion to evidence in the repo.
 - **Local:** `pnpm install && pnpm dev` → http://localhost:5173 → **Try with demo signals**.
 - **Keyboard fallback:** arrows simulate breath, <kbd>Space</kbd> opens, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pauses, <kbd>D</kbd> opens Signal detail.

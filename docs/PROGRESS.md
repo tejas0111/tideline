@@ -10,7 +10,7 @@
 - Repo: README, LICENSE, CONTRIBUTING, SECURITY, CHANGELOG, CI, Dockerfile + compose, issue/PR templates, 3 ADRs, screenshots.
 - Demo video rendered: 75.7 s, 1920x1080, captioned, neural voiceover, real screen capture (`docs/demo/tideline-demo.mp4`).
 - Public repo pushed: https://github.com/tejas0111/tideline
-- Live URL published: https://4173-agrij76ilu7td2ow75y7y46w24.instabox.tech
+- Live URL published: https://tejas0111.github.io/tideline
 
 **Next**
 - Rebuild/deploy the site with the final video.
