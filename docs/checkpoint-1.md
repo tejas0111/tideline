@@ -1,10 +1,10 @@
-# Checkpoint 1 - after 50 iterations
+# Checkpoint 1 - development snapshot
 
 A snapshot for whoever picks this up next: where the project stands, what is proven, and what is not.
 
 ## What Tideline is
 
-A hands-free reading desk for people who cannot use a mouse or keyboard reliably. Presage SmartSpectra signals drive the page: **breath scrolls** (line-locked detents), **blink commits** (only once a dwell ring is armed by a steady breath), **smile or double-blink undoes**, **look-away pauses**. Setup is hands-free too: consent runs on a single-switch scan, calibration and every sheet use the same dwell grammar.
+A hands-free reading desk for people who cannot use a mouse or keyboard reliably. Presage SmartSpectra signals drive the page: **breath scrolls** (line-locked detents), **blink commits** (only once a dwell ring is armed by a steady breath), **smile or double-blink undoes** (now opt-in), **look-away pauses**. Setup is hands-free too: consent runs on a single-switch scan, calibration and every sheet use the same dwell grammar.
 
 ## Proven (in the repo, reproducible)
 
@@ -16,16 +16,16 @@ A hands-free reading desk for people who cannot use a mouse or keyboard reliably
 
 ## Not proven (honest limits)
 
-- **No live SmartSpectra capture.** The sandbox has no camera and no API key. Every shown signal is the labeled demo replay. This needs the user's webcam + key, or a recorded session fed to `TIDE_REPLAY`.
+- **No live SmartSpectra capture.** Every shown signal is the labeled demo replay. This needs the user's webcam + key, or a recorded session fed to `TIDE_REPLAY`.
 - **No testing with motor-impaired readers.** The accessibility case is argued and machine-audited, not user-validated.
 - Camera mode only runs locally (bridge on localhost); the hosted site is demo-only.
 
 ## Where things live
 
 - Repo: https://github.com/tejas0111/tideline - live demo: https://tejas0111.github.io/tideline
-- `docs/PROGRESS.md` - every iteration, with judge scores
+- `docs/PROGRESS.md` - development history, with judge scores
 - `docs/submission-draft.md` - the DEV post, intentionally unpublished
-- `docs/scorecard.md` - reconciled scores across judge rounds
+- `docs/scorecard.md` - review findings and open questions
 
 ## Judge medians across rounds
 
@@ -35,7 +35,7 @@ A hands-free reading desk for people who cannot use a mouse or keyboard reliably
 | Usability and UX | 6 - 8 | 9 |
 | Originality | 7 - 8 | 9 |
 
-Consistent ranking: top third or top of field, accessibility-category front-runner. The two recurring objections are the live capture and target-user testing - both outside the sandbox.
+Consistent ranking: top third or top of field, accessibility-category front-runner. The two recurring objections are the live capture and target-user testing - both still pending.
 
 ## Next targets
 

@@ -2,7 +2,7 @@
 
 > Research note, 2026-12-21. No code changed. Scores are my judgment, not measured results.
 >
-> Docs read: the SmartSpectra v3.5.0 index (`llms.txt`), Node.js/Electron guide, Node.js metrics guide, Node.js API reference, headless-testing-in-CI guide, data types, model cards and limitations, measurement quality, telemetry and privacy, and the SmartSpectra GitHub README. Tideline's own docs (`challenge-brief.md`, `DESIGN.md`, `PROGRESS.md`, `design/spec.md`, `design/self-critique.md`, `research/*`) were read for context.
+> Docs read: the SmartSpectra v3.5.0 index (`llms.txt`), Node.js/Electron guide, Node.js metrics guide, Node.js API reference, headless-testing-in-CI guide, data types, model cards and limitations, measurement quality, telemetry and privacy, and the SmartSpectra GitHub README. Tideline's own docs (`challenge-brief.md`, `DESIGN.md`, `PROGRESS.md`, `docs/design/spec.md`, `docs/design/self-critique.md`, `research/*`) were read for context.
 
 ---
 
@@ -41,7 +41,7 @@
 - **Offline operation.** Measurements authenticate against the SmartSpectra service. There is no offline mode.
 - **Identity, speech content, hands, or body pose.** Face analysis only.
 - **Fast, beat-level pulse input.** Pulse is a ~12 s estimate; HRV is a 60 s window. Breath is the only high-bandwidth control channel.
-- **A "live" demo without a key.** In this sandbox there is no camera and no API key. The honest paths are replay of recorded/synthetic metric streams through the same `SignalFrame` contract, plus a documented real-SDK path for judges who have a camera + key.
+- **A "live" demo without a key.** The honest paths are replay of recorded/synthetic metric streams through the same `SignalFrame` contract, plus a documented real-SDK path for judges who have a camera + key.
 
 Also note: the metrics guide lists `micromotionMetrics` (`GLUTES_MICROMOTION`, `KNEES_MICROMOTION`), but the data-types `MetricType` reference does not document them as a supported request. Treat that bundle as an undocumented oddity, not a feature.
 
@@ -55,7 +55,7 @@ Five axes, 1–5 each, total out of 25:
 - **Demo** — how legible and memorable the 90-second video can be.
 - **Depth** — how much real signal engineering, calibration, state modelling and SDK surface the concept exercises.
 - **Usefulness** — whether a real person would want it after the demo ends.
-- **Feasibility** — buildable by 2026-12-27 in this sandbox (web app + Node bridge, no camera, no key, replay allowed and labeled), reusing what already exists where possible.
+- **Feasibility** — buildable by 2026-12-27 (web app + Node bridge, no camera, no key, replay allowed and labeled), reusing what already exists where possible.
 
 Tideline is compared at the end on the same axes. Feasibility is deliberately separate from the judging ceiling, because the contest judges technology use, UX and originality, while the deadline judges feasibility.
 
@@ -286,7 +286,7 @@ Reasons:
 
 ---
 
-## 6. Honest demo rules for this sandbox
+## 6. Honest demo rules
 
 Applies to all eight:
 

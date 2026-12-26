@@ -23,19 +23,21 @@
 
 ## The problem
 
-Millions of people can read but cannot reliably use a mouse or keyboard - hand tremors, RSI, spinal-cord injury, ALS, muscular dystrophy, post-stroke weakness. Today's hands-free options are expensive eye trackers, binary switch scanning, tube-based sip-and-puff hardware, or voice control that fails in shared spaces and with speech differences. Almost every laptop already has a camera, and almost everyone can breathe.
+Tremor, pain or limited hand mobility can make scrolling and selecting links difficult. Tideline uses a laptop camera to offer another way to read, without requiring voice commands or a dedicated eye tracker.
 
 ## What Tideline does
 
 - **Breath moves the page.** The SmartSpectra breathing waveform drives a line-locked scroll: a deeper exhale advances faster, a pause stops dead, a held full inhale rewinds. Calibration maps *your* range instead of a default.
-- **A blink commits.** The focus ring sits on the next link in reading order; one blink opens it. A long blink pauses. With undo gestures on, two quick blinks (or a smile) go back.
+- **A blink commits.** The focus ring sits on a link near the reading band; once the ring is armed, one blink opens it. A long blink pauses. With undo gestures on, two quick blinks (or a smile) go back.
 - **Looking away pauses.** Face presence gates every action. Poor light or no face means no motion and no clicks - Tideline stops instead of guessing.
-- **Bring your own text.** Paste an article, drop in a `.txt`/`.md`, and read it hands-free.
+- **Bring your own text.** Paste an article or open a `.txt` or `.md` file. Use **Listen** for browser speech synthesis.
 - **Show your work.** A Signal detail panel exposes the decision chain (breath level, slope, scroll target, blink duration, gate reason, fps), so you can see exactly why an action happened - or didn't.
 
-Pulse is shown for context only (HRV is decoded but not displayed in v1). It never decides anything - it is slower and noisier than breath, and pretending otherwise would be dishonest.
+Pulse is shown for context only. Neither pulse nor HRV controls the reader.
 
-## 60-second quick start
+## Quick start
+
+The [hosted demo](https://tejas0111.github.io/tideline/) runs without a camera or key. For local development, use Node.js 22 and pnpm 12.15.0 to match CI (the project declares Node.js 20 or newer).
 
 ```bash
 git clone https://github.com/tejas0111/tideline.git
@@ -44,52 +46,44 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173, press **Open the reader**, and choose **Try with demo signals**. No camera, no API key, no network.
+Open http://localhost:5173, press **Open the reader**, and choose **Try with demo signals**. The demo skips calibration and runs locally without camera access or an API key.
 
 ### Live camera mode
 
 ```bash
-pnpm add @smartspectra/node-sdk --filter @tideline/bridge
+pnpm add @smartspectra/node-sdk@^3.5.0 --filter @tideline/bridge
 export SMARTSPECTRA_API_KEY="your-key"   # https://physiology.presagetech.com
-export TIDE_SOURCE=camera
+pnpm --filter @tideline/bridge check:sdk
 pnpm dev
 ```
 
-Then choose **Use my camera** on the consent screen. The bridge starts on port 8787.
+Open the local reader, check the consent box and choose **Use my camera**. The browser requests permission and sends frames to the local bridge on port 8787. The SDK check reads declarations only; it skips if the optional SDK is absent. See [SDK integration](docs/sdk-integration.md) for native camera and file input.
 
-### Record a real session, replay it forever
+### Record and replay bridge signals
 
-With a camera and a key, record one real session:
+With the SDK and key configured, run `TIDE_RECORD=session.jsonl pnpm dev` and start a local camera session. The bridge appends outgoing signal frames, including any fallback frames, to `apps/bridge/session.jsonl`. Keep this file private.
 
-```bash
-TIDE_RECORD=session.jsonl SMARTSPECTRA_API_KEY=... TIDE_SOURCE=camera pnpm --filter @tideline/bridge dev
-```
-
-Later, with no camera and no key:
-
-```bash
-TIDE_REPLAY=session.jsonl pnpm --filter @tideline/bridge dev
-```
-
-The replayed stream is your own recorded signals, still labeled as a replay in the UI. This is the honest way to make a real demo out of one capture. The recorder is a developer tool: it writes a local file you control, and it is off unless you set `TIDE_RECORD`.
+After stopping the server, run `TIDE_REPLAY=session.jsonl pnpm --filter @tideline/bridge dev` without a key. Connect a WebSocket client to `ws://127.0.0.1:8787/signals` to receive the replay. **Try with demo signals** always uses the browser's built-in synthetic stream.
 
 ### Keyboard fallback
 
-Arrow keys simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> smile, <kbd>P</kbd> pause, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> end.
+Up and down arrows simulate breath, <kbd>Space</kbd> is a blink, <kbd>B</kbd> back, <kbd>F</kbd> forward, <kbd>S</kbd> back (simulated smile), <kbd>P</kbd> pause, <kbd>D</kbd> signal detail, <kbd>Esc</kbd> session recap.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Cam["Camera / video file / replay"] --> SDK["SmartSpectra SDK<br/>breathing · blink · expression · pulse"]
+    Cam["Camera / video file"] --> SDK["SmartSpectra SDK<br/>breathing · blink · expression · pulse"]
     SDK --> Bridge["apps/bridge<br/>Node WebSocket service"]
     Bridge -->|"SignalFrame JSON stream"| Web["apps/web<br/>React reader"]
+    Demo["Synthetic demo"] --> Web
+    Replay["JSONL replay"] --> Bridge
     Web --> Engine["packages/signal-engine<br/>calibration · gestures · focus ladder"]
     Engine --> UI["Reader UI<br/>line-locked scroll · ring · actions"]
     UI --> Store["localStorage<br/>settings only"]
 ```
 
-- `packages/signal-engine` - pure TypeScript state machine (breath normalization, blink classification, smile latch, presence gating, focus selection). No DOM, no camera, fully unit-tested.
+- `packages/signal-engine` - pure TypeScript state machine (breath normalization, blink classification, smile latch, presence gating, focus selection). No DOM, no camera, tested with synthetic signals.
 - `apps/bridge` - the real SmartSpectra integration: requests breathing + cardio + face metrics, disables telemetry, maps protobuf metrics and validation status to one `SignalFrame` contract, and serves it over WebSocket. Camera frames can come from the SDK's own camera or from the browser, which asks for permission and streams RGBA frames into the SDK's custom-input API.
 - `apps/web` - landing, consent, calibration, the reader, docs and privacy pages.
 
@@ -98,36 +92,18 @@ flowchart LR
 | SDK capability | Tideline use |
 | --- | --- |
 | Chest/abdomen breathing trace | Continuous scroll velocity and direction |
-| Breathing rate | HUD + calibration baseline |
+| Breathing rate | Breathing rate display |
 | Blink detection | Select the focused target |
 | Expression classification | Smile = back (undo gestures are opt-in) |
 | Validation status (face presence) | Look-away pause, quality hints |
-| Pulse rate | Shown in the HUD as context; HRV is decoded but not displayed in v1 |
+| Pulse rate | Shown in the HUD as context; HRV is decoded but not displayed |
 | `enableTelemetry: false` | Telemetry is off in code |
 
-The integration lives in [`apps/bridge/src/sources/smartspectra.ts`](apps/bridge/src/sources/smartspectra.ts):
-
-```ts
-const sdk = new mod.SmartSpectraSDK({
-  apiKey: opts.apiKey,
-  requestedMetrics: [...mod.breathingMetrics, ...mod.cardioMetrics, ...mod.faceMetrics],
-  enableTelemetry: false,
-});
-sdk.on('validationStatus', (code, _ts, hint) => {
-  const v = mapValidation(code, hint);
-  present = v.present; quality = v.quality;
-});
-sdk.on('metrics', (buf) => {
-  const frame = mapMetrics(mod.decodeMetrics(buf), elapsed(), 'camera', present, quality);
-  opts.onFrame(frame);
-});
-sdk.useCamera(mod.CameraSelection.default, { width: 1280, height: 720 });
-sdk.start();
-```
+The integration lives in [`apps/bridge/src/sources/smartspectra.ts`](apps/bridge/src/sources/smartspectra.ts).
 
 ## Consent and data handling
 
-Camera is opt-in per session. Frames are processed in memory by the SDK on your device. Tideline stores **no video, frames, landmarks, breathing traces or vitals**; only display settings live in `localStorage`. SDK telemetry is disabled in code. No accounts, no analytics, no AI services. Ending a session drops all signal state. Tideline is a reading aid, not a medical device. Full disclosure: [`docs/privacy.md`](docs/privacy.md).
+Camera use is opt-in. The SDK processes frames on your device with telemetry disabled and authenticates with Presage. The reader stores settings in `localStorage`. You can explicitly save a recap chart; the developer recorder is off by default. Tideline is a reading aid, not a medical device. See [Privacy](docs/privacy.md).
 
 ## Tech stack and why
 
@@ -143,12 +119,14 @@ Camera is opt-in per session. Frames are processed in memory by the SDK on your 
 ## Testing
 
 ```bash
-pnpm -r test        # engine, bridge (incl. real WS stream), web helpers
+pnpm lint
 pnpm -r typecheck
-pnpm --filter @tideline/web e2e   # Playwright: consent → read → blink → pause → end
+pnpm -r test
+pnpm --filter @tideline/web exec playwright install chromium
+pnpm e2e
 ```
 
-unit and integration tests across the engine, bridge and web packages, plus Playwright browser flows and automated accessibility audits - all run in CI. The gesture engine also has a measured evaluation harness:
+CI runs unit and integration tests, browser flows and automated accessibility checks. To evaluate the gesture engine separately:
 
 ```bash
 pnpm --filter @tideline/signal-engine eval
@@ -156,20 +134,24 @@ pnpm --filter @tideline/signal-engine eval
 
 It runs nine scripted signal scenarios and prints the table in [`docs/eval.md`](docs/eval.md).
 
-## Known limitations (honest list)
+## Known limitations
 
-- This development sandbox has **no camera and no Presage API key**, so the shipped demo uses **labeled synthetic replay** through the same `SignalFrame` contract. The live path is implemented and documented; it needs hardware to run.
-- Breath control is tiring over long sessions; there is a break nudge, but no fatigue study has been run.
+- The demo uses labeled synthetic signals. Live capture requires a local bridge, supported camera and Presage API key. The demo does not validate live sensor performance.
+- Breath control may be tiring over long sessions; there is a break nudge, but no fatigue study has been run.
 - Expression classification varies by person; the smile gesture is best-effort and always has a blink alternative.
-- No user study with people with motor impairments has been conducted for this build. The design is grounded in documented assistive patterns (switch scanning, sip-and-puff, eye tracking), not in fabricated testimonials.
+- No user study with people with motor impairments has been conducted for this build. The design is grounded in documented assistive patterns (switch scanning, sip-and-puff, eye tracking).
 
 ## Roadmap
 
 - User testing with assistive-technology users and an OT.
-- Configurable gesture grammar and dwell-only mode.
-- Sentence-level navigation and "read aloud" via local TTS.
+- Additional gesture customization.
+- Sentence-level navigation.
 - Native packaging (Electron/Tauri) so the camera bridge ships with the app.
 - More expressions as *optional* shortcuts, only after reliability work.
+
+## Project resources
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## License
 

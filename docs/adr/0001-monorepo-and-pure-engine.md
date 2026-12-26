@@ -5,7 +5,7 @@
 
 ## Context
 
-The product spans a native SDK bridge, a browser UI, and gesture logic that must be trustworthy. The development environment has no camera, so the logic has to be testable without one.
+The product spans a native SDK bridge, a browser UI, and gesture logic that must be trustworthy. The logic must be testable without camera hardware.
 
 ## Decision
 

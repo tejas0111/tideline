@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a change to the reading experience.
+title: "[feat] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Omit keys, personal text, camera images and signal recordings. Report vulnerabilities [privately](https://github.com/tejas0111/tideline/security).
+  - type: textarea
+    attributes:
+      label: User need
+      description: Who is affected and what are they trying to do?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed behavior
+      description: How should it work, including hands-free or keyboard use?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Testing and privacy
+      description: How could we try it in demo mode? Would it change what is captured or stored?
+    validations:
+      required: false

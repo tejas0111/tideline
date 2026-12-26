@@ -1,6 +1,6 @@
 # SmartSpectra integration, in detail
 
-This is the page a sponsor engineer should read first. It describes exactly what the bridge asks the SDK for, how every value is used, and what could not be verified in this build environment.
+The local bridge converts SmartSpectra metrics into the shared `SignalFrame` format.
 
 Tested against the SmartSpectra **v3.5.0** documentation (`presagetech.com/docs/smartspectra-sdk`). The peer dependency is pinned to that major line.
 
@@ -9,7 +9,7 @@ Tested against the SmartSpectra **v3.5.0** documentation (`presagetech.com/docs/
 | Path | SDK API | When |
 | --- | --- | --- |
 | Native camera | `useCamera(CameraSelection.default, { width, height })` | `TIDE_SOURCE=camera` - the bridge owns the camera |
-| Video file | `useFile(path, { interframeDelayMs: 33 })` | `SMARTSPECTRA_VIDEO` - useful for judges with a recording |
+| Video file | `useFile(path, { interframeDelayMs: 33 })` | `TIDE_SOURCE=camera` with `SMARTSPECTRA_VIDEO` - useful for judges with a recording |
 | Browser camera | `useCustomInput()` + `sendFrame(rgba, w, h, w*4, PixelFormat.kRGBA, tsUs)` | The web UI asks for camera permission and streams RGBA frames over localhost |
 
 The browser path is what makes consent real: the camera is only requested after the reader agrees, and only after the bridge socket is open. If the bridge dies, the tracks are stopped.
@@ -22,7 +22,7 @@ requestedMetrics: [...breathingMetrics, ...cardioMetrics, ...faceMetrics]
 
 - `breathingMetrics` - chest trace, abdomen trace, breathing rate. The traces drive scrolling.
 - `cardioMetrics` - pulse rate, arterial pressure trace, HRV. Pulse is displayed; HRV is decoded but not shown in v1. None of it gates an action.
-- `faceMetrics` - landmarks, blinking, talking, expressions. Blinking commits, expressions undo, talking brakes, presence gates.
+- `faceMetrics` - landmarks, blinking, talking, expressions. Blinking commits, expressions optionally undo, talking brakes, presence gates.
 
 Telemetry is disabled explicitly:
 
@@ -43,16 +43,16 @@ Frame timestamps are monotonic milliseconds from session start (`Date.now() - st
 
 ## Metric mapping
 
-| Protobuf field | `SignalSample` field | Used for |
+| Protobuf field | `SignalFrame` field | Used for |
 | --- | --- | --- |
 | `breathing.upperTrace[].value` | `breath.chest` | Primary scroll channel |
 | `breathing.lowerTrace[].value` | `breath.abdomen` | Fallback when chest is absent |
-| `breathing.rate[].value` | `breath.rate` | HUD; calibration baseline |
+| `breathing.rate[].value` | `breath.rate` | HUD |
 | `cardio.pulseRate[].value` | `cardio.pulse` | HUD context only |
 | `cardio.hrv[].rmssd / stable` | `cardio.hrvRmssd / hrvStable` | Decoded, not displayed |
 | `face.blinking[].detected` | `face.blink` | Select (with dwell) |
 | `face.talking[].detected` | `face.talking` | Brakes scrolling |
-| `face.expression[].scores[]` | `face.expression` | Smile = undo |
+| `face.expression[].scores[]` | `face.expression` | Smile = undo (opt-in) |
 
 The expression payload is `{ stable, timestamp, scores: [{ type, confidence }] }`. `type` is the numeric `ExpressionType` enum (`5 = HAPPY`, `6 = NEUTRAL`, …); the mapper takes the highest-confidence score, translates the enum to its documented name, and drops anything below 0.5 confidence.
 
@@ -62,10 +62,10 @@ The expression payload is `{ stable, timestamp, scores: [{ type, confidence }] }
 
 ## What was not verified here
 
-This development sandbox has no camera and no Presage API key, so the live pipeline has never run here. What is verified: the metric mapping and validation mapping against the documented payload shapes (unit tests), the bridge's WebSocket contract end to end, origin rejection, and the whole browser flow with a fake camera device. To verify the live path:
+Live camera capture has not been verified. What is verified: the metric mapping and validation mapping against the documented payload shapes (unit tests), the bridge's WebSocket contract end to end, origin rejection, and the whole browser flow with a fake camera device. To verify the live path:
 
 ```bash
-pnpm add @smartspectra/node-sdk --filter @tideline/bridge
+pnpm add @smartspectra/node-sdk@^3.5.0 --filter @tideline/bridge
 SMARTSPECTRA_API_KEY=... pnpm dev
 ```
 
@@ -77,4 +77,4 @@ The adapter is written against the documented API, so `pnpm --filter @tideline/b
 
 ## Privacy boundary
 
-The SDK processes frames in memory on the device. Tideline stores no frames, landmarks, traces or vitals. The bridge binds to `127.0.0.1` and rejects non-local origins. Telemetry is off in code. See [Privacy](#/privacy).
+The SDK processes frames in memory on the device. Tideline does not save camera frames. Developers can opt into recording derived signals with `TIDE_RECORD`. The bridge binds to `127.0.0.1` and rejects non-local origins. Telemetry is off in code. See [Privacy](https://tejas0111.github.io/tideline/#/privacy).

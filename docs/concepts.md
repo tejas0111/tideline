@@ -1,15 +1,15 @@
 # Concepts
 
-Tideline is built around one idea: **breath is the only continuous human signal a laptop camera can read reliably, and continuous input is what reading needs.** Blinks and expressions are discrete, so they commit actions. Everything else is a display.
+Breath provides continuous control over scrolling. Blinks select an armed target, and face presence gates movement and selection.
 
 ## The signals
 
 | Signal | What it is | What Tideline does with it |
 | --- | --- | --- |
 | Breathing waveform | Chest and abdomen traces over time | Scroll velocity and direction |
-| Breathing rate | Breaths per minute | Shown in the HUD; sets the calibration baseline |
+| Breathing rate | Breaths per minute | Shown in the HUD |
 | Blink | A detected eye closure | Select the focused target |
-| Expression | Classified face state | Smile = back |
+| Expression | Classified face state | Smile = back (opt-in) |
 | Presence | Face landmarks / validation status | Look away = pause |
 | Pulse, HRV | Camera-derived cardiac estimates | Context only - never a decision |
 
@@ -39,8 +39,8 @@ Every source - live camera, video file, replay - produces the same `SignalFrame`
 1. **Normalize** the raw chest trace. With calibration, against your recorded floor and ceiling; without it, against a running auto-range.
 2. **Measure slope** over a short window. Rising = inhale, falling = exhale, flat = hold.
 3. **Velocity** is proportional to depth on an exhale, zero on a hold, and a small deliberate rewind only at the end of a deep inhale. Exponential smoothing keeps it from twitching.
-4. **Classify blinks** by duration: a normal closure is a click, two quick ones are back, a long one is pause. Singles wait out a short confirmation window so a double never fires two clicks.
-5. **Latch smiles** with a refractory period so one smile is one undo.
+4. **Classify blinks** by duration: a normal closure is a click, two quick ones go back if enabled, a long one is pause. Singles wait out a short confirmation window so a double never fires two clicks.
+5. **Latch smiles** with a refractory period so one smile is one undo when enabled.
 6. **Gate everything on quality.** No face or poor light means no motion and no clicks - never a guess.
 
 ## The focus ladder
@@ -49,10 +49,10 @@ The ring is the only cursor. Targets are marked in the article, ordered top to b
 
 ## The privacy model
 
-- Camera frames are processed in memory by the SDK. Tideline never writes video, frames, landmarks or vitals anywhere.
+- Camera frames are processed in memory by the SDK. Tideline does not save camera frames. The optional bridge recorder can save derived signals locally.
 - Only settings (text size, sensitivity, direction, reduced motion) are stored, in `localStorage`.
 - SDK telemetry is disabled in code: `enableTelemetry: false`.
 - There is no account, no server-side storage, and no third-party AI service in the loop.
-- Ending a session drops all signal state.
+- The recap chart stays in the tab unless you choose to save it.
 
-Read more in [Privacy](#/privacy).
+Read more in [Privacy](https://tejas0111.github.io/tideline/#/privacy).

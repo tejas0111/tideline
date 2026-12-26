@@ -1,4 +1,6 @@
-# Tideline: red team review
+# Tideline: early design review
+
+These notes evaluate an earlier prototype. See the [current gesture reference](../reference.md#gestures) for shipped behavior, including opt-in undo.
 
 **Stance.** I am judging this the way I actually would: entry ~#37 of 52, three tabs open, one 90-second video per entry, scored on *use of technology*, *usability/UX*, *originality*. I have already seen six breath games and four blink toys today. I am not reading your docs before I watch the video. This review is written to be useful, not kind.
 
@@ -17,7 +19,7 @@ None of that is what the judge experiences.
 
 ### Reason 1: The judge never sees the SDK touch a human being
 
-**The attack.** The required demo video is the only place a tired judge verifies "the SDK is load-bearing," and this project cannot show a live signal in its build environment. What the judge will actually see is a web page scrolling on a perfect 5.2-second synthetic breath cycle (`packages/signal-engine/src/demo.ts`), a HUD reading a suspiciously tidy 14/min and 68 bpm, and a badge that says "demo signals." A skeptical judge who knows SmartSpectra knows real chest traces are noisy, drift, and stall. A perfectly periodic breath ribbon reads as *animation*, not *measurement*. The repo may contain `apps/bridge/src/sources/smartspectra.ts`, but judges skim repos; they watch videos. This single gap can cap the technology score at 2/5 no matter how good the interaction is.
+**The attack.** The required demo video is the only place a tired judge verifies "the SDK is load-bearing," and the submitted footage uses replay. What the judge will actually see is a web page scrolling on a perfect 5.2-second synthetic breath cycle (`packages/signal-engine/src/demo.ts`), a HUD reading a suspiciously tidy 14/min and 68 bpm, and a badge that says "demo signals." A skeptical judge who knows SmartSpectra knows real chest traces are noisy, drift, and stall. A perfectly periodic breath ribbon reads as *animation*, not *measurement*. The repo may contain `apps/bridge/src/sources/smartspectra.ts`, but judges skim repos; they watch videos. This single gap can cap the technology score at 2/5 no matter how good the interaction is.
 
 **The flip (buildable before the deadline).**
 1. **Record real SDK output, not just replay.** The SDK supports a video-file source (`useFile`). With a key, feed a 60-second clip of a person breathing through the real bridge and capture the actual `SignalFrame` stream and bridge log. If a key is impossible, borrow any laptop with a webcam for twenty minutes and record one live session. A single real capture is worth more than every doc in `docs/`.
@@ -67,14 +69,14 @@ None of that is what the judge experiences.
 
 ---
 
-## 2. The slop inventory (what is generic, what to cut)
+## 2. Copy and design review (what is generic, what to cut)
 
 I have seen all of these shapes before. Judge count in parentheses = how many entries today I'd guess share the shape.
 
 | Thing | Why it reads as slop | Action |
 | --- | --- | --- |
 | Six-section landing page (hero, why, steps, signals, privacy band, video, closing) | Every submission has a marketing site; judges do not read them. (high) | **Cut to hero + working preview + two proof points.** The reader should be one click from the fold. |
-| "A quiet instrument for the body", "Sit back. Breathe. Read." | Agency-deck voice; pretty, unfalsifiable, says nothing about what the product does. (high) | Keep at most one line. Everywhere else, say what it does: "Breath scrolls. Blink opens. Smile goes back." |
+| "A quiet instrument for the body", "Sit back. Breathe. Read." | Agency-deck voice; pretty, unfalsifiable, says nothing about what the product does. (high) | Keep at most one line. Everywhere else, say what it does: "Breath scrolls. Blink opens. Optional smile undo." |
 | Pulse / HRV in the HUD ("shown for context, never decides") | Decorative biometrics signal "we had data and made a dashboard." It also weakens the load-bearing-SDK claim by showing ornamental vitals. (high) | **Cut from the HUD**, or make it decide something real (a genuine fatigue/pace nudge). |
 | In-app docs site (tutorial, reference, concepts, getting-started) | Judges will not read four docs pages inside your app. This is scope cosplay. (medium) | **Cut to one page**: "run it live in 3 commands" + privacy. README carries the rest. |
 | Settings sheet beyond the essentials | Another surface to build, test and explain. (medium) | Keep text size, invert, sensitivity. Cut the rest. |
@@ -125,7 +127,7 @@ Also be honest about the genre: hands-free reading is an established form (Breat
 - **0:12-0:18** "Tideline. A hands-free reader. Breath moves the page. A blink means it."
 - **0:18-0:33** Proof block: webcam inset, raw chest waveform, validation status flipping when the face leaves, repo file + commit hash on screen.
 - **0:33-0:45** Calibration: shallow vs deep breather normalized to the same speed. "It learns your range."
-- **0:45-1:00** Safety: reading with targets visible and nothing firing; one deliberate blink commits; smile returns exactly where you left.
+- **0:45-1:00** Safety: reading with targets visible and nothing firing; one deliberate blink commits; with undo enabled, a smile returns exactly where you left.
 - **1:00-1:10** One real user, one real sentence (their words, not yours).
 - **1:10-1:20** Long article, one breath, progress line to the end. No hands.
 - **1:20-1:30** End card: "No hardware. No account. Nothing leaves the laptop." Plus the repo and live demo URL.

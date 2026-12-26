@@ -1,0 +1,27 @@
+name: Bug report
+description: Report unexpected behavior in Tideline.
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Omit keys, personal text, camera images and signal recordings. Report vulnerabilities [privately](https://github.com/tejas0111/tideline/security).
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Start with the page and actions that led to the problem.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment
+      description: Include browser, OS, hosted or local build, signal mode and input method.
+    validations:
+      required: true

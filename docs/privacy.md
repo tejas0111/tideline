@@ -5,7 +5,7 @@ Tideline is a camera app, so this page is deliberately specific.
 ## Consent
 
 - The camera is off until you choose **Use my camera** and tick the consent box. Demo mode never touches the camera.
-- You can pause, end the session, or leave the page at any time. Ending a session drops all signal state.
+- You can pause, end the session, or leave the page at any time. Choose **Done** on the recap to return to consent and release the camera.
 - The UI shows a source chip (`live camera` / `demo signals`) and a quality indicator at all times.
 
 ## What is processed
@@ -16,24 +16,24 @@ In camera mode the browser captures frames from your camera and sends them over 
 
 ## What is stored
 
-- **Nothing from the camera.** No video, images, landmarks, breathing traces or vitals are written to disk or sent to a server by Tideline.
+- Tideline does not save raw video, images or landmarks.
 - **Settings only:** text size, breath sensitivity, direction, reduced motion, contrast, gesture and dwell preferences - in this browser's `localStorage`. Clear site data to remove them.
 - **Nothing from the camera by default.** The signal bridge has an opt-in developer recorder (`TIDE_RECORD`), off unless a developer explicitly sets it. It writes the outgoing signal stream (breath, blink, pulse, HRV frames) to a local JSONL file for replay. Tideline never enables it; the file stays on your machine until you delete it.
 - Calibration values live in memory for the session and are discarded when it ends.
 
 ## What is shared
 
-Nothing. Tideline has no account, no analytics, no ads, and no server-side storage. Signals travel only from the SDK bridge on your own machine to the reader in your browser over localhost. There is no optional AI service in the loop.
+Tideline has no accounts, analytics or ads. Camera frames and derived signals travel between the browser and the local bridge over loopback. **Listen** uses browser speech synthesis; voice processing depends on your browser and selected system voice.
 
 ## SDK telemetry
 
 SmartSpectra telemetry is **disabled in code** (`enableTelemetry: false`). For transparency: when enabled, the SDK sends aggregate session summaries and device-readiness diagnostic reports (SDK/runtime versions, performance counts, validation-state counts, device model and platform context, wall-clock timestamps) to Presage over an authenticated, TLS-pinned channel. It does not send raw video or measured vitals. Authenticated requests can be correlated with an account or device. Readiness reports can contain free-text diagnostics and paths. Presage's [telemetry documentation](https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy) covers retention and opt-out. Tideline disables it.
 
-If you run the bridge with your own API key, the SDK still authenticates to Presage for authorization. That request is between your machine and Presage, governed by their privacy policy; no signal data is stored by Tideline.
+If you run the bridge with your own API key, the SDK still authenticates to Presage for authorization. That request is between your machine and Presage, governed by their privacy policy.
 
 ## Retention and deletion
 
-There is nothing to retain. End the session; the derived signals are gone. Browser settings persist until you clear them.
+The session chart stays in the tab unless you select **Keep the chart**. Clear site data to remove settings. Delete downloaded charts and any developer recordings separately.
 
 ## What Tideline is not
 
@@ -41,4 +41,4 @@ Tideline is a reading aid, not a medical device. It does not diagnose, treat, or
 
 ## Contact
 
-Questions or a privacy concern: open an issue at <https://github.com/tejas0111/tideline/issues>.
+For general questions, [open an issue](https://github.com/tejas0111/tideline/issues). For sensitive reports, follow the [security policy](https://github.com/tejas0111/tideline/blob/main/SECURITY.md).

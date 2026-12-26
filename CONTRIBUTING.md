@@ -1,42 +1,30 @@
 # Contributing to Tideline
 
-Thanks for helping. Tideline is a privacy-first assistive reading tool, so contributions are judged on two axes: does it work, and does it stay honest?
+Use Node.js 22 (`.nvmrc`) and pnpm 12.15.0 to match CI. From your clone:
 
-## Setup
-
-```bash
-git clone https://github.com/tejas0111/tideline.git
-cd tideline
+```sh
 pnpm install
 pnpm dev
 ```
 
-The reader runs on http://localhost:5173 with demo signals. A camera and a Presage API key are optional (see the README).
+Open <http://localhost:5173>, choose **Open the reader**, then **Try with demo signals**. The demo needs no camera or key. For hardware testing, follow [Live camera mode](README.md#live-camera-mode).
 
-## Before you open a PR
+## Checks
 
-```bash
-pnpm -r test
+```sh
+pnpm lint
 pnpm -r typecheck
+pnpm -r test
 pnpm --filter @tideline/web build
+pnpm --filter @tideline/web exec playwright install chromium
+pnpm e2e
 ```
 
-All three must pass. Add tests for behavior changes - the gesture engine is pure, so there is no excuse for untested rules.
+Install Chromium once per Playwright version. On Linux, add `--with-deps` to the install command if system libraries are missing. For bridge changes, run `pnpm --filter @tideline/bridge check:sdk` with the optional SDK installed.
 
-## Ground rules
+## Pull requests
 
-- **Never fabricate a metric, user count or testimonial.** Label synthetic data as synthetic.
-- **Never put pulse or HRV in the control path.** Breath, blink, expression and presence are the control signals; cardiac values are context.
-- **Privacy is architecture.** Do not add network calls, analytics, storage of signal data, or telemetry. If a feature needs data, it lives in memory for the session.
-- **No medical claims.** Tideline does not diagnose or treat anything.
-- Keep the demo runnable without hardware: any new signal behavior needs a replay path.
-- Match the existing style: TypeScript strict, small pure functions, hand-written CSS tokens.
-
-## Commit style
-
-Conventional commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
-
-## Reporting
-
-Bugs: open an issue with reproduction steps and the quality/signal state.
-Security: see [SECURITY.md](SECURITY.md).
+- Branch from `main` and keep each change focused. Use a descriptive commit subject such as `fix: preserve focus when closing settings`.
+- Explain the user need, link related issues and list the checks you ran. Add regression tests for behavior changes. For UI changes, describe keyboard and hands-free use.
+- Test gesture rules with synthetic frames. Keep the demo labeled and usable without hardware. Pulse and HRV are for context only.
+- Describe any change to camera consent, storage or network traffic. Use synthetic examples in screenshots and logs. See the [security policy](SECURITY.md) for private reports.

@@ -5,7 +5,7 @@
 
 ## Context
 
-Judges may not have a camera or a Presage API key, CI definitely does not, and the development sandbox has neither. A demo that fakes the UI would be dishonest and would not exercise the real code.
+Reviewers and CI need to exercise the same reader and gesture engine without a camera or a Presage API key.
 
 ## Decision
 
@@ -14,5 +14,5 @@ Model every input as a `SignalFrame` producer. The bridge can serve a determinis
 ## Consequences
 
 - No hardware is needed to run or test the product end to end.
-- Replay can never masquerade as live: the source is in every frame and in the hello message.
-- Judges with hardware can run the live path with three commands.
+- The bridge identifies replay in its hello message. Recorded frames retain their original source field.
+- Judges with hardware can run the live path using the README.

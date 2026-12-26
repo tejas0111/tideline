@@ -1,6 +1,6 @@
 # Gesture engine evaluation
 
-**Method:** nine scripted synthetic streams at 30 Hz, fed through the real `TideEngine` with a fixed calibration (`0..1000` breath range). No user data is involved. The harness lives in `packages/signal-engine/eval/harness.ts`; the invariants are asserted in `test/eval.test.ts` and run in CI.
+**Method:** nine scripted synthetic streams at 30 Hz, fed through the real `TideEngine` with a fixed calibration (`0..1000` breath range). No user data is involved. The harness lives in `packages/signal-engine/eval/harness.ts`; the invariants are asserted in [the evaluation tests](../packages/signal-engine/test/eval.test.ts) and run in CI.
 
 **Metrics:** `net scroll` is the integral of scroll velocity over time (signal-seconds of forward motion, negative = rewind); `peak` / `min` are the extremes; blinks are counted by classification; pauses/resumes come from the presence gate.
 
@@ -27,7 +27,7 @@
 
 ## What it does not prove
 
-It models the decision rules, not the sensor: no camera noise, no anatomy variation, no fatigue, no real user. It cannot compensate for the missing live capture in this environment. It is evidence that the engine behaves as specified - not that a person with limited hand mobility will find it comfortable. That needs a user study.
+It models the decision rules, not the sensor: no camera noise, no anatomy variation, no fatigue, no real user. It is evidence that the engine behaves as specified - not that a person with limited hand mobility will find it comfortable. That needs a user study.
 
 ## Coverage
 

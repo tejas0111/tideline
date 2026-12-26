@@ -1,17 +1,20 @@
 # Changelog
 
-All notable changes to Tideline are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
-
-## [0.1.0] - 2026-12-21
+## Unreleased
 
 ### Added
-- Hands-free reader: breath-driven line-locked scrolling, blink selection, double-blink/smile back, long-blink pause, look-away pause.
-- Per-session calibration (breath range, blink duration) with auto-range fallback.
-- Focus ladder with hysteresis and a 450 ms arming window.
-- Real SmartSpectra Node SDK adapter (breathing, cardio and face metrics, telemetry disabled) plus a labeled deterministic demo source.
-- WebSocket signal bridge with health endpoint and replay fallback.
-- Consent screen, privacy page, settings, and "read your own text" sheet.
-- Landing page with a live reader preview, docs site, and keyboard fallback.
-- Unit tests for the gesture engine, bridge mapping and bridge stream; Playwright end-to-end tests for the reader flow.
+
+- Single-switch consent, breath scanning in dialogs and the pause menu, and hands-free calibration controls.
+- Step scrolling, dwell-only selection, adjustable ring timing and a downloadable session chart.
+- A static check of SmartSpectra SDK declarations, mobile browser tests and automated accessibility checks.
+- GitHub Pages deployment for the camera-free demo.
+
+### Changed
+
+- Smile and double-blink undo now require a settled page and are off by default. Enable **Undo gestures** in Settings.
+- The reader holds the last breath level when trace samples drop out and labels fallback signals separately from live input.
+
+## 0.1.0 — 2026-12-21
+
+- Introduced the reading desk with calibrated breath scrolling, blink selection, look-away pause and keyboard controls.
+- Added the SmartSpectra bridge, shared signal format, synthetic demo and browser tests.

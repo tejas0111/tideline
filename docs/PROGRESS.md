@@ -21,17 +21,17 @@
 **Decisions**
 - Keep Tideline; do not pivot to a game. Accessibility pool is smaller, the curator publicly wants blink-to-click, and the multi-signal grammar is unique in the verified field.
 - Reliability over breadth: every gesture has hysteresis, arming, and quality gating.
-- Honesty over polish: replay is labeled everywhere because this sandbox has no camera or API key.
+- Honesty over polish: replay is labeled everywhere because the original setup had no camera or API key.
 
 **Open risks**
 - No live camera signal can be shown from this environment (judges may discount technology score).
 - Breath control is inherently low-bandwidth; line-lock mitigates but does not remove fatigue.
 - No user study with motor-impaired readers.
-- Live URL is tied to the sandbox lifetime; the GitHub repo is durable.
+- The original preview URL was temporary; the GitHub repo is durable.
 
 ## Iteration 54 - durable live URL; round-19/20 judges; engine and sheet-scan bugs fixed
 
-- **Durable live site:** GitHub Pages now deploys the web build at **https://tejas0111.github.io/tideline/** (workflow `.github/workflows/pages.yml`, `VITE_BASE=/tideline/`, verified 200 with assets and demo poster). README, submission draft and judging guide point to it; the sandbox URL is kept as a mirror.
+- **Durable live site:** GitHub Pages now deploys the web build at **https://tejas0111.github.io/tideline/** (workflow `.github/workflows/pages.yml`, `VITE_BASE=/tideline/`, verified 200 with assets and demo poster). README, submission draft and judging guide point to it.
 - **Round-19 judges (standard panel):** sponsor 7/6/6, veteran 7/6/6, user 6/4/7 - a sharp drop driven by the same hardware-bound objection (no live capture) plus hands-free gaps in sheets.
 - **Round-20 judges (GPT-6.3 Astra):** sponsor 5/6/8, veteran 5/6/8, user 6/4/8 - all middle tier, no prize advocacy without a live SmartSpectra capture.
 - **Fixed the bug the user judge reported:** a reader sheet had only its Close button as a dwell target, so dwell-only mode self-closed Settings. Sheets (settings, signal detail) now have their own breath scan: one completed exhale moves to the next control in DOM order, the ring arms on a steady breath, a blink (or a 2.5 s deliberate hold in dwell-only mode) commits it, and the focused control scrolls into view. The typing sheet (Add text) is excluded, so a draft cannot be dismissed mid-typing.
@@ -265,7 +265,7 @@
 
 - Dispatched 3 fresh isolated judges (round 5).
 - Pinned the optional peer to the documented major (`@smartspectra/node-sdk ^3.5.0`) instead of an open-ended range.
-- Wrote `docs/sdk-integration.md` (also in the docs site): the three input paths with their exact SDK calls, requested metrics, event wiring, protobuf field mapping, expression enum handling, quality gating, what is unverified in this sandbox, and the three-command live check.
+- Wrote `docs/sdk-integration.md` (also in the docs site): the three input paths with their exact SDK calls, requested metrics, event wiring, protobuf field mapping, expression enum handling, quality gating, what is unverified in local testing, and the three-command live check.
 - Refreshed the README screenshots (landing, consent, reader) from the current build.
 - Added a "Never trapped" bullet to the submission (pause menu, focus-trapped dialogs, hands-free end).
 - `docker compose config` validates the compose file.
@@ -289,7 +289,7 @@
 
 - **Round-4 judges dispatched** (isolated). Veteran developer: **7/8/8**, top third, accessibility shortlist. Sponsor and user pending.
 - Fixed a real engine bug: constructor blink options were ignored because the calibrated profile always won (test first, then fix). Engine suite 46.
-- Removed dead scroll code and replaced the placeholder `lint` script with a real dependency-free **hygiene gate** in CI (no console in UI/engine source, no unfinished markers, no absolute sandbox paths, no secret-looking strings, no type-check suppressions). It caught leftover sandbox paths in docs, now cleaned.
+- Removed dead scroll code and replaced the placeholder `lint` script with a real dependency-free **hygiene gate** in CI (no console in UI/engine source, no unfinished markers, no absolute machine-specific paths, no secret-looking strings, no type-check suppressions). It caught leftover machine-specific paths in docs, now cleaned.
 - Doc accuracy from the judges: removed brittle test counts (they drift every cycle), corrected the last HRV-in-HUD claim, and stated plainly that camera mode needs Node locally.
 - **Verified:** 64 unit/integration tests, build clean, `pnpm lint` clean, GitHub Actions success, live site 200.
 
@@ -369,7 +369,7 @@
 - **Packet-gap guard**: a dropped packet can no longer be misread as a long blink (which would pause the app).
 - **IPv6 localhost** added to the camera-eligible hosts.
 - **WCAG audits now fail on any A/AA violation**, not just serious ones; all audited pages still pass.
-- Removed self-authored judge reports from the public repo (kept outside it in `/data/tmp/process-notes`) so the repo contains work, not self-assessment.
+- Removed self-authored judge reports from the public repo so the repo contains work, not self-assessment.
 - **Verified:** 56 unit/integration tests (3 protocol, 41 engine, 5 web, 7 bridge), 10 Playwright flows, typecheck and build clean.
 - **Scores:** originality **9** (compound gesture + session artifact), UX **9**, technology **7.5**, code **8.5**, docs **9**, reproducibility **8.5**.
 
@@ -461,7 +461,7 @@
 - Fixed all of them: blink confirmation now waits for open eyes and is cleared when gated; expression scores are read by max confidence; the bridge binds 127.0.0.1, rejects non-local Origins, starts the camera only when a consented client connects, and stops it when the last client leaves; the server re-announces the real source; frames older than 600 ms are downgraded to "signal lost"; per-article scroll positions are restored; icon buttons are 44 px and the mobile top bar wraps; reduced motion removes scroll easing.
 - GitHub Actions CI now passes both jobs (unit/typecheck/build and Playwright) after fixing the pnpm version conflict, lockfile drift, build-script approval, and Playwright resolution. See the `CI` badge on the repo.
 - Suite: 30 unit/integration tests (20 engine, 5 bridge, 5 web) + 3 Playwright flows.
-- Disk: moved the `explainer-video` engine to `/data/tools/explainer-video` because the root disk filled up.
+- Disk: moved the `explainer-video` engine to a separate volume because the root disk filled up.
 
 ## Iteration 4 - depth
 

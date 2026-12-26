@@ -4,7 +4,7 @@ Written before building; each has a fix baked into the design.
 
 ## 1. "It's just a demo; the SDK isn't really doing anything."
 
-**Risk:** the sandbox has no camera and no API key, so the video may show replay data.
+**Risk:** a replay cannot demonstrate live camera performance.
 
 **Fix:** ship the real SmartSpectra adapter source (`apps/bridge/src/sources/smartspectra.ts`) with the exact documented APIs; make replay share the same `SignalFrame` contract; label all demo data; show the bridge log and SDK configuration in the video; document how a judge runs the live path in 3 commands with a camera + key. Never pretend replay is live.
 
@@ -24,7 +24,7 @@ Written before building; each has a fix baked into the design.
 
 **Risk:** focus targets too small, accidental clicks, no escape hatch.
 
-**Fix:** minimum 44px targets, dwell + blink confirmation, double-blink back, look-away pause, always-visible pause, keyboard fallback, reduced motion, high contrast, 375px layouts, empty/loading/error states, and a fatigue break nudge.
+**Fix:** minimum 44px targets, dwell + blink confirmation, opt-in double-blink back, look-away pause, always-visible pause, keyboard fallback, reduced motion, high contrast, 375px layouts, empty/loading/error states, and a fatigue break nudge.
 
 ## 5. "Privacy is a paragraph, not a practice."
 

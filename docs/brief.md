@@ -1,6 +1,6 @@
 # Brief
 
-The full, quoted brief lives in [`challenge-brief.md`](challenge-brief.md). This page is the source-linked summary the loop reads first.
+The full, quoted brief lives in [`challenge-brief.md`](challenge-brief.md).
 
 ## Sources
 
@@ -32,4 +32,4 @@ Deadline: **December 27, 2026, 11:59 PM PT**.
 
 - Paths like `/docs/...` are project-relative to the repo root.
 - Public hosting is optional per the rules; we still ship a live demo URL.
-- This build environment has no camera and no Presage key, so the submission labels its replay demo honestly. Eligibility (age/location) is the participant's responsibility.
+- The demo uses labeled synthetic signals. Eligibility (age/location) is the participant's responsibility.

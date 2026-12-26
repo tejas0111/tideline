@@ -1,19 +1,11 @@
 # Security policy
 
-## Supported versions
+Please report security and privacy issues privately. On the [repository Security tab](https://github.com/tejas0111/tideline/security), choose **Report a vulnerability** if available. Otherwise, ask the maintainer to open a private GitHub security advisory and invite you. Keep technical details out of public issues and pull requests.
 
-Tideline is pre-1.0; only the `main` branch is supported.
+Include the affected commit, browser, OS, signal mode, steps to reproduce and impact. Use synthetic data where possible. Omit API keys, camera images, personal reading material, session charts and recorded signals.
 
-## Reporting a vulnerability
+## Local data boundaries
 
-Please do not open a public issue for a security or privacy problem. Use GitHub's private vulnerability reporting on this repository (Security → Report a vulnerability) or email the maintainer listed on the GitHub profile. Include steps to reproduce, the affected version/commit, and impact.
+The hosted demo generates synthetic signals. In local camera mode the browser sends frames to the loopback bridge, which returns derived signals. Keep the bridge local and the Presage key in the bridge environment. SDK telemetry is disabled; the SDK still authenticates with Presage.
 
-You can expect an acknowledgement within 72 hours and a fix or mitigation plan within 14 days.
-
-## Scope notes
-
-Tideline's threat model centers on the camera and derived signals:
-
-- No camera video, frames, landmarks or vitals are stored or transmitted by Tideline.
-- The bridge binds to localhost by default; do not expose it to a network without adding authentication.
-- SDK telemetry is disabled in code; enabling it changes the privacy posture and should be treated as a security-relevant change.
+Unexpected capture, access to another session, or unintended storage or sharing of data are security concerns. See [Privacy](docs/privacy.md) for retention and optional exports.

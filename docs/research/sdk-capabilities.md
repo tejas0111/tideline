@@ -11,7 +11,7 @@ From the official SmartSpectra v3.5.0 docs (Node.js guide, metrics guide, API re
 | Face landmarks | Face points | Yes | Presence / look-away detection, framing |
 | Blinking detection | Per-frame detected flag | Yes, but single-frame events need debouncing | **Click / confirm** |
 | Talking detection | Per-frame detected flag | Yes | Auto-pause scroll while speaking |
-| Expressions | Expression classification | Best-effort; varies by person | **Smile = back**, with hysteresis only |
+| Expressions | Expression classification | Best-effort; varies by person | **Smile = back** when undo gestures are enabled |
 | Arterial pressure trace | Waveform (not blood pressure) | Experimental for our purpose | Unused; no medical framing |
 | EDA trace | Slow, sparse trace | Late first sample | Unused in v1 |
 | Micromotion | Glutes/knees | Odd metric set | Unused |

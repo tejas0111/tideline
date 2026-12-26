@@ -21,4 +21,4 @@ Honest analysis of the field a Tideline user would compare us against. Claims ar
 - Nobody in this list fuses **continuous breath** (movement) with **blink** (commit) and **expression** (undo) into one calibrated, on-device interaction layer.
 - The gap is not "another blink keyboard". It is **a breath-native interaction system** with real calibration, hysteresis, fatigue awareness, and a consent story.
 
-**Positioning sentence:** *Tideline turns a laptop camera into a breath-driven reader for people who can't use their hands — breath scrolls, a blink selects, a smile goes back, and nothing leaves the machine.*
+**Positioning sentence:** *Tideline turns a laptop camera into a breath-driven reader for people who can't use their hands — breath scrolls, a blink selects, and an optional smile goes back.*

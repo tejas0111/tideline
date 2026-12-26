@@ -12,7 +12,7 @@ But there is one signal almost every laptop can already see, and almost every pe
 
 This is Tideline. Breathe out, and the page moves. In lines, not pixels, so it glides instead of drifting. Breathe deeper and it goes faster. Stop, and it stops dead.
 
-When a link reaches the ring, one blink opens it. A smile goes back. Look away, and it waits.
+When a link reaches the ring, one blink opens it. With undo enabled, a smile goes back. Look away, and it waits.
 
 It calibrates to your breath, it runs on your laptop, and the camera never leaves the machine. No video is stored. No account. No diagnosis. Just a page that keeps pace with you.
 
@@ -27,10 +27,10 @@ Tideline. Read with your breath.
 | 20-24 | Consent screen | VO |
 | 24-30 | Calibration (breath gauge) | VO |
 | 30-48 | Reader: line-locked scroll, breath ribbon, ring fills (dwell), blink opens, back + forward | VO |
-| 48-55 | Pause menu (Resume / End), look-away pause + resume | VO |
+| 48-55 | Pause menu, look-away pause + resume | VO |
 | 55-66 | SDK proof card (`@smartspectra/node-sdk`, telemetry off) + privacy card | VO |
 | 66-75 | Session tide chart with action markers, then close: wordmark, "Read with your breath", URL | VO |
 
-Captured beats in the current cut also include the Signal detail panel, the high-contrast toggle and the session recap. Re-render when disk headroom allows.
+Captured beats in the current cut also include the Signal detail panel, the high-contrast toggle and the session recap.
 
-The product footage is a real screen capture of the running app driven through the same gesture engine. Signals are labeled demo signals; no live camera exists in this build environment.
+The product footage is a real screen capture of the running app driven through the same gesture engine. Signals are labeled demo signals..
