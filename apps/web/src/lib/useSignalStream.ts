@@ -67,9 +67,14 @@ export function useSignalStream(
       const socketUrl = bridgeSocketUrl(window.location, sameOrigin);
       // A remote bridge (a phone reaching a computer, a tunnel, ?bridge= URL)
       // gets smaller frames at a lower rate: 640x480 RGBA at 24 fps is ~29 MB/s.
-      const remoteBridge = sameOrigin || !isLocalBridgeUrl(socketUrl);
-      const captureFps = remoteBridge ? 6 : CAPTURE_FPS;
-      const maxCaptureWidth = remoteBridge ? 400 : 640;
+      const remoteBridge = !isLocalBridgeUrl(socketUrl);
+      // The SDK stops if frames arrive too slowly, so remote capture keeps a
+      // real frame rate by sending JPEG (decoded on the bridge) instead of raw
+      // RGBA: ~20 KB/frame at 480 px instead of ~700 KB.
+      // The SDK stops below roughly 20 fps, so keep the cap at 24 even on a
+      // phone; JPEG keeps the upload to a few hundred KB/s.
+      const captureFps = CAPTURE_FPS;
+      const maxCaptureWidth = remoteBridge ? 480 : 640;
 
       let ws: WebSocket | null = null;
       let es: EventSource | null = null;
@@ -176,6 +181,30 @@ export function useSignalStream(
           captureTimer = window.setInterval(() => {
             if (!connected || !ctx || !video || video.readyState < 2 || !canvas) return;
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            if (sameOrigin) {
+              if (inFlight) return;
+              inFlight = true;
+              canvas.toBlob(
+                (blob) => {
+                  if (!blob) {
+                    inFlight = false;
+                    return;
+                  }
+                  void fetch('/signals/frame?fmt=jpeg', {
+                    method: 'POST',
+                    headers: { 'content-type': 'image/jpeg' },
+                    body: blob,
+                  })
+                    .catch(() => undefined)
+                    .finally(() => {
+                      inFlight = false;
+                    });
+                },
+                'image/jpeg',
+                0.72,
+              );
+              return;
+            }
             const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
             sendBinary(encodeRgbaFrame(image.data, canvas.width, canvas.height, performance.now()));
           }, 1000 / captureFps);

@@ -40,6 +40,7 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
   const [done, setDone] = useState(false);
   const [level, setLevel] = useState(0.5);
   const [blinks, setBlinks] = useState(0);
+  const [phase, setPhase] = useState<BreathPhase>('hold');
   const [waiting, setWaiting] = useState(false);
   const [summary, setSummary] = useState<CalibrationModel | null>(null);
   const [blinkMs, setBlinkMs] = useState<number | null>(null);
@@ -107,7 +108,10 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
       const dt = now - stepStart.current;
       setElapsed(dt);
       const out = lastOut.current;
-      if (out) setLevel(out.breathLevel);
+      if (out) {
+        setLevel(out.breathLevel);
+        setPhase((prev) => (prev === out.breathPhase ? prev : out.breathPhase));
+      }
       // A live session with no frames at all is not a calibration: say so and
       // hold still instead of advancing on a timer.
       if (mode === 'live' && framesSeen.current === 0) {
@@ -251,6 +255,14 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
                 ) : null}
               </div>
             ) : null}
+            <ol className="calibration-steps" aria-label="Calibration steps">
+              {STEPS.map((s, i) => (
+                <li key={s.id} className={i < stepIndex ? 'done' : i === stepIndex ? 'current' : undefined}>
+                  {i < stepIndex ? '✓ ' : ''}
+                  {s.title}
+                </li>
+              ))}
+            </ol>
             <div className="calibration-stage" aria-live="polite">
               <div className="breath-gauge" aria-hidden="true">
                 <span style={{ height: `${Math.round(level * 100)}%` }} />
@@ -258,7 +270,9 @@ export function Calibration({ mode, onDone, onSkip, onUseDemo, onBack }: Props) 
               </div>
               <div className="calibration-readout">
                 <span className="mono-label">
-                  {step.id === 'blink' ? `blinks captured · ${blinks}/2` : `breath · ${Math.round(level * 100)}%`}
+                  {step.id === 'blink'
+                    ? `blinks captured · ${blinks}/2`
+                    : `breath · ${Math.round(level * 100)}% · ${phase === 'inhale' ? 'breathing in' : phase === 'exhale' ? 'breathing out' : 'steady'}`}
                 </span>
                 <span className="mono-label step-count">
                   {stepIndex + 1} / {STEPS.length}

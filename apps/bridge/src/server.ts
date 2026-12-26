@@ -115,6 +115,12 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     for (const client of sseClients) client.write(': ping\n\n');
   }, 15_000);
 
+  let lastValidationCode = -1;
+  const logValidation = (code: number, hint?: string) => {
+    if (code === lastValidationCode) return;
+    lastValidationCode = code;
+    console.log(`[bridge] validation ${code}${hint ? ` - ${hint}` : ''}`);
+  };
   const stats = new CaptureStats();
   const sendFrame = (frame: SignalFrame) => {
     if (currentSource === 'camera') stats.add(frame);
@@ -154,7 +160,23 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   });
   app.post('/signals/frame', express.raw({ type: '*/*', limit: '4mb' }), (req, res) => {
     const body = req.body as Buffer;
-    if (body && body.length > 16) void pushBrowserFrame(body);
+    if (String(req.query.fmt ?? 'rgba') === 'jpeg') {
+      // Remote pages send JPEG (a few KB per frame) so they can afford a frame
+      // rate the SDK accepts; decode it here into the RGBA the SDK wants.
+      void (async () => {
+        try {
+          const jpeg = (await import('jpeg-js')) as unknown as {
+            decode: (data: Buffer, opts: { useTArray: boolean }) => { width: number; height: number; data: Uint8Array };
+          };
+          const img = jpeg.decode(body, { useTArray: true });
+          await pushDecodedFrame(Buffer.from(img.data.buffer, img.data.byteOffset, img.data.byteLength), img.width, img.height);
+        } catch (err) {
+          console.error(`[bridge] jpeg frame failed: ${(err as Error).message}`);
+        }
+      })();
+    } else if (body && body.length > 16) {
+      void pushBrowserFrame(body);
+    }
     res.json({ ok: true });
   });
 
@@ -231,6 +253,7 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
           console.error(`[bridge] error: ${message}`);
           send({ type: 'status', status: 'error', message });
         },
+        onValidation: logValidation,
       });
       currentSource = 'camera';
       send(hello());
@@ -278,6 +301,7 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
           console.error(`[bridge] error: ${message}`);
           send({ type: 'status', status: 'error', message });
         },
+        onValidation: logValidation,
       });
       currentSource = 'camera';
       send(hello());
@@ -292,23 +316,34 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   // here: a dropped or slow upload must not look like a timestamp gap to the SDK.
   let lastBrowserPushAt = 0;
   let bridgedTsMs = 0;
-  const pushBrowserFrame = async (message: Buffer): Promise<void> => {
-    const header = decodeFrameHeader(message);
-    if (!header) return;
+  let frameCount = 0;
+  const frameStatsAt = Date.now();
+  const pushDecodedFrame = async (rgba: Buffer, width: number, height: number): Promise<void> => {
+    frameCount += 1;
+    if (frameCount % 30 === 0) {
+      const secs = (Date.now() - frameStatsAt) / 1000;
+      console.log(`[bridge] frames ${frameCount} in ${secs.toFixed(1)}s = ${(frameCount / secs).toFixed(1)} fps (${width}x${height})`);
+    }
     if (!browserSource) await ensureBrowserInput();
     if (!browserSource) return;
-    const now = Date.now();
-    const delta = lastBrowserPushAt === 0 ? 40 : Math.min(200, Math.max(10, now - lastBrowserPushAt));
-    lastBrowserPushAt = now;
-    bridgedTsMs += delta;
+    // Space SDK timestamps at the capture cadence (24 fps). The page samples the
+    // camera at 24 Hz; upload jitter or a skipped frame must not read as a
+    // slowdown of the source, which makes the SDK stop with "frame rate low".
+    lastBrowserPushAt = Date.now();
+    bridgedTsMs += 1000 / 24;
     try {
-      browserSource.pushFrame(message.subarray(16), header.width, header.height, bridgedTsMs);
+      browserSource.pushFrame(rgba, width, height, bridgedTsMs);
     } catch (err) {
       // A rejected frame (for example a gap after a stalled upload) must never
       // take the whole bridge down: log it and start a fresh SDK session.
       console.error(`[bridge] browser frame rejected: ${(err as Error).message}`);
       await stopBrowserInput();
     }
+  };
+  const pushBrowserFrame = async (message: Buffer): Promise<void> => {
+    const header = decodeFrameHeader(message);
+    if (!header) return;
+    await pushDecodedFrame(message.subarray(16), header.width, header.height);
   };
 
   wss.on('connection', (ws) => {

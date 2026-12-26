@@ -58,6 +58,7 @@ export interface CameraSourceOptions {
   onFrame: (frame: SignalFrame) => void;
   onStatus?: (status: string, message?: string) => void;
   onError?: (message: string) => void;
+  onValidation?: (code: number, hint?: string) => void;
 }
 
 export interface RunningSource {
@@ -135,6 +136,7 @@ async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> 
     const v = mapValidation(code, hint);
     state.present = v.present;
     state.quality = v.quality;
+    opts.onValidation?.(code, hint);
   });
   sdk.on('processingStatus', (status) => {
     opts.onStatus?.(status === 3 ? 'running' : 'starting', `processing status ${status}`);

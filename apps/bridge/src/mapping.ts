@@ -153,7 +153,7 @@ const HINTS: Record<number, string> = {
 /** Translate a SmartSpectra validation status into presence + a user-facing quality. */
 export function mapValidation(code: number, hint?: string): { present: boolean; quality: QualitySample } {
   const level: QualityLevel =
-    code === 0 ? 'good' : [3, 4, 10, 13, 14, 15, 16, 17].includes(code) ? 'fair' : 'poor';
+    code === 0 ? 'good' : [3, 4, 7, 10, 13, 14, 15, 16, 17].includes(code) ? 'fair' : 'poor';
   return {
     present: code !== 1,
     quality: { level, hint: HINTS[code] ?? hint ?? null },
