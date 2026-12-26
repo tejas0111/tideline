@@ -55,7 +55,13 @@ pnpm --filter @tideline/bridge start
 Then open the hosted reader, tick the consent box and choose **Use my camera**. The page connects to
 `ws://localhost:8787` on your computer (browsers treat localhost as trustworthy from an HTTPS page),
 streams your camera frames only to that local bridge, and the SDK returns the signals to the page.
-If no bridge is running, the reader tells you and demo signals stay one click away.
+Chrome may ask to allow this site to access devices on your local network the first time - allow it
+for that prompt. If no bridge is running, the reader tells you and demo signals stay one click away.
+
+You still need the SDK installed once in the repo (`pnpm add @smartspectra/node-sdk --filter
+@tideline/bridge`) and the repo cloned for the bridge; only the bridge runs - the web UI is the hosted
+page. Verified 26 Dec 2026 on Chromium 154: the hosted page reached the local bridge, streamed the
+camera into the SDK and showed live calibration values.
 
 The bridge requests breathing, cardio and face metrics, and sets `enableTelemetry: false`. If no key is present it falls back to demo signals and says so in the UI.
 

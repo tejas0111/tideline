@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 59 - the hosted page can use the camera (through a local bridge)
+
+- **Question from the user:** can the camera be used on the hosted GitHub Pages site? It could not: `Consent.tsx` only offered "Use my camera" on localhost, and the stream always connected to its own hostname (`wss://tejas0111.github.io:8787`, which cannot exist).
+- **Now it can.** The consent screen offers camera mode on any origin (with a hosted note explaining it connects to a local bridge); the stream connects to `ws://localhost:8787` when the page is not on localhost; the bridge accepts the GitHub Pages origin (still loopback-bound, every other origin rejected).
+- **Verified end to end on the live site** (Chromium 154, fake camera device, bridge running locally with the key): the hosted page opened `ws://localhost:8787`, streamed camera frames into SmartSpectra `useCustomInput()`, calibration showed "Camera on - processed on this device" and live BREATH values; no console errors. Chromium 154 asks for local-network access the first time - after granting it the handshake succeeds.
+- Docs (`docs/getting-started.md`) now have a "Using the hosted page with your camera" section: start only the bridge (`SMARTSPECTRA_API_KEY=... pnpm --filter @tideline/bridge start`), open the hosted reader, allow local-network access, choose Use my camera.
+- Also: the top-bar chip for a recorded replay now reads "recorded session" (no "camera on" claim when the replay is the source).
+- **Verified:** 88 unit tests pass (sequential run; parallel workspace run flaked at module load under machine load), typecheck + lint clean, Pages deploy on c64c473.
+
 ## Iteration 58 - REAL SmartSpectra capture: adapter verified on real signals
 
 - **Key received from the user.** Ran the real SDK on a 35 s CC BY 4.0 clip (MCD-rPPG subject 1024, resized 960 px, 24 fps) through the bridge's `useFile()` path on this headless VM after installing `mesa-vulkan-drivers` (the face models need a Vulkan device).
