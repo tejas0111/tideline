@@ -42,6 +42,21 @@ Open <http://localhost:5173>. The bridge starts on <http://localhost:8787> and s
 
 Leave `TIDE_SOURCE` unset for browser capture. `TIDE_SOURCE=camera` is for native bridge clients; the reader still requests browser permission in live mode.
 
+### Using the hosted page with your camera
+
+The published site (https://tejas0111.github.io/tideline) can use your camera too, without running
+the web dev server. Start only the bridge on your machine with your key:
+
+```bash
+export SMARTSPECTRA_API_KEY="your-key"
+pnpm --filter @tideline/bridge start
+```
+
+Then open the hosted reader, tick the consent box and choose **Use my camera**. The page connects to
+`ws://localhost:8787` on your computer (browsers treat localhost as trustworthy from an HTTPS page),
+streams your camera frames only to that local bridge, and the SDK returns the signals to the page.
+If no bridge is running, the reader tells you and demo signals stay one click away.
+
 The bridge requests breathing, cardio and face metrics, and sets `enableTelemetry: false`. If no key is present it falls back to demo signals and says so in the UI.
 
 ## Without a camera

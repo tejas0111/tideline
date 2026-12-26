@@ -823,7 +823,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
               {hud.source === 'live'
                 ? 'camera on'
                 : hud.source === 'recorded'
-                  ? 'camera on · recorded signal'
+                  ? 'recorded session'
                   : 'camera on · demo signal'}
             </span>
           ) : null}

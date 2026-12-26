@@ -150,8 +150,12 @@ export function useSignalStream(
       };
 
       const connect = () => {
-        const host = window.location.hostname || 'localhost';
-        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        // The bridge always listens on this machine's loopback. The hosted site
+        // (https) can reach it at ws://localhost:8787 - browsers treat localhost
+        // as trustworthy - so camera mode works from the published page too.
+        const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
+        const host = local ? window.location.hostname || 'localhost' : 'localhost';
+        const proto = local && window.location.protocol === 'https:' ? 'wss' : 'ws';
         ws = new WebSocket(`${proto}://${host}:8787/signals`);
         ws.onopen = () => {
           setStatus((s) => ({ ...s, connected: true, live: true }));

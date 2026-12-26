@@ -12,7 +12,7 @@ const SCAN_MS = 2500;
 
 export function Consent({ onChoose, onBack }: Props) {
   const [agreed, setAgreed] = useState(false);
-  const canUseCamera = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
+  const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
   const [scanning, setScanning] = useState(false);
   const scanRoot = useRef<HTMLDivElement | null>(null);
 
@@ -106,37 +106,26 @@ export function Consent({ onChoose, onBack }: Props) {
         </div>
 
         <div className="consent-actions">
-          {canUseCamera ? (
-            <>
-              <label className="check">
-                <input type="checkbox" data-tide-target checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-                <span>I understand the camera is used for this session only.</span>
-              </label>
-              <div className="button-row">
-                <button type="button" className="btn primary tide-target" data-tide-target disabled={!agreed} onClick={() => onChoose('live')}>
-                  Use my camera
-                </button>
-                <button type="button" className="btn ghost tide-target" data-tide-target onClick={() => onChoose('demo')}>
-                  Try with demo signals
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="fine hosted-note">
-                The hosted demo runs on demo signals. Camera mode runs on your machine, where the signal bridge can
-                reach the camera - start it with <code>pnpm dev</code> (see the docs).
-              </p>
-              <div className="button-row">
-                <button type="button" className="btn primary tide-target" data-tide-target onClick={() => onChoose('demo')}>
-                  Try with demo signals
-                </button>
-                <a className="btn ghost tide-target" data-tide-target href="#/docs/getting-started">
-                  Run it locally
-                </a>
-              </div>
-            </>
-          )}
+          {!isLocalHost ? (
+            <p className="fine hosted-note">
+              This is the hosted demo, so demo signals need no setup. <strong>Use my camera</strong> also works here:
+              it connects to a Tideline bridge running on this computer (SmartSpectra SDK + API key), and your camera
+              frames go only to that local bridge. If no bridge is running, the reader will say so - start it with{' '}
+              <code>pnpm dev</code> (see the docs).
+            </p>
+          ) : null}
+          <label className="check">
+            <input type="checkbox" data-tide-target checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>I understand the camera is used for this session only.</span>
+          </label>
+          <div className="button-row">
+            <button type="button" className="btn primary tide-target" data-tide-target disabled={!agreed} onClick={() => onChoose('live')}>
+              Use my camera
+            </button>
+            <button type="button" className="btn ghost tide-target" data-tide-target onClick={() => onChoose('demo')}>
+              Try with demo signals
+            </button>
+          </div>
           <div className="button-row">
             <button type="button" className="btn ghost tide-target" data-tide-target onClick={() => setScanning((v) => !v)}>
               {scanning ? 'Stop hands-free scan' : 'Hands-free setup'}

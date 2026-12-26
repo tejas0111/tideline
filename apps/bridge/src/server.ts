@@ -53,7 +53,10 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
       const origin = info.origin;
       if (!origin) return true; // native clients (tests, CLI) send no Origin
       try {
-        return LOCAL_HOSTS.has(new URL(origin).hostname);
+        const host = new URL(origin).hostname;
+        // The published site may use this local bridge for camera mode; any
+        // other origin is rejected (the bridge still binds to loopback only).
+        return LOCAL_HOSTS.has(host) || host === 'tejas0111.github.io';
       } catch {
         return false;
       }
