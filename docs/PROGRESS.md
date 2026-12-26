@@ -29,6 +29,16 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 58 - REAL SmartSpectra capture: adapter verified on real signals
+
+- **Key received from the user.** Ran the real SDK on a 35 s CC BY 4.0 clip (MCD-rPPG subject 1024, resized 960 px, 24 fps) through the bridge's `useFile()` path on this headless VM after installing `mesa-vulkan-drivers` (the face models need a Vulkan device).
+- **Fixed two bugs the real run exposed:** (1) the bridge only started the camera/file source when a WebSocket client connected, so a headless recorded-clip capture silently produced nothing - it now auto-starts for `SMARTSPECTRA_VIDEO` and stays up without clients; (2) camera/file start errors and status went only to WebSocket clients - they now log to stderr. Also `TIDE_FRAME_DELAY_MS` overrides `interframeDelayMs`.
+- **Measured by the SDK:** 863 frames over 28.7 s; face present 863/863; chest trace 761/863; 21 blink onsets; 13 smile onsets; median breathing rate 19.8 /min (14 packets); median pulse 58.2 bpm (20 packets); validation "Ready" for the first 120 frames (4.0 s), then "Frame rate is low - close other apps" for the rest on this VM.
+- **Committed the real session** as `docs/demo/real-session.jsonl` (derived signals only, no video) with attribution in `docs/demo/DATASET.md`.
+- **Honest replay label:** the bridge hello now carries `recorded: true` for a `TIDE_REPLAY` session; the reader and HUD show **recorded session** (and "camera on · recorded signal") instead of "demo signals". Verified in a browser probe against the bridge replaying the real session.
+- **Submission post:** added "What the real SDK measured" table and updated the verified/not-verified section (live webcam still untested - the VM has no camera). README and sdk-integration updated.
+- **Verified:** 88 unit/integration tests pass; typecheck and lint clean.
+
 ## Iteration 57 - competitor research and evidence upgrade
 
 - **Field review (26 Dec, DEV pages 1-6, ~90 posts):** most entries are breath/pulse games. The accessibility contenders are **Hands-Free Page Turner** (real SDK run via `useFile` on a 55 s recording: 505 breathing / 1,292 blink / 1,030 expression / 262 cardio packets; 24 blinks, 4 page turns, 0 false; smile peak 99.7), **BlinkPhrase** (real SDK run on a CC BY 4.0 clip via custom input: 2,528 events; 7 long closures + 2 double blinks), **Placekeeper** (real webcam, 20/20 changes, "what went wrong first"), **BlinkRest**, and **Talk to Me** (13 reactions, 9/9, 12/12, 10/10 measured). Notes in `docs/research/round2-competitors-2026-12-26.md`.

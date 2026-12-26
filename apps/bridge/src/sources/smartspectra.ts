@@ -164,7 +164,10 @@ async function createSdkSession(opts: CameraSourceOptions): Promise<SdkSession> 
 export async function startSmartSpectraSource(opts: CameraSourceOptions): Promise<RunningSource> {
   const { sdk, mod, stop } = await createSdkSession(opts);
 
-  if (opts.videoPath) sdk.useFile(opts.videoPath, { interframeDelayMs: 33 });
+  if (opts.videoPath) {
+    const delay = Number(process.env.TIDE_FRAME_DELAY_MS ?? 33);
+    sdk.useFile(opts.videoPath, { interframeDelayMs: Number.isFinite(delay) && delay >= 0 ? delay : 33 });
+  }
   else {
     try {
       const cameras = mod.SmartSpectraSDK.availableCameras?.() ?? [];

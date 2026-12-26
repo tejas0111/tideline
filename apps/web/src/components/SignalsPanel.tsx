@@ -39,7 +39,7 @@ export function SignalsPanel({ hud, onClose }: { hud: HudState; onClose: () => v
         <dl className="signal-rows">
           <div>
             <dt>Source</dt>
-            <dd>{hud.source === 'live' ? 'live camera' : 'demo signals'}</dd>
+            <dd>{hud.source === 'live' ? 'live camera' : hud.source === 'recorded' ? 'recorded SmartSpectra session' : 'demo signals'}</dd>
           </div>
           <div>
             <dt>Render</dt>

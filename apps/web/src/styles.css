@@ -1625,6 +1625,12 @@ kbd {
   background: var(--paper-deep);
 }
 
+.source-chip.recorded {
+  border-color: var(--sand-deep);
+  background: var(--paper-deep);
+  color: var(--sand-deep);
+}
+
 .dot {
   display: inline-block;
   width: 6px;

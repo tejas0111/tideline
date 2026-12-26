@@ -81,15 +81,23 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   }
   if (opts.recordPath) recorder = createWriteStream(opts.recordPath, { flags: 'a' });
 
-  const hello = (): ServerMessage => ({
-    type: 'hello',
-    protocol: 1,
-    source: currentSource,
-    demo: currentSource === 'replay',
-    canProcessCamera: sdkAvailable && Boolean(opts.apiKey),
-    message:
-      currentSource === 'camera' ? 'Live SmartSpectra camera' : 'Demo signals - not a live measurement',
-  });
+  const hello = (): ServerMessage => {
+    const recorded = currentSource === 'replay' && replayFrames !== null;
+    return {
+      type: 'hello',
+      protocol: 1,
+      source: currentSource,
+      demo: currentSource === 'replay' && !recorded,
+      recorded,
+      canProcessCamera: sdkAvailable && Boolean(opts.apiKey),
+      message:
+        currentSource === 'camera'
+          ? 'Live SmartSpectra camera'
+          : recorded
+            ? 'Recorded SmartSpectra session - real signals replayed'
+            : 'Demo signals - not a live measurement',
+    };
+  };
 
   const send = (msg: ServerMessage) => {
     const data = JSON.stringify(msg);
@@ -104,11 +112,13 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   };
 
   app.get('/health', (_req, res) => {
+    const recorded = currentSource === 'replay' && replayFrames !== null;
     res.json({
       ok: true,
       source: currentSource,
       sdkAvailable,
-      demo: currentSource === 'replay',
+      demo: currentSource === 'replay' && !recorded,
+      recorded,
       browserInput: browserSource !== null,
     });
   });
@@ -154,12 +164,19 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
         apiKey: opts.apiKey,
         videoPath: opts.videoPath,
         onFrame: (frame) => sendFrame(frame),
-        onStatus: (status, message) => send({ type: 'status', status: status as 'running' | 'starting', message }),
-        onError: (message) => send({ type: 'status', status: 'error', message }),
+        onStatus: (status, message) => {
+          console.log(`[bridge] ${status}: ${message}`);
+          send({ type: 'status', status: status as 'running' | 'starting', message });
+        },
+        onError: (message) => {
+          console.error(`[bridge] error: ${message}`);
+          send({ type: 'status', status: 'error', message });
+        },
       });
       currentSource = 'camera';
       send(hello());
     } catch (err) {
+      console.error(`[bridge] camera source failed: ${(err as Error).message}`);
       send({ type: 'status', status: 'error', message: (err as Error).message });
       currentSource = 'replay';
       send(hello());
@@ -194,8 +211,14 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
       browserSource = await startBrowserInputSource({
         apiKey: opts.apiKey,
         onFrame: (frame) => sendFrame(frame),
-        onStatus: (status, message) => send({ type: 'status', status: status as 'running' | 'starting', message }),
-        onError: (message) => send({ type: 'status', status: 'error', message }),
+        onStatus: (status, message) => {
+          console.log(`[bridge] ${status}: ${message}`);
+          send({ type: 'status', status: status as 'running' | 'starting', message });
+        },
+        onError: (message) => {
+          console.error(`[bridge] error: ${message}`);
+          send({ type: 'status', status: 'error', message });
+        },
       });
       currentSource = 'camera';
       send(hello());
@@ -236,7 +259,8 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     ws.on('close', () => {
       if (wss.clients.size === 0) {
         stopDemo();
-        void stopCamera();
+        // A headless file capture has no browser client by design.
+        if (!opts.videoPath) void stopCamera();
         void stopBrowserInput();
       }
     });
@@ -250,6 +274,9 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
 
   await new Promise<void>((resolve) => server.listen(opts.port ?? 0, opts.host ?? '127.0.0.1', resolve));
   const port = (server.address() as AddressInfo).port;
+  // A recorded clip is a headless capture: start it without waiting for a
+  // browser client, and keep it running when no client is attached.
+  if (opts.source === 'camera' && cameraConfigured && opts.videoPath) void startCamera();
 
   return {
     port,

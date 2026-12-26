@@ -14,7 +14,7 @@ export interface HudState {
   breathRate: number | null;
   elapsedMs: number;
   progress: number;
-  source: 'demo' | 'live';
+  source: 'demo' | 'live' | 'recorded';
   diagnostics: EngineDiagnostics;
   fps: number;
   /** Dwell fill 0..1 - a blink only commits at 1. */
@@ -63,7 +63,7 @@ export function Hud({ hud }: Props) {
         </div>
       </dl>
       <div className="hud-actions">
-        <span className={`source-chip ${hud.source}`}>{hud.source === 'live' ? 'live camera' : 'demo signals'}</span>
+        <span className={`source-chip ${hud.source}`}>{hud.source === 'live' ? 'live camera' : hud.source === 'recorded' ? 'recorded session' : 'demo signals'}</span>
         {hud.message ? (
           <span className="hud-message" role="status">
             {hud.message}

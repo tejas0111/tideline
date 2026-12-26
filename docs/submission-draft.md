@@ -16,7 +16,7 @@ Tideline is a hands-free reading desk for people who find a mouse or keyboard ha
 
 [Watch the full demo (64 s, captioned)](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-demo.mp4) · [Watch the 52-second cut](https://github.com/tejas0111/tideline/blob/main/docs/demo/tideline-social-60s.mp4)
 
-**The videos are screen captures of the running app driven by the labeled demo replay, not live camera capture.** The build environment had no camera and no Presage API key. The reader labels this stream **demo signals** and it flows through the same `SignalFrame` contract and gesture engine as the SmartSpectra adapter. The live adapter is real code ([`apps/bridge/src/sources/smartspectra.ts`](https://github.com/tejas0111/tideline/blob/main/apps/bridge/src/sources/smartspectra.ts)) and has three input paths: camera, recorded file (`useFile`), and browser-owned frames (`useCustomInput` / `sendFrame`).
+**The videos are screen captures of the running app driven by the labeled demo replay, not a live webcam.** The build VM has no camera. The reader labels the replay **demo signals** and it flows through the same `SignalFrame` contract and gesture engine as the SmartSpectra adapter; real SmartSpectra output from a recorded CC BY 4.0 clip is measured and committed in the section below. The live adapter is real code ([`apps/bridge/src/sources/smartspectra.ts`](https://github.com/tejas0111/tideline/blob/main/apps/bridge/src/sources/smartspectra.ts)) and has three input paths: camera, recorded file (`useFile`), and browser-owned frames (`useCustomInput` / `sendFrame`).
 
 ## Code
 
@@ -48,11 +48,28 @@ Four real problems, measured and fixed:
 3. **Dwell-only code closed its own Settings sheet.** An open sheet exposed only its Close button as a dwell target. Fix: sheets are breath-scanned end to end - a completed exhale moves to the next control, a steady breath arms, a blink commits, and the focused control scrolls into view. The typing sheet is excluded so a draft cannot be dismissed mid-typing.
 4. **A sheet blink could act twice, and the article kept scrolling behind a sheet.** Fix: a 250 ms minimum exhale, a 2.5 s post-commit cooldown, blink suppression after a sheet commit, and the article neither scrolls nor commits while a sheet is open.
 
+## What the real SDK measured
+
+I ran the SDK on a real person: a 35-second clip of subject 1024 from the MCD-rPPG dataset (CC BY 4.0, Egorov et al., ACM Multimedia 2025), fed through `useFile()` by the bridge with `enableTelemetry: false` on a headless Linux VM.
+
+| Measured by SmartSpectra | Value |
+| --- | --- |
+| Frames delivered | 863 over 28.7 s |
+| Face present | 863 / 863 |
+| Chest breathing trace | 761 / 863 frames |
+| Blink onsets | 21 |
+| Smile onsets | 13 |
+| Breathing rate | median 19.8 /min (14 packets) |
+| Pulse | median 58.2 bpm (20 packets) |
+| SDK validation | "Ready" for the first 120 frames (4.0 s), then "Frame rate is low - close other apps" for the rest on this VM |
+
+The recorded session is committed as [`docs/demo/real-session.jsonl`](https://github.com/tejas0111/tideline/blob/main/docs/demo/real-session.jsonl) - derived signals only, no video - with its attribution in [`docs/demo/DATASET.md`](https://github.com/tejas0111/tideline/blob/main/docs/demo/DATASET.md). Replay it through the bridge and reader with `TIDE_REPLAY=docs/demo/real-session.jsonl`. This exercises the adapter, protobuf decode and mapping on a real face. The frame-rate warning is why the demo video uses the labelled replay rather than this capture, and why the engine gates actions on signal quality rather than trusting every frame.
+
 ## What is verified - and what is not
 
 **Verified in the repo:** 88 Vitest tests across the protocol, gesture engine, bridge and web app; 23 Playwright flows including axe WCAG A/AA audits on nine surfaces and a 390 px mobile pass; CI (lint, typecheck, tests, build, Playwright) and a GitHub Pages deploy; an SDK surface check that verifies all 11 assumed symbols against the installed 3.5.0 declarations.
 
-**Not yet demonstrated:** a live SmartSpectra capture end to end. No camera or API key was available while building, so the video shows the labeled replay. With a key and a consented recording, the bridge command above produces real frames and a measured summary; `TIDE_REPLAY` then replays that real session in the reader.
+**Not yet demonstrated:** a live webcam session in real time - the build VM has no camera. The video therefore shows the labelled demo replay; the real SDK run above is from a recorded clip.
 
 ## Prize Categories
 

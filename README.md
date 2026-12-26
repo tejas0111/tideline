@@ -134,9 +134,21 @@ pnpm --filter @tideline/signal-engine eval
 
 It runs nine scripted signal scenarios and prints the table in [`docs/eval.md`](docs/eval.md).
 
+## Real SDK capture
+
+The adapter has been exercised against real SmartSpectra output: a 35 s clip of a subject from the
+[MCD-rPPG dataset](https://huggingface.co/datasets/kyegorov/mcd_rppg) (CC BY 4.0) was fed through
+`useFile()` on a headless Linux VM. The SDK delivered 863 frames over 28.7 s with the face present
+throughout, the chest breathing trace in 761 frames, 21 blink onsets, 13 smile onsets, a median
+breathing rate of 19.8 /min and a median pulse of 58.2 bpm. Validation was "Ready" for the first
+4 s, then "Frame rate is low" on that VM - which is why the reader gates on quality. The derived
+session is committed as [`docs/demo/real-session.jsonl`](docs/demo/real-session.jsonl) and replays
+with `TIDE_REPLAY`; attribution is in [`docs/demo/DATASET.md`](docs/demo/DATASET.md).
+
 ## Known limitations
 
-- The demo uses labeled synthetic signals. Live capture requires a local bridge, supported camera and Presage API key. The demo does not validate live sensor performance.
+- The demo video uses labeled synthetic signals; the real run above is from a recorded clip, not a live webcam. Live capture requires a local bridge, supported camera and Presage API key.
+- On the headless VM the SDK flagged low frame rate after 4 s of the recorded clip; a workstation with a real camera was not tested here.
 - Breath control may be tiring over long sessions; there is a break nudge, but no fatigue study has been run.
 - Expression classification varies by person; the smile gesture is best-effort and always has a blink alternative.
 - No user study with people with motor impairments has been conducted for this build. The design is grounded in documented assistive patterns (switch scanning, sip-and-puff, eye tracking).

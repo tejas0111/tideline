@@ -226,6 +226,8 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
   }, { camera: mode === 'live' });
   const streamLive = useRef(false);
   streamLive.current = stream.live;
+  const streamRecorded = useRef(false);
+  streamRecorded.current = stream.recorded;
   const lastFrameAt = useRef(0);
   const positions = useRef<Record<string, number>>({});
   const settingsRef = useRef(settings);
@@ -668,7 +670,7 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
             breathRate: frame.breath.rate,
             elapsedMs: now - startRef.current,
             progress: el ? readingProgress(el.scrollTop, el.scrollHeight, el.clientHeight) : 0,
-            source: mode === 'live' && streamLive.current ? 'live' : 'demo',
+            source: mode === 'live' && streamRecorded.current ? 'recorded' : mode === 'live' && streamLive.current ? 'live' : 'demo',
             diagnostics: out.diagnostics,
             fps: fps.current,
             dwell: dwell.current,
@@ -817,8 +819,12 @@ export function Reader({ mode, calibration, onEnd, onSwitchToDemo }: Props) {
           {mode === 'live' && stream.camera.state === 'active' ? (
             // The camera can be on while the bridge replays: label the signal,
             // not just the hardware.
-            <span className={`source-chip ${hud.source === 'live' ? 'live' : 'demo'}`}>
-              {hud.source === 'live' ? 'camera on' : 'camera on · demo signal'}
+            <span className={`source-chip ${hud.source === 'live' ? 'live' : hud.source === 'recorded' ? 'recorded' : 'demo'}`}>
+              {hud.source === 'live'
+                ? 'camera on'
+                : hud.source === 'recorded'
+                  ? 'camera on · recorded signal'
+                  : 'camera on · demo signal'}
             </span>
           ) : null}
           <button type="button" className="icon-button" onClick={togglePause} aria-pressed={paused}>

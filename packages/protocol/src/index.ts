@@ -55,6 +55,8 @@ export interface ServerHello {
   protocol: 1;
   source: SignalSource;
   demo: boolean;
+  /** True when the bridge is replaying a recorded SmartSpectra session. */
+  recorded?: boolean;
   sdkVersion?: string;
   message?: string;
   /** True when the bridge has the SDK and an API key, so it can process frames. */

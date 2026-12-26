@@ -16,6 +16,8 @@ export interface StreamStatus {
   mode: SourceMode;
   connected: boolean;
   live: boolean;
+  /** True when the bridge replays a recorded SmartSpectra session. */
+  recorded: boolean;
   message: string | null;
   camera: CameraStatus;
 }
@@ -46,6 +48,7 @@ export function useSignalStream(
     mode,
     connected: false,
     live: false,
+    recorded: false,
     message: null,
     camera: { state: 'off', message: null },
   });
@@ -161,7 +164,13 @@ export function useSignalStream(
             const msg = JSON.parse(String(ev.data)) as ServerMessage;
             if (msg.type === 'frame') cb.current(msg.frame);
             else if (msg.type === 'hello')
-              setStatus((s) => ({ ...s, connected: true, live: !msg.demo, message: msg.message ?? null }));
+              setStatus((s) => ({
+                ...s,
+                connected: true,
+                live: !msg.demo,
+                recorded: msg.recorded === true,
+                message: msg.message ?? null,
+              }));
             else if (msg.type === 'status' && msg.status === 'error')
               setStatus((s) => ({ ...s, message: msg.message ?? 'Bridge error' }));
           } catch {
@@ -201,7 +210,7 @@ export function useSignalStream(
       i++;
       cb.current({ ...f, t: i * step });
     }, step);
-    setStatus({ mode, connected: true, live: false, message: 'Demo signals - not a live measurement', camera: { state: 'off', message: null } });
+    setStatus({ mode, connected: true, live: false, recorded: false, message: 'Demo signals - not a live measurement', camera: { state: 'off', message: null } });
     return () => clearInterval(timer);
   }, [mode, wantsCamera]);
 

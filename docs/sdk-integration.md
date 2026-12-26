@@ -60,9 +60,19 @@ The expression payload is `{ stable, timestamp, scores: [{ type, confidence }] }
 
 `validationStatus` codes become a presence flag and a quality level. No face or poor quality means **no motion and no clicks** - the engine never guesses. Hints such as "Too dark - add a little light" are shown in the reader.
 
+## Real capture (verified 26 Dec 2026)
+
+A 35 s clip of subject 1024 from the MCD-rPPG dataset (CC BY 4.0) was processed through `useFile()` on
+this headless Linux VM (with `mesa-vulkan-drivers` for the face models): **863 frames over 28.7 s**,
+face present 863/863, chest trace in 761 frames, 21 blink onsets, 13 smile onsets, median breathing
+rate 19.8 /min, median pulse 58.2 bpm. The SDK reported "Ready" for the first 120 frames, then
+"Frame rate is low - close other apps". The session is at `docs/demo/real-session.jsonl`; replay it
+with `TIDE_REPLAY=docs/demo/real-session.jsonl pnpm --filter @tideline/bridge start` (the reader then
+labels it **recorded session**, not demo signals).
+
 ## What was not verified here
 
-Live camera capture has not been verified. What is verified: the metric mapping and validation mapping against the documented payload shapes (unit tests), the bridge's WebSocket contract end to end, origin rejection, and the whole browser flow with a fake camera device. To verify the live path:
+Live webcam capture in real time has not been verified (the VM has no camera). What is verified: the metric mapping and validation mapping against the documented payload shapes (unit tests), the bridge's WebSocket contract end to end, origin rejection, and the whole browser flow with a fake camera device. To verify the live path:
 
 ```bash
 pnpm add @smartspectra/node-sdk@^3.5.0 --filter @tideline/bridge
