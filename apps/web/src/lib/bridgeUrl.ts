@@ -4,6 +4,7 @@ interface LocationLike {
   search: string;
   hostname: string;
   protocol: string;
+  host?: string;
 }
 
 /**
@@ -12,7 +13,7 @@ interface LocationLike {
  * localhost as trustworthy. A link may name another bridge with `?bridge=`:
  * a phone can use a bridge running on a computer, given its ws(s) URL.
  */
-export function bridgeSocketUrl(loc: LocationLike): string {
+export function bridgeSocketUrl(loc: LocationLike, sameOriginBridge = false): string {
   const override = new URLSearchParams(loc.search).get('bridge');
   if (override) {
     let url = override.trim();
@@ -20,6 +21,11 @@ export function bridgeSocketUrl(loc: LocationLike): string {
     else if (url.startsWith('http://')) url = `ws://${url.slice('http://'.length)}`;
     url = url.replace(/\/+$/, '');
     return url.endsWith('/signals') ? url : `${url}/signals`;
+  }
+  // The bridge itself served this page (see the tideline-bridge meta tag):
+  // the socket lives on the same origin, so private tunnel cookies travel.
+  if (sameOriginBridge && loc.host) {
+    return `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${loc.host}/signals`;
   }
   const local = LOCAL_HOSTS.has(loc.hostname);
   const host = local ? loc.hostname || 'localhost' : 'localhost';

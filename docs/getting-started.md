@@ -74,8 +74,25 @@ https://tejas0111.github.io/tideline/?bridge=wss://your-bridge-host#/read
 `?bridge=` accepts `wss://...`, `https://...` (turned into `wss://`) or `ws://host:8787`; `/signals`
 is appended when missing. The bridge must be reachable from the phone (publish its port, or use a
 machine on the same network) and must allow the page origin. Frames from a remote bridge are sent
-at a lower capture rate (8 fps, 480 px wide) to keep mobile upload small. Camera frames then leave
+at a lower capture rate (6 fps, 400 px wide) to keep mobile upload small. Camera frames then leave
 the phone for that bridge - only use a bridge you trust.
+
+### One link: the bridge serves the app itself (works behind a private tunnel)
+
+If the web app has been built (`pnpm --filter @tideline/web build`), the bridge serves it on the
+same origin as the signal socket, with a `tideline-bridge` meta tag that switches the page to an
+HTTP transport: **SSE** for signal frames and **POST** for camera frames. That matters behind a
+private tunnel, where WebSocket upgrades are refused but HTTP with the tunnel cookie works.
+
+```bash
+pnpm --filter @tideline/web build
+SMARTSPECTRA_API_KEY=... pnpm --filter @tideline/bridge start   # http://localhost:8787 serves the app
+instabox-port publish 8787 --private                            # token link, cookie-authenticated
+```
+
+Open the printed token link (add `#/read`), tick consent and choose **Use my camera** - no web dev
+server and no `?bridge=` needed. Verified 26 Dec 2026 on a phone-sized viewport: the page, the SSE
+frames and the camera uploads all ran over the private link and SmartSpectra processed the frames.
 
 The bridge requests breathing, cardio and face metrics, and sets `enableTelemetry: false`. If no key is present it falls back to demo signals and says so in the UI.
 

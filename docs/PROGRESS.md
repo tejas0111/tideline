@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 61 - private bridge link for phone testing (same-origin HTTP transport)
+
+- The temporary working copy was wiped by a tmp cleaner mid-cycle; recovered from the persistent clone (now the working repo) plus origin, re-applying the uncommitted work.
+- **Bridge serves the built web app itself** (apps/web/dist, with a `tideline-bridge` meta tag): one origin for page and signals. The web client detects the tag and uses an **HTTP transport** - SSE (`/signals/stream`) for frames, POST `/camera/start|stop`, POST `/signals/frame` for camera frames with upload backpressure - because a private instabox tunnel refuses WebSocket upgrades (401 even with its cookie) while plain HTTP with the cookie works.
+- **Bridge fixes:** frame timestamps from browser uploads get a continuous monotonic clock and a rejected frame is caught (logs + resets the browser input session) instead of crashing the process - the SDK's "gap between camera frame timestamps" error had killed the bridge during the first HTTP test. `verifyClient` allows the same-host origin; remote capture is 6 fps / 400 px.
+- **Verified through the private token link in a 390x844 mobile viewport** (Chromium 154, fake camera): page loaded from the bridge, Use my camera -> calibration showed "CAMERA ON · STAYS LOCAL", "Camera on - processed on this device", step 3/4; bridge logged SmartSpectra processing status 3; zero console errors. Local `http://localhost:8787` same-origin path also verified.
+- Docs: getting-started has "One link: the bridge serves the app itself (works behind a private tunnel)".
+
 ## Iteration 60 - calibration now measures the real signal; demo goes through it
 
 - **User report:** after choosing "Use my camera" on the hosted site the calibration screen showed a camera preview and ran on fixed timers, i.e. it did not actually calibrate; and the demo skipped calibration entirely.

@@ -1,7 +1,8 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import { CaptureStats } from './stats';
 import type { AddressInfo } from 'node:net';
-import { createWriteStream, readFileSync, type WriteStream } from 'node:fs';
+import { createWriteStream, existsSync, readFileSync, type WriteStream } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import { decodeFrameHeader, type ServerMessage, type SignalFrame } from '@tideline/protocol';
@@ -49,14 +50,15 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
   const wss = new WebSocketServer({
     server,
     path: '/signals',
-    verifyClient: (info: { origin?: string }) => {
+    verifyClient: (info: { origin?: string; req?: { headers?: Record<string, string | string[] | undefined> } }) => {
       const origin = info.origin;
       if (!origin) return true; // native clients (tests, CLI) send no Origin
       try {
-        const host = new URL(origin).hostname;
-        // The published site may use this local bridge for camera mode; any
-        // other origin is rejected (the bridge still binds to loopback only).
-        return LOCAL_HOSTS.has(host) || host === 'tejas0111.github.io';
+        const url = new URL(origin);
+        // The published site may use this local bridge for camera mode; a page
+        // served by this bridge itself is same-host. Any other origin is rejected.
+        const reqHost = info.req?.headers?.host;
+        return LOCAL_HOSTS.has(url.hostname) || url.hostname === 'tejas0111.github.io' || url.host === reqHost;
       } catch {
         return false;
       }
@@ -102,10 +104,16 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     };
   };
 
+  // HTTP subscribers (same-origin page behind a private tunnel): SSE frames.
+  const sseClients = new Set<ServerResponse>();
   const send = (msg: ServerMessage) => {
     const data = JSON.stringify(msg);
     for (const client of wss.clients) if (client.readyState === WebSocket.OPEN) client.send(data);
+    for (const client of sseClients) client.write(`data: ${data}\n\n`);
   };
+  const ssePing = setInterval(() => {
+    for (const client of sseClients) client.write(': ping\n\n');
+  }, 15_000);
 
   const stats = new CaptureStats();
   const sendFrame = (frame: SignalFrame) => {
@@ -113,6 +121,42 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     send({ type: 'frame', frame });
     if (recorder) recorder.write(`${JSON.stringify(frame)}\n`);
   };
+
+  // Same-origin HTTP transport: SSE for signal frames, POST for camera frames.
+  app.get('/signals/stream', (req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write('retry: 2000\n\n');
+    res.write(`data: ${JSON.stringify(hello())}\n\n`);
+    sseClients.add(res);
+    if (opts.source === 'camera' && cameraConfigured) void startCamera();
+    else startDemo();
+    req.on('close', () => {
+      if (!sseClients.delete(res)) return;
+      if (sseClients.size === 0 && wss.clients.size === 0) {
+        stopDemo();
+        if (!opts.videoPath) void stopCamera();
+        void stopBrowserInput();
+      }
+    });
+  });
+  app.post('/camera/start', express.json(), (_req, res) => {
+    void ensureBrowserInput();
+    res.json({ ok: true });
+  });
+  app.post('/camera/stop', (_req, res) => {
+    void stopBrowserInput();
+    res.json({ ok: true });
+  });
+  app.post('/signals/frame', express.raw({ type: '*/*', limit: '4mb' }), (req, res) => {
+    const body = req.body as Buffer;
+    if (body && body.length > 16) void pushBrowserFrame(body);
+    res.json({ ok: true });
+  });
 
   app.get('/health', (_req, res) => {
     const recorded = currentSource === 'replay' && replayFrames !== null;
@@ -125,13 +169,25 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
       browserInput: browserSource !== null,
     });
   });
-  app.get('/', (_req, res) => {
-    res
-      .type('text/plain')
-      .send(
-        'Tideline signal bridge\n\nGET /health\nWS  /signals\n\nSet SMARTSPECTRA_API_KEY and TIDE_SOURCE=camera for native camera signals, or let the browser send camera frames. Otherwise a labeled demo stream is served.\n',
-      );
-  });
+  // When the web app has been built, serve it from the bridge too: one origin
+  // for the page and its signal socket (useful behind a private tunnel, where
+  // the auth cookie only travels same-origin). A meta tag tells the page to
+  // connect to this host instead of localhost.
+  const distDir = fileURLToPath(new URL('../../web/dist', import.meta.url));
+  const distIndex = existsSync(`${distDir}/index.html`) ? readFileSync(`${distDir}/index.html`, 'utf8') : null;
+  if (distIndex !== null) {
+    app.use(express.static(distDir, { index: false }));
+    const page = distIndex.replace('<head>', '<head>\n    <meta name="tideline-bridge" content="same-origin" />');
+    app.get('/', (_req, res) => res.type('html').send(page));
+  } else {
+    app.get('/', (_req, res) => {
+      res
+        .type('text/plain')
+        .send(
+          'Tideline signal bridge\n\nGET /health\nWS  /signals\n\nSet SMARTSPECTRA_API_KEY and TIDE_SOURCE=camera for native camera signals, or let the browser send camera frames. Otherwise a labeled demo stream is served.\n',
+        );
+    });
+  }
 
   const startDemo = () => {
     if (demoTimer) return;
@@ -232,12 +288,27 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     }
   };
 
+  // Browser frames (WebSocket or HTTP POST) get a continuous monotonic clock
+  // here: a dropped or slow upload must not look like a timestamp gap to the SDK.
+  let lastBrowserPushAt = 0;
+  let bridgedTsMs = 0;
   const pushBrowserFrame = async (message: Buffer): Promise<void> => {
     const header = decodeFrameHeader(message);
     if (!header) return;
     if (!browserSource) await ensureBrowserInput();
     if (!browserSource) return;
-    browserSource.pushFrame(message.subarray(16), header.width, header.height, header.timestampMs);
+    const now = Date.now();
+    const delta = lastBrowserPushAt === 0 ? 40 : Math.min(200, Math.max(10, now - lastBrowserPushAt));
+    lastBrowserPushAt = now;
+    bridgedTsMs += delta;
+    try {
+      browserSource.pushFrame(message.subarray(16), header.width, header.height, bridgedTsMs);
+    } catch (err) {
+      // A rejected frame (for example a gap after a stalled upload) must never
+      // take the whole bridge down: log it and start a fresh SDK session.
+      console.error(`[bridge] browser frame rejected: ${(err as Error).message}`);
+      await stopBrowserInput();
+    }
   };
 
   wss.on('connection', (ws) => {
@@ -285,6 +356,9 @@ export async function createBridgeServer(opts: BridgeOptions = {}): Promise<Brid
     port,
     source: () => currentSource,
     close: async () => {
+      clearInterval(ssePing);
+      for (const client of sseClients) client.end();
+      sseClients.clear();
       if (stats.summary().frames > 0) {
         console.log(`[bridge] capture summary: ${JSON.stringify(stats.summary())}`);
       }

@@ -59,18 +59,64 @@ export function useSignalStream(
   useEffect(() => {
     let cancelled = false;
     if (mode === 'live') {
+      // The bridge can serve this page itself (meta tag): then the signal
+      // stream runs over plain HTTP on the same origin - SSE for frames and
+      // POST for camera frames - so it also works behind a private tunnel,
+      // where the WebSocket upgrade is not available.
+      const sameOrigin = Boolean(document.querySelector('meta[name="tideline-bridge"]'));
+      const socketUrl = bridgeSocketUrl(window.location, sameOrigin);
+      // A remote bridge (a phone reaching a computer, a tunnel, ?bridge= URL)
+      // gets smaller frames at a lower rate: 640x480 RGBA at 24 fps is ~29 MB/s.
+      const remoteBridge = sameOrigin || !isLocalBridgeUrl(socketUrl);
+      const captureFps = remoteBridge ? 6 : CAPTURE_FPS;
+      const maxCaptureWidth = remoteBridge ? 400 : 640;
+
       let ws: WebSocket | null = null;
+      let es: EventSource | null = null;
       let retry: number | undefined;
       let captureTimer: number | undefined;
       let media: MediaStream | null = null;
       let video: HTMLVideoElement | null = null;
       let canvas: HTMLCanvasElement | null = null;
       let announced = false;
+      let connected = false;
+      let inFlight = false;
+
+      const sendJson = (msg: ClientMessage) => {
+        if (sameOrigin) {
+          const path = msg.type === 'camera-start' ? '/camera/start' : '/camera/stop';
+          void fetch(path, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(msg),
+          }).catch(() => undefined);
+        } else if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(msg));
+        }
+      };
+
+      const sendBinary = (buf: ArrayBuffer) => {
+        if (sameOrigin) {
+          // Backpressure: never queue frames - skip while the last upload runs.
+          if (inFlight) return;
+          inFlight = true;
+          void fetch('/signals/frame', {
+            method: 'POST',
+            headers: { 'content-type': 'application/octet-stream' },
+            body: new Blob([buf]),
+          })
+            .catch(() => undefined)
+            .finally(() => {
+              inFlight = false;
+            });
+        } else if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(buf);
+        }
+      };
 
       const announceCamera = () => {
-        if (announced || !ws || ws.readyState !== WebSocket.OPEN || !canvas) return;
-        const msg: ClientMessage = { type: 'camera-start', width: canvas.width, height: canvas.height, fps: captureFps };
-        ws.send(JSON.stringify(msg));
+        if (announced || !connected || !canvas) return;
+        sendJson({ type: 'camera-start', width: canvas.width, height: canvas.height, fps: captureFps });
         announced = true;
       };
 
@@ -90,7 +136,7 @@ export function useSignalStream(
       const startCamera = async () => {
         if (!wantsCamera) return;
         if (media) return;
-        if (!ws || ws.readyState !== WebSocket.OPEN) {
+        if (!connected) {
           setStatus((s) => ({
             ...s,
             camera: { state: 'off', message: 'The camera starts once the signal bridge connects.' },
@@ -128,10 +174,10 @@ export function useSignalStream(
           announceCamera();
 
           captureTimer = window.setInterval(() => {
-            if (!ws || ws.readyState !== WebSocket.OPEN || !ctx || !video || video.readyState < 2 || !canvas) return;
+            if (!connected || !ctx || !video || video.readyState < 2 || !canvas) return;
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            ws.send(encodeRgbaFrame(image.data, canvas.width, canvas.height, performance.now()));
+            sendBinary(encodeRgbaFrame(image.data, canvas.width, canvas.height, performance.now()));
           }, 1000 / captureFps);
         } catch (err) {
           stopCamera();
@@ -152,16 +198,48 @@ export function useSignalStream(
         }
       };
 
-      const socketUrl = bridgeSocketUrl(window.location);
-      // A remote bridge (a phone reaching a computer, or a published ?bridge= URL)
-      // gets smaller frames at a lower rate: 640x480 RGBA at 24 fps is ~29 MB/s.
-      const remoteBridge = !isLocalBridgeUrl(socketUrl);
-      const captureFps = remoteBridge ? 8 : CAPTURE_FPS;
-      const maxCaptureWidth = remoteBridge ? 480 : 640;
+      const deliver = (msg: ServerMessage) => {
+        if (msg.type === 'frame') cb.current(msg.frame);
+        else if (msg.type === 'hello')
+          setStatus((s) => ({
+            ...s,
+            connected: true,
+            live: !msg.demo,
+            recorded: msg.recorded === true,
+            message: msg.message ?? null,
+          }));
+        else if (msg.type === 'status' && msg.status === 'error')
+          setStatus((s) => ({ ...s, message: msg.message ?? 'Bridge error' }));
+      };
 
       const connect = () => {
+        if (sameOrigin) {
+          es = new EventSource('/signals/stream');
+          es.onopen = () => {
+            connected = true;
+            setStatus((s) => ({ ...s, connected: true, live: true }));
+            announceCamera();
+            void startCamera();
+          };
+          es.onmessage = (ev) => {
+            try {
+              deliver(JSON.parse(String(ev.data)) as ServerMessage);
+            } catch {
+              // Ignore malformed packets rather than breaking the session.
+            }
+          };
+          es.onerror = () =>
+            setStatus((s) => ({
+              ...s,
+              connected: false,
+              live: false,
+              message: 'No camera bridge on this machine. Demo signals are one click away.',
+            }));
+          return;
+        }
         ws = new WebSocket(socketUrl);
         ws.onopen = () => {
+          connected = true;
           setStatus((s) => ({ ...s, connected: true, live: true }));
           announceCamera();
           // Only capture once there is somewhere to send frames.
@@ -169,18 +247,7 @@ export function useSignalStream(
         };
         ws.onmessage = (ev) => {
           try {
-            const msg = JSON.parse(String(ev.data)) as ServerMessage;
-            if (msg.type === 'frame') cb.current(msg.frame);
-            else if (msg.type === 'hello')
-              setStatus((s) => ({
-                ...s,
-                connected: true,
-                live: !msg.demo,
-                recorded: msg.recorded === true,
-                message: msg.message ?? null,
-              }));
-            else if (msg.type === 'status' && msg.status === 'error')
-              setStatus((s) => ({ ...s, message: msg.message ?? 'Bridge error' }));
+            deliver(JSON.parse(String(ev.data)) as ServerMessage);
           } catch {
             // Ignore malformed packets rather than breaking the session.
           }
@@ -193,6 +260,7 @@ export function useSignalStream(
             message: 'No camera bridge on this machine. Demo signals are one click away.',
           }));
         ws.onclose = () => {
+          connected = false;
           announced = false;
           stopCamera();
           if (!cancelled) retry = window.setTimeout(connect, 3000);
@@ -204,9 +272,14 @@ export function useSignalStream(
       return () => {
         cancelled = true;
         if (retry) clearTimeout(retry);
-        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'camera-stop' } satisfies ClientMessage));
+        if (sameOrigin) {
+          void fetch('/camera/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'camera-stop' }) }).catch(() => undefined);
+        } else if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'camera-stop' } satisfies ClientMessage));
+        }
         stopCamera();
         ws?.close();
+        es?.close();
       };
     }
 

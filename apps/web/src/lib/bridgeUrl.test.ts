@@ -33,6 +33,16 @@ describe('bridge url resolution', () => {
     );
   });
 
+  it('uses the same origin when the bridge served the page itself', () => {
+    expect(
+      bridgeSocketUrl(
+        { search: '', hostname: '8787-abc.instabox.tech', host: '8787-abc.instabox.tech', protocol: 'https:' },
+        true,
+      ),
+    ).toBe('wss://8787-abc.instabox.tech/signals');
+    expect(bridgeSocketUrl({ ...loc(), host: 'localhost:8787' }, true)).toBe('ws://localhost:8787/signals');
+  });
+
   it('knows which bridges are on this machine', () => {
     expect(isLocalBridgeUrl('ws://localhost:8787/signals')).toBe(true);
     expect(isLocalBridgeUrl('ws://127.0.0.1:8787/signals')).toBe(true);
