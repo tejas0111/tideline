@@ -1,9 +1,10 @@
 import { marked } from 'marked';
+import { focusablePre } from '../lib/markdown';
 import { DOCS, docBySlug } from '../content/docs';
 import { SiteFooter, SiteNav } from './SiteChrome';
 
 export function Markdown({ body }: { body: string }) {
-  const html = marked.parse(body, { async: false }) as string;
+  const html = focusablePre(marked.parse(body, { async: false }) as string);
   return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
