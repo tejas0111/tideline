@@ -29,6 +29,14 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 55 - repo maturity sweep and video fixes (Astra)
+
+- **One canonical live URL everywhere:** all public docs now point to https://tejas0111.github.io/tideline; the sandbox hostname is gone from README, judging guide, submission draft and checkpoint notes. GitHub repo description and homepage updated; unused wiki disabled.
+- **Maturity sweep (Astra):** added CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, YAML issue forms and a PR template; README and all guides checked for accuracy against the code (undo is opt-in, camera/consent steps, replay disclosure); 33 local links verified; cleared sandbox paths from public docs.
+- **Submission draft audited (Astra):** rewritten tighter and fully accurate to the code (86 Vitest tests, 23 Playwright flows, 9 axe surfaces), honest that the video shows labeled demo replay because the sandbox has no camera or Presage key; all required sections present.
+- **Video fixed (Astra):** opening card and poster now read "BREATH SCROLLS · BLINK OPENS · LOOK AWAY WAITS"; the stale smile caption now reads "A smile goes back if you enable it."; captions repositioned clear of UI. Residual: the recorded voiceover still says "A smile goes back" because the TTS pipeline was unavailable; captions correct it. Master 75.7 s, social cut 59.7 s, originals backed up.
+- **Verified:** lint clean, typecheck clean, 86 unit/integration tests, 23 Playwright flows, CI and Pages deploy green on b17ee01.
+
 ## Iteration 54 - durable live URL; round-19/20 judges; engine and sheet-scan bugs fixed
 
 - **Durable live site:** GitHub Pages now deploys the web build at **https://tejas0111.github.io/tideline/** (workflow `.github/workflows/pages.yml`, `VITE_BASE=/tideline/`, verified 200 with assets and demo poster). README, submission draft and judging guide point to it.
