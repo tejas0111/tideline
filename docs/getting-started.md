@@ -67,7 +67,7 @@ The bridge requests breathing, cardio and face metrics, and sets `enableTelemetr
 
 ## Without a camera
 
-Choose **Try with demo signals** on the consent screen. The reader skips calibration. The replay is deterministic synthetic data, labeled `demo signals` everywhere, and it drives the same gesture engine as a live session.
+Choose **Try with demo signals** on the consent screen. Calibration runs on the demo stream - the steps follow its measured breath phases and blinks, exactly as they follow a camera - or press **Skip calibration**. The replay is deterministic synthetic data, labeled `demo signals` everywhere, and it drives the same gesture engine as a live session.
 
 ## Keyboard fallback
 

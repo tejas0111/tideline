@@ -29,6 +29,15 @@
 - No user study with motor-impaired readers.
 - The original preview URL was temporary; the GitHub repo is durable.
 
+## Iteration 60 - calibration now measures the real signal; demo goes through it
+
+- **User report:** after choosing "Use my camera" on the hosted site the calibration screen showed a camera preview and ran on fixed timers, i.e. it did not actually calibrate; and the demo skipped calibration entirely.
+- **Calibration is measurement-driven now** (`Calibration.tsx` + pure `lib/calibration.ts`): frames go through the same `TideEngine` as the reader. The inhale step completes when the breath turns around (phase exhale), the exhale step when the breath stops falling, blink counts only blinks inside the blink step, and the session's raw chest min/max and measured blink durations become the calibration model. Timers are only upper bounds (settle 1.2 s, inhale/exhale/blink 6 s).
+- **No fake calibration:** a live session with zero frames never advances. After 2.5 s the screen says "No camera signal." with the bridge message and offers **Continue with demo signals** or **Skip calibration**.
+- **Demo runs through calibration** (`App.tsx`): "Try with demo signals" now goes consent → calibration → reader, with the demo stream driving the same measured steps; verified end to end in a browser: demo calibration finished with BREATH RANGE 1000.37 units, BLINK 267 ms, source demo signals, then Start reading opened the reader. The no-bridge camera path shows "No camera signal." and Continue with demo completes the same way.
+- **Tests:** 4 new unit tests for `stepReady`; e2e helper updated so every demo flow skips calibration after consent; `e2e/reading.spec.ts` 12/12 passed locally (45 s).
+- Docs updated (README, getting-started) to describe calibration on the demo stream.
+
 ## Iteration 59 - the hosted page can use the camera (through a local bridge)
 
 - **Question from the user:** can the camera be used on the hosted GitHub Pages site? It could not: `Consent.tsx` only offered "Use my camera" on localhost, and the stream always connected to its own hostname (`wss://tejas0111.github.io:8787`, which cannot exist).

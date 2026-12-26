@@ -37,6 +37,7 @@ test('calibration is accessible', async ({ page }) => {
 async function enterReader(page: Page) {
   await page.goto('/#/read');
   await page.getByRole('button', { name: 'Try with demo signals' }).click();
+  await page.getByRole('button', { name: /Skip calibration/i }).click();
   await page.waitForTimeout(1200);
 }
 

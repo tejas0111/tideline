@@ -46,7 +46,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173, press **Open the reader**, and choose **Try with demo signals**. The demo skips calibration and runs locally without camera access or an API key.
+Open http://localhost:5173, press **Open the reader**, and choose **Try with demo signals**. The demo runs through calibration on the demo stream (or press **Skip calibration**) and needs no camera or API key.
 
 ### Live camera mode
 
