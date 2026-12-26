@@ -63,6 +63,20 @@ You still need the SDK installed once in the repo (`pnpm add @smartspectra/node-
 page. Verified 26 Dec 2026 on Chromium 154: the hosted page reached the local bridge, streamed the
 camera into the SDK and showed live calibration values.
 
+### Using the hosted page from a phone (bridge on another machine)
+
+A phone cannot reach `localhost` on your computer, so name the bridge in the link:
+
+```
+https://tejas0111.github.io/tideline/?bridge=wss://your-bridge-host#/read
+```
+
+`?bridge=` accepts `wss://...`, `https://...` (turned into `wss://`) or `ws://host:8787`; `/signals`
+is appended when missing. The bridge must be reachable from the phone (publish its port, or use a
+machine on the same network) and must allow the page origin. Frames from a remote bridge are sent
+at a lower capture rate (8 fps, 480 px wide) to keep mobile upload small. Camera frames then leave
+the phone for that bridge - only use a bridge you trust.
+
 The bridge requests breathing, cardio and face metrics, and sets `enableTelemetry: false`. If no key is present it falls back to demo signals and says so in the UI.
 
 ## Without a camera

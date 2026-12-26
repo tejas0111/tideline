@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClientMessage, ServerMessage, SignalFrame } from '@tideline/protocol';
 import { generateDemoSession } from '@tideline/signal-engine';
 import { encodeRgbaFrame } from '@tideline/protocol';
+import { bridgeSocketUrl, isLocalBridgeUrl } from './bridgeUrl';
 
 export type SourceMode = 'demo' | 'live';
 
@@ -68,7 +69,7 @@ export function useSignalStream(
 
       const announceCamera = () => {
         if (announced || !ws || ws.readyState !== WebSocket.OPEN || !canvas) return;
-        const msg: ClientMessage = { type: 'camera-start', width: canvas.width, height: canvas.height, fps: CAPTURE_FPS };
+        const msg: ClientMessage = { type: 'camera-start', width: canvas.width, height: canvas.height, fps: captureFps };
         ws.send(JSON.stringify(msg));
         announced = true;
       };
@@ -118,8 +119,10 @@ export function useSignalStream(
           setPreview(media);
 
           canvas = document.createElement('canvas');
-          canvas.width = video.videoWidth || 640;
-          canvas.height = video.videoHeight || 480;
+          const srcW = video.videoWidth || 640;
+          const srcH = video.videoHeight || 480;
+          canvas.width = Math.min(srcW, maxCaptureWidth);
+          canvas.height = Math.round((canvas.width * srcH) / srcW);
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
           setStatus((s) => ({ ...s, camera: { state: 'active', message: 'Camera on - processed on this device' } }));
           announceCamera();
@@ -129,7 +132,7 @@ export function useSignalStream(
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
             ws.send(encodeRgbaFrame(image.data, canvas.width, canvas.height, performance.now()));
-          }, 1000 / CAPTURE_FPS);
+          }, 1000 / captureFps);
         } catch (err) {
           stopCamera();
           const name = (err as DOMException)?.name ?? '';
@@ -149,14 +152,15 @@ export function useSignalStream(
         }
       };
 
+      const socketUrl = bridgeSocketUrl(window.location);
+      // A remote bridge (a phone reaching a computer, or a published ?bridge= URL)
+      // gets smaller frames at a lower rate: 640x480 RGBA at 24 fps is ~29 MB/s.
+      const remoteBridge = !isLocalBridgeUrl(socketUrl);
+      const captureFps = remoteBridge ? 8 : CAPTURE_FPS;
+      const maxCaptureWidth = remoteBridge ? 480 : 640;
+
       const connect = () => {
-        // The bridge always listens on this machine's loopback. The hosted site
-        // (https) can reach it at ws://localhost:8787 - browsers treat localhost
-        // as trustworthy - so camera mode works from the published page too.
-        const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
-        const host = local ? window.location.hostname || 'localhost' : 'localhost';
-        const proto = local && window.location.protocol === 'https:' ? 'wss' : 'ws';
-        ws = new WebSocket(`${proto}://${host}:8787/signals`);
+        ws = new WebSocket(socketUrl);
         ws.onopen = () => {
           setStatus((s) => ({ ...s, connected: true, live: true }));
           announceCamera();

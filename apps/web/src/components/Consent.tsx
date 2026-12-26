@@ -109,9 +109,9 @@ export function Consent({ onChoose, onBack }: Props) {
           {!isLocalHost ? (
             <p className="fine hosted-note">
               This is the hosted demo, so demo signals need no setup. <strong>Use my camera</strong> also works here:
-              it connects to a Tideline bridge running on this computer (SmartSpectra SDK + API key), and your camera
-              frames go only to that local bridge. If no bridge is running, the reader will say so - start it with{' '}
-              <code>pnpm dev</code> (see the docs).
+              it connects to a Tideline bridge running on this computer (SmartSpectra SDK + API key) - or to the
+              bridge address named in this link with <code>?bridge=</code>. Camera frames go only to that bridge. If
+              no bridge is reachable, the reader will say so - start one with <code>pnpm dev</code> (see the docs).
             </p>
           ) : null}
           <label className="check">
